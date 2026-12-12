@@ -50,7 +50,7 @@ const SETTINGS=[['p1','Очки p1'],['p2','Очки p2'],['p3','Очки p3'],[
 const ELIGIBLE=new Set(['esbi','sl','здоровье','социальное окружение','оптимизация','психология','привлекательность и секс','внимание на меня']);
 const copy=o=>JSON.parse(JSON.stringify(o));const date=t=>new Date(t).toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});const uuid=()=>globalThis.crypto?.randomUUID?.()||`${Date.now()}-${Math.random()}`;const dayStart=()=>{const d=new Date();d.setHours(0,0,0,0);return d.getTime();};
 const DAILY_TASKS=[
-{id:'priorities',name:'Расставить приоритеты и метки дня',icon:'dailyPriorities'},
+{id:'priorities',name:'Расставить приоритеты, метки и длительность',icon:'dailyPriorities'},
 {id:'home',name:'Одна зона в доме',icon:'dailyHome'},
 {id:'food',name:'Кухня',icon:'dailyFood'},
 {id:'sport',name:'Тренировки',icon:'dailySport'},
