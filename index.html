@@ -997,3 +997,6 @@ setInterval(()=>remindersTick(),1000);
 window.addEventListener('focus',()=>remindersTick());
 document.addEventListener('visibilitychange',()=>remindersTick());
 $('kitDialog').addEventListener('close',()=>remindersTick());
+
+settleAtBoundary();setInterval(settleAtBoundary,60000);mode='battle';render();schedule();countdownTick();remindersTick();if(token)sync();
+</script></body></html>
