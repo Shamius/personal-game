@@ -238,7 +238,21 @@ function timeRoot(e,s=state){
  const ref=timeRef(e,s);const root=String(ref.name||'').split(' / ')[0].trim();const match=Object.entries(s.projects).find(([k,p])=>!p.parent_id&&p.name===root);if(match)return {project:match[0],name:match[1].name,color:timeProjectColor(match[1].color||ref.color)};
  return {...ref,project:'fallback:'+root.toLowerCase(),name:root||ref.name};
 }
-function timeTotals(rows,s=state){const map=new Map();for(const e of rows){const p=timeRoot(e,s),r=map.get(p.project)||{...p,seconds:0};r.seconds+=e.seconds;map.set(p.project,r);}return [...map.values()].sort((a,b)=>b.seconds-a.seconds);}
+function timeTotals(rows,s=state){
+ const map=new Map();
+ for(const e of rows){
+  const id=String(e.project||'');
+  if(!map.has(id)){
+   const p=s.projects[id];
+   map.set(id,{project:id,name:id?(p?.name||e.name):'Проект не указан',color:id?timeProjectColor(p?.color||e.color):'#808b94',seconds:0});
+  }
+  map.get(id).seconds+=e.seconds;
+ }
+ const totals=[...map.values()],names=new Set(),duplicates=new Set();
+ for(const r of totals){if(names.has(r.name))duplicates.add(r.name);names.add(r.name);}
+ for(const r of totals)if(duplicates.has(r.name))r.name=timeRef(r,s).name;
+ return totals.sort((a,b)=>b.seconds-a.seconds);
+}
 function timeDuration(sec){const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60);return sec>0&&sec<60?sec+' сек':h+' ч '+String(m).padStart(2,'0')+' мин';}
 function timeAnalyticsEarliestDay(s=state,now=Date.now()){
  const t=s.timeTrack||{},days=[...Object.keys(t.analyticsArchive||{}),...(t.entries||[]).map(e=>e.day)];if(t.running)days.push(localDay(t.running.start));const valid=days.filter(validDay).sort();return valid[0]||localDay(now);
