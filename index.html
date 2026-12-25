@@ -62,7 +62,22 @@
 .countdown-hourglass svg{width:100%;height:100%;overflow:visible;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 3px 8px #0005)}
 .countdown-remaining{margin:0 0 2px;color:var(--gold);font-size:clamp(38px,9vw,54px);font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:1px}
 .countdown-status{min-height:22px;margin:4px 0;color:var(--muted);font-size:13px}
-.countdown-timer-actions button{flex:1 1 120px}
+.countdown-controls{display:flex;align-items:center;justify-content:center;gap:clamp(8px,6vw,24px);margin:22px 0 14px}
+.countdown-controls .countdown-hourglass{margin:0;flex:none}
+.countdown-controls button{display:grid;place-items:center;position:relative;width:48px;height:48px;padding:0;background:transparent;border:none;color:#cdd3da}
+.countdown-controls button:hover:not(:disabled){background:#343e46;color:var(--text)}
+.countdown-controls button svg{width:26px;height:26px}
+.countdown-controls button .x{width:30px;height:30px}
+#countdownPause .play,#countdownPause.paused .pause{display:none}
+#countdownPause.paused .play{display:block}
+.countdown-tip{position:absolute;z-index:2;bottom:calc(100% + 6px);width:max-content;max-width:min(168px,44vw);border-radius:8px;background:#0f1419;color:#f5f6f7;padding:7px 10px;font-size:13px;pointer-events:none;visibility:hidden;box-shadow:0 3px 14px #0006;border:1px solid #454f59}
+.countdown-controls button:is(:hover,:focus-visible) .countdown-tip{visibility:visible}
+.countdown-dialog .countdown-timer-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.countdown-timer-actions button{padding:12px 6px;min-height:48px;font-weight:500;color:var(--text)}
+#countdownSaveTime{grid-column:1/-1}
+#countdownSaveTime small{display:block;color:#bbc3ca;font-size:13px;font-weight:400;margin-top:3px}
+#countdownSaveError:not(:empty){margin-top:10px;color:#f0a29b;font-size:13px}
+@media(max-width:415px){#countdownDelete .countdown-tip{right:-10px}#countdownPause .countdown-tip{left:-10px}.countdown-timer-actions button{font-size:14px}}
 .countdown-footnote{margin:14px 0 0;color:var(--muted);font-size:12px}
 .countdown-error{min-height:18px;margin:8px 0;color:#f0a29b;font-size:13px}
 .countdown-confirm{width:min(440px,calc(100% - 32px))}
@@ -148,15 +163,57 @@
 </dialog>
 <dialog id="countdownDialog" class="countdown-dialog countdown-timer" aria-labelledby="countdownTitle">
  <div class="countdown-dialog-head"><h2 id="countdownTitle">Обратный отсчёт</h2><p id="countdownTaskName" class="countdown-task-name"></p><p id="countdownTaskMeta" class="countdown-task-meta"></p></div>
- <div id="countdownHourglass" class="countdown-hourglass" aria-hidden="true"></div>
+ <div class="countdown-controls">
+  <button type="button" id="countdownPause" data-action="countdown-pause" aria-label="Пауза"><svg aria-hidden="true" class="pause"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <rect x="14" y="3" width="5" height="18" rx="1" />
+  <rect x="5" y="3" width="5" height="18" rx="1" />
+</svg><svg aria-hidden="true" class="play"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z" />
+</svg><span class="countdown-tip" id="countdownPauseTip" role="tooltip">Пауза</span></button>
+  <div id="countdownHourglass" class="countdown-hourglass" aria-hidden="true"></div>
+  <button type="button" id="countdownDelete" data-action="countdown-delete" aria-label="Удалить таймер без сохранения времени"><svg aria-hidden="true" class="x"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M18 6 6 18" />
+  <path d="m6 6 12 12" />
+</svg><span class="countdown-tip" role="tooltip">Удалить таймер без сохранения времени</span></button>
+ </div>
  <div id="countdownRemaining" class="countdown-remaining" aria-live="off">00:00:00</div>
  <p id="countdownStatus" class="countdown-status"></p>
  <div class="countdown-dialog-actions countdown-timer-actions">
-  <button type="button" id="countdownPause" class="primary" data-action="countdown-pause">Пауза</button>
   <button type="button" id="countdownComplete" data-action="countdown-complete">Выполнить задачу</button>
   <button type="button" id="countdownHide" data-action="countdown-hide">Скрыть таймер</button>
-  <button type="button" id="countdownDelete" data-action="countdown-delete">Удалить таймер</button>
+  <button type="button" id="countdownSaveTime" data-action="countdown-save-time">Учесть время и завершить работу<small>Время сохранится, задача останется открытой</small></button>
  </div>
+ <div id="countdownSaveError" role="alert"></div>
  <p class="countdown-footnote">«Скрыть таймер» закрывает окно на 1 минуту. Его можно вернуть раньше кнопкой «Обратный отсчёт». Удаление полностью сбрасывает таймер.</p>
 </dialog>
 <dialog id="countdownConfirmDialog" class="countdown-dialog countdown-confirm" aria-labelledby="countdownConfirmTitle">
@@ -441,7 +498,7 @@ function updateTimeEntryMode(){const v=timeBoundaryState(),duration=$('time-dura
 }
 function timerPauseButton(r){return r&&r.end==null?`<button type="button" data-action="time-pause">${r.pausedAt!=null?'Продолжить отсчёт':'Пауза'}</button>`:'';}
 function toggleTimePause(now=Date.now()){if(transact(s=>{const r=s.timeTrack.running;if(!r||r.end!=null)throw Error('Таймер не работает.');if(r.pausedAt!=null){(r.pauses??=[]).push({start:r.pausedAt,end:Math.max(now,r.pausedAt)});delete r.pausedAt;}else r.pausedAt=Math.max(now,r.start);})){render();}}
-function renderTime(){const r=state.timeTrack.running,edit=state.timeTrack.entries.find(x=>x.id===timeEditId),day=edit?.day||timeSelectedDay(),opts=timeProjectOptions(),editMinutes=edit?Math.max(1,Math.round(edit.seconds/60)):0,bounds=timeEditableBounds(edit);return `<div class="sectionhead" style="--heading:var(--battle)"><h2>Часы</h2><input class="time-date" id="time-date" type="date" value="${E(day)}" min="${edit?.day||timeEarliestDay()}" max="${localDay()}" aria-label="Дата учёта времени" ${edit?'disabled':''}></div><datalist id="time-projects">${opts.map(x=>`<option value="${E(x.name)}"></option>`).join('')}</datalist><div class="time-layout"><div class="time-left-column"><section class="time-panel countdown-launch-panel"><button type="button" class="countdown-launch" data-action="countdown-open">Обратный отсчёт</button></section><section class="time-panel"><h3>Время по проектам</h3><div id="time-chart">${timeChart()}</div><p class="notice">Кольцо показывает учтённое время за скользящие последние 24 часа. Данные постоянно обновляются; календарная дата сверху управляет историей и ручным внесением времени.</p></section></div><div><section class="time-panel"><h3>Таймер</h3>${r?`<div class="time-form" style="margin-bottom:10px"><label>Проект<input id="time-running-project" list="time-projects" value="${E(r.project?timeRef(r).name:'')}" placeholder="Название проекта" autocomplete="off"></label><button type="button" data-action="time-set-project">Сохранить проект</button><label>Описание активности<textarea id="time-running-description" rows="2" placeholder="Что именно делаешь?">${E(r.description||'')}</textarea></label><p class="notice">Описание сохраняется при переходе из поля и относится ко всему сеансу.</p></div><div class="time-running" id="time-running">${clock(timeElapsed(r))}</div><div class="actions timer-actions">${timerPauseButton(r)}${r.countdownTaskId?'':'<button type="button" data-action="time-stop">'+(r.end!=null?'Указать проект и сохранить':'Остановить и сохранить')+'</button><button type="button" data-action="time-discard" id="time-running-delete">Удалить</button>'}</div><p class="notice">${r.countdownTaskId?'Хронометраж связан с обратным отсчётом. Пауза синхронизируется с ним; выполнение задачи сохранит время, удаление обратного отсчёта удалит его.':r.end!=null?'Таймер остановлен. Укажи проект, чтобы сохранить время.':r.pausedAt!=null?'Таймер на паузе. Время паузы не учитывается.':'Таймер продолжает идти при переходе в другие разделы и закрытии страницы.'}</p>`:`<div class="time-form"><label>Проект<input id="time-project" list="time-projects" placeholder="Необязательно при запуске" autocomplete="off"></label><button type="button" data-action="time-start">Запустить таймер</button></div>`}</section><section class="time-panel time-section-gap"><h3>${edit?'Корректировка времени':'Внести время вручную'}</h3><div class="time-form"><label>Проект<input id="time-manual-project" list="time-projects" value="${E(edit?timeRef(edit).name:'')}" placeholder="Название проекта" autocomplete="off"></label><label>Описание активности<textarea id="time-description" rows="2" placeholder="Что именно делал?">${E(edit?edit.description||'':'')}</textarea></label><div class="time-boundary-grid">${timeBoundaryInput('start','Начало',bounds?.start)}${timeBoundaryInput('end','Окончание',bounds?.end)}</div><p class="notice" id="time-duration-preview" aria-live="polite">${bounds?E(timeRangePreview(bounds.start,bounds.end)):'Если оставить начало и окончание пустыми, введи длительность вручную.'}</p><div id="time-duration-inputs" class="time-inputs"${bounds?' hidden':''}><label>Часы<input id="time-hours" type="number" min="0" max="24" step="1" value="${Math.floor(editMinutes/60)}"></label><label>Минуты<input id="time-minutes" type="number" min="0" max="59" step="1" value="${editMinutes%60}"></label></div><button type="button" data-action="time-save">${edit?'Сохранить изменения':'Добавить время'}</button>${edit?'<button type="button" data-action="time-cancel">Отмена</button>':''}</div><p class="notice">Если время окончания раньше начала, сеанс проходит через полночь. При сегодняшней дате начало относится ко вчерашнему дню. Если обе границы пусты, длительность будет учтена по проекту без распределения по часам суток.</p></section><section class="time-panel time-section-gap"><h3>Записи за последние 24 часа</h3><div id="time-recent-entries">${timeEntries()}</div></section><section class="time-panel time-section-gap"><details class="time-history" id="time-history"><summary>Полная история сеансов (${state.timeTrack.entries.length})</summary><div id="time-history-entries">${timeHistoryEntries()}</div></details></section></div></div>${timeAnalyticsPanel()}`;}
+function renderTime(){const r=state.timeTrack.running,edit=state.timeTrack.entries.find(x=>x.id===timeEditId),day=edit?.day||timeSelectedDay(),opts=timeProjectOptions(),editMinutes=edit?Math.max(1,Math.round(edit.seconds/60)):0,bounds=timeEditableBounds(edit);return `<div class="sectionhead" style="--heading:var(--battle)"><h2>Часы</h2><input class="time-date" id="time-date" type="date" value="${E(day)}" min="${edit?.day||timeEarliestDay()}" max="${localDay()}" aria-label="Дата учёта времени" ${edit?'disabled':''}></div><datalist id="time-projects">${opts.map(x=>`<option value="${E(x.name)}"></option>`).join('')}</datalist><div class="time-layout"><div class="time-left-column"><section class="time-panel countdown-launch-panel"><button type="button" class="countdown-launch" data-action="countdown-open">Обратный отсчёт</button></section><section class="time-panel"><h3>Время по проектам</h3><div id="time-chart">${timeChart()}</div><p class="notice">Кольцо показывает учтённое время за скользящие последние 24 часа. Данные постоянно обновляются; календарная дата сверху управляет историей и ручным внесением времени.</p></section></div><div><section class="time-panel"><h3>Таймер</h3>${r?`<div class="time-form" style="margin-bottom:10px"><label>Проект<input id="time-running-project" list="time-projects" value="${E(r.project?timeRef(r).name:'')}" placeholder="Название проекта" autocomplete="off"></label><button type="button" data-action="time-set-project">Сохранить проект</button><label>Описание активности<textarea id="time-running-description" rows="2" placeholder="Что именно делаешь?">${E(r.description||'')}</textarea></label><p class="notice">Описание сохраняется при переходе из поля и относится ко всему сеансу.</p></div><div class="time-running" id="time-running">${clock(timeElapsed(r))}</div><div class="actions timer-actions">${timerPauseButton(r)}${r.countdownTaskId?'':'<button type="button" data-action="time-stop">'+(r.end!=null?'Указать проект и сохранить':'Остановить и сохранить')+'</button><button type="button" data-action="time-discard" id="time-running-delete">Удалить</button>'}</div><p class="notice">${r.countdownTaskId?'Пауза действует на оба таймера. Чтобы сохранить время без выполнения задачи, открой «Обратный отсчёт» и нажми «Учесть время и завершить работу».':r.end!=null?'Таймер остановлен. Укажи проект, чтобы сохранить время.':r.pausedAt!=null?'Таймер на паузе. Время паузы не учитывается.':'Таймер продолжает идти при переходе в другие разделы и закрытии страницы.'}</p>`:`<div class="time-form"><label>Проект<input id="time-project" list="time-projects" placeholder="Необязательно при запуске" autocomplete="off"></label><button type="button" data-action="time-start">Запустить таймер</button></div>`}</section><section class="time-panel time-section-gap"><h3>${edit?'Корректировка времени':'Внести время вручную'}</h3><div class="time-form"><label>Проект<input id="time-manual-project" list="time-projects" value="${E(edit?timeRef(edit).name:'')}" placeholder="Название проекта" autocomplete="off"></label><label>Описание активности<textarea id="time-description" rows="2" placeholder="Что именно делал?">${E(edit?edit.description||'':'')}</textarea></label><div class="time-boundary-grid">${timeBoundaryInput('start','Начало',bounds?.start)}${timeBoundaryInput('end','Окончание',bounds?.end)}</div><p class="notice" id="time-duration-preview" aria-live="polite">${bounds?E(timeRangePreview(bounds.start,bounds.end)):'Если оставить начало и окончание пустыми, введи длительность вручную.'}</p><div id="time-duration-inputs" class="time-inputs"${bounds?' hidden':''}><label>Часы<input id="time-hours" type="number" min="0" max="24" step="1" value="${Math.floor(editMinutes/60)}"></label><label>Минуты<input id="time-minutes" type="number" min="0" max="59" step="1" value="${editMinutes%60}"></label></div><button type="button" data-action="time-save">${edit?'Сохранить изменения':'Добавить время'}</button>${edit?'<button type="button" data-action="time-cancel">Отмена</button>':''}</div><p class="notice">Если время окончания раньше начала, сеанс проходит через полночь. При сегодняшней дате начало относится ко вчерашнему дню. Если обе границы пусты, длительность будет учтена по проекту без распределения по часам суток.</p></section><section class="time-panel time-section-gap"><h3>Записи за последние 24 часа</h3><div id="time-recent-entries">${timeEntries()}</div></section><section class="time-panel time-section-gap"><details class="time-history" id="time-history"><summary>Полная история сеансов (${state.timeTrack.entries.length})</summary><div id="time-history-entries">${timeHistoryEntries()}</div></details></section></div></div>${timeAnalyticsPanel()}`;}
 function updateTimeLive(force=false){const r=state.timeTrack.running;if(mode==='time'&&r&&Date.now()-timeAnalyticsLastUpdate>=60000){timeAnalyticsLastUpdate=Date.now();updateTimeAnalyticsPanel();}if(mode==='battle'){const el=$('home-time-running'),chart=$('home-time-chart');if(r&&el)el.textContent=clock(timeElapsed(r));if(chart)chart.innerHTML=timeChart();return;}if(mode!=='time')return;const el=$('time-running');if(r&&el)el.textContent=clock(timeElapsed(r));const chart=$('time-chart');if(chart)chart.innerHTML=timeChart();const calendar=$('time-date');
  if(!timeDay&&calendar&&calendar.value!==localDay()&&calendar!==document.activeElement){
   calendar.max=localDay();calendar.value=calendar.max;
@@ -777,8 +834,14 @@ function updateCountdownDialog(now=Date.now()){
  $('countdownTaskMeta').textContent=c.projectName||'';
  $('countdownHourglass').innerHTML=countdownHourglass(c,now);
  $('countdownRemaining').textContent=clock(remaining);
- $('countdownStatus').textContent=finished?(linked?(workPaused?'Время вышло. Хронометраж на паузе. К задаче можно вернуться позже.':'Время вышло. Задача остаётся открытой. Нажми «Паузa», чтобы остановить хронометраж.'):'Время вышло. Задача остаётся открытой.'):running?'Выполняй задачу до завершения отсчёта.':'Таймер на паузе. Нажми «Продолжить», чтобы возобновить отсчёт.';
- $('countdownPause').textContent=finished?(workPaused?'Продолжить':'Пауза'):(running?'Пауза':'Продолжить');
+ $('countdownStatus').textContent=finished?(linked?(workPaused?'Время вышло. Хронометраж на паузе. К задаче можно вернуться позже.':'Время вышло. Хронометраж продолжается.'):'Время вышло. Задача остаётся открытой.'):running?'Выполняй задачу до завершения отсчёта.':'Таймер на паузе. Нажми «Продолжить», чтобы возобновить отсчёт.';
+ const paused=finished?workPaused:!running;
+ const pauseLabel=paused?'Продолжить отсчёт':'Пауза';
+ $('countdownPause').classList.toggle('paused',paused);
+ $('countdownPause').setAttribute('aria-label',paused&&finished?'Продолжить хронометраж':pauseLabel);
+ $('countdownPauseTip').textContent=paused&&finished?'Продолжить хронометраж':pauseLabel;
+ $('countdownSaveTime').disabled=!linked||busy||!storageOK;
+ $('countdownDelete').disabled=busy;
  $('countdownPause').disabled=finished&&!linked;
  $('countdownComplete').disabled=!token||demo||busy;
 }
@@ -867,6 +930,35 @@ function hideCountdown(){
   toast('Таймер скрыт на 1 минуту. Кнопка «Обратный отсчёт» вернёт его раньше.');
  }
 }
+function countdownTimeRows(c,tracked,now){
+ const sessionId=c.sessionId||tracked.countdownSessionId||tracked.id;
+ return timeSlices(tracked,now).map(row=>({...row,countdownTaskId:c.taskId,countdownSessionId:sessionId}));
+}
+function saveCountdownTime(){
+ const c=state.timeTrack.countdown;
+ if(!c||!$('countdownDialog').open)return;
+ const error=$('countdownSaveError');
+ error.textContent='';
+ if(busy){error.textContent='Дождись завершения синхронизации.';return;}
+ const now=Date.now();
+ try{
+  const saved=transact(s=>{
+   const t=s.timeTrack,r=t.running;
+   if(r?.countdownTaskId!==c.taskId||(c.sessionId&&r.countdownSessionId!==c.sessionId)||r.end!=null)
+    throw Error('Не найден хронометраж этого сеанса.');
+   const rows=countdownTimeRows(c,r,now);
+   if(!rows.length)throw Error('Для сохранения нужна хотя бы одна секунда работы.');
+   if(rows.some(row=>t.entries.some(e=>e.id===row.id)))throw Error('Это время уже учтено.');
+   t.entries.push(...rows);
+   t.running=null;
+   t.countdown=null;
+  });
+  if(!saved){error.textContent=err||'Не удалось сохранить время. Таймер оставлен открытым.';return;}
+  $('countdownDialog').close();
+  render();updateBrowserTitle();
+  toast('Время сохранено. Задача осталась открытой.');
+ }catch(e){error.textContent=e.message;}
+}
 function deleteCountdown(){
  if(!state.timeTrack.countdown)return;
  const taskId=state.timeTrack.countdown.taskId,sessionId=state.timeTrack.countdown.sessionId;
@@ -901,10 +993,9 @@ async function completeCountdownTask(){
   const response=await fetch(API+'/tasks/'+encodeURIComponent(id)+'/close',{method:'POST',headers:{Authorization:'Bearer '+token,Accept:'application/json'},cache:'no-store',signal:AbortSignal.timeout(25000)});
   if(!response.ok){const e=new Error('Todoist HTTP '+response.status);e.status=response.status;throw e;}
   const next=copy(state);if(next.timeTrack.countdown?.taskId!==id)throw Error('Текущий таймер изменился. Обнови игру.');
-  const completedAt=Date.now(),tracked=next.timeTrack.running,sessionId=c.sessionId||tracked?.countdownSessionId||tracked?.id;
+  const completedAt=Date.now(),tracked=next.timeTrack.running;
   if(tracked?.countdownTaskId===id&&(!c.sessionId||tracked.countdownSessionId===c.sessionId)){
-   const stopped={...tracked,end:completedAt};
-   const rows=timeSlices(stopped,completedAt).map(row=>({...row,countdownTaskId:id,countdownSessionId:sessionId}));
+   const rows=countdownTimeRows(c,tracked,completedAt);
    for(const row of rows)if(!next.timeTrack.entries.some(e=>e.id===row.id))next.timeTrack.entries.push(row);
    next.timeTrack.running=null;
   }
@@ -991,7 +1082,7 @@ function saveBalance(){
 }
 function action(a){try{if(a==='addgrowthmanual'){addGrowthManual();return;}if(a==='addgrowthlink'){addGrowthLink();return;}if(a.startsWith('time-')){timeAction(a);return;}if(a.startsWith('xp-')||a.startsWith('report-')){reportAction(a);return;}if(a==='sync'){sync();return;}if(a==='export'){exportData();return;}if(a==='more'){journalLimit+=60;render();return;}if(busy){toast('Синхронизация завершается.');return;}if(a==='releasegrowth'){if(!confirm('Сними ожидание только если проверил Todoist и убедился, что выполнение не произошло. Если задача уже закрыта, дождись синхронизации. Продолжить?'))return;if(transact(s=>{s.growthRequests={};})){render();toast('Ожидание снято.');}return;}if(a==='connect'){const v=$('token').value.trim()||token,owner=$('owner').value.trim();if(!v)throw Error('Вставь API-токен.');if(!/^\d+$/.test(owner))throw Error('Укажи числовой ID пользователя.');if(owner!==state.owner&&state.journal.some(j=>j.taskId))throw Error('Нельзя менять владельца после начала учёта. Используй отдельную копию игры.');if(!transact(s=>{s.owner=owner;}))return;localStorage.setItem(TOKEN,v);token=v;err='';schedule();render();sync();return;}if(a==='disconnect'){localStorage.removeItem(TOKEN);token='';err='';schedule();render();return;}if(a==='balance'){saveBalance();return;}if(a==='addhunt'){const name=$('hunt-name').value.trim(),ammo=Number($('hunt-ammo').value),keys=Number($('hunt-keys').value),note=$('hunt-note').value.trim();if(!name)throw Error('Укажи название задачи охоты.');if(!Number.isSafeInteger(ammo)||ammo<0||!Number.isSafeInteger(keys)||keys<0)throw Error('Патроны и ключи задаются целыми неотрицательными числами.');if(transact(s=>{s.hunts.push({id:uuid(),name,ammo,keys,note});})){render();toast('Задача охоты добавлена.');}return;}if(a==='config'){const cfg={};for(const [k] of SETTINGS){const v=num('cfg-'+k);if(v<0||(k==='interval'&&v<30)||(['incomeKey','expenseKey'].includes(k)&&v<1))throw Error('Проверь коэффициенты и интервал.');cfg[k]=v;}if(transact(s=>{s.cfg={...s.cfg,...cfg};settleWeeks(s);})){schedule();render();toast('Параметры сохранены.');}return;}if(a==='import'){if(demo)throw Error('Выйди из демонстрации.');$('importFile').click();return;}if(a==='demo'){if(!demo){demoPrevious=state;demo=true;state=demoData();}else{state=demoPrevious;demoPrevious=null;demo=false;}err='';mode='battle';timeDay=null;timeEditId=null;reportSelection='current';schedule();render();return;}}catch(e){toast(e.message);}}
 document.addEventListener('toggle',e=>{const d=e.target.closest?.('details[data-daily-group]');if(d)dailyGroupOpen[d.dataset.dailyGroup]=d.open;},true);
-document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.countdownTask){startCountdown(b.dataset.countdownTask);return;}if(b.dataset.action==='countdown-open'){openCountdown();return;}if(b.dataset.action==='countdown-pause'){countdownPauseResume();return;}if(b.dataset.action==='countdown-hide'){hideCountdown();return;}if(b.dataset.action==='countdown-delete'){deleteCountdown();return;}if(b.dataset.action==='countdown-complete'){openCountdownConfirm();return;}if(b.dataset.timeEdit){editTime(b.dataset.timeEdit);return;}if(b.dataset.timeDelete){deleteTime(b.dataset.timeDelete);return;}if(b.dataset.thriftWeek){answerThrift(b.dataset.thriftWeek,b.dataset.thriftAnswer==='yes');return;}if(b.dataset.rollback){deleteCompletion(b.dataset.rollback);return;}else if(b.dataset.xpResolve){resolveXPManual(b.dataset.xpResolve);return;}else if(b.dataset.xpSkip){skipXP(b.dataset.xpSkip);return;}else if(b.dataset.finishhunt){finishHunt(b.dataset.finishhunt);}else if(b.dataset.finishmanualgrowth){finishManualGrowth(b.dataset.finishmanualgrowth);}else if(b.dataset.delgrowth){removeGrowth(b.dataset.delgrowth);}else if(b.dataset.finishgrowth){finishGrowth(b.dataset.finishgrowth);}else if(b.dataset.daily)completeDaily(b.dataset.daily);else if(b.dataset.mode)switchMode(b.dataset.mode);else if(b.dataset.action)action(b.dataset.action);else if(b.dataset.delhunt&&confirm('Удалить эту охотничью задачу?')){if(transact(s=>{s.hunts=s.hunts.filter(h=>h.id!==b.dataset.delhunt);})){render();toast('Задача охоты удалена.');}}else if(b.dataset.skip&&confirm('Пропустить эту операцию? Она не изменит баланс.')){if(transact(s=>{const x=s.pending.find(x=>x.eid===b.dataset.skip);if(!x)return;s.pending=s.pending.filter(y=>y!==x);if(x.t?.due?.is_recurring!==true)s.nonrec[x.id]=true;addJournal(s,{id:uuid(),time:Date.now(),kind:'skip',name:'Пропущено: '+(x.t?.content||x.id),delta:[0,0,0]});})){render();}}});
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.countdownTask){startCountdown(b.dataset.countdownTask);return;}if(b.dataset.action==='countdown-open'){openCountdown();return;}if(b.dataset.action==='countdown-pause'){countdownPauseResume();return;}if(b.dataset.action==='countdown-hide'){hideCountdown();return;}if(b.dataset.action==='countdown-save-time'){saveCountdownTime();return;}if(b.dataset.action==='countdown-delete'){deleteCountdown();return;}if(b.dataset.action==='countdown-complete'){openCountdownConfirm();return;}if(b.dataset.timeEdit){editTime(b.dataset.timeEdit);return;}if(b.dataset.timeDelete){deleteTime(b.dataset.timeDelete);return;}if(b.dataset.thriftWeek){answerThrift(b.dataset.thriftWeek,b.dataset.thriftAnswer==='yes');return;}if(b.dataset.rollback){deleteCompletion(b.dataset.rollback);return;}else if(b.dataset.xpResolve){resolveXPManual(b.dataset.xpResolve);return;}else if(b.dataset.xpSkip){skipXP(b.dataset.xpSkip);return;}else if(b.dataset.finishhunt){finishHunt(b.dataset.finishhunt);}else if(b.dataset.finishmanualgrowth){finishManualGrowth(b.dataset.finishmanualgrowth);}else if(b.dataset.delgrowth){removeGrowth(b.dataset.delgrowth);}else if(b.dataset.finishgrowth){finishGrowth(b.dataset.finishgrowth);}else if(b.dataset.daily)completeDaily(b.dataset.daily);else if(b.dataset.mode)switchMode(b.dataset.mode);else if(b.dataset.action)action(b.dataset.action);else if(b.dataset.delhunt&&confirm('Удалить эту охотничью задачу?')){if(transact(s=>{s.hunts=s.hunts.filter(h=>h.id!==b.dataset.delhunt);})){render();toast('Задача охоты удалена.');}}else if(b.dataset.skip&&confirm('Пропустить эту операцию? Она не изменит баланс.')){if(transact(s=>{const x=s.pending.find(x=>x.eid===b.dataset.skip);if(!x)return;s.pending=s.pending.filter(y=>y!==x);if(x.t?.due?.is_recurring!==true)s.nonrec[x.id]=true;addJournal(s,{id:uuid(),time:Date.now(),kind:'skip',name:'Пропущено: '+(x.t?.content||x.id),delta:[0,0,0]});})){render();}}});
 document.addEventListener('toggle',e=>{const m=e.target.dataset?.history;if(m&&e.target.isConnected)historyOpen[m]=e.target.open;},true);
 document.addEventListener('keydown',e=>{if(e.target.id==='time-running-project'&&e.key==='Enter'){e.preventDefault();timeAction('time-set-project');}});
 function isManualTimeField(id){return id==='time-manual-start'||id==='time-manual-end';}
@@ -1007,7 +1098,7 @@ window.addEventListener('focus',()=>{if(token&&!demo&&Date.now()-state.lastSync>
 setInterval(()=>{if(mode==='rest'&&$('clock'))$('clock').textContent=clock(state.restStart?Date.now()-state.restStart:0);},250);
 let lastWeeklyThriftDue=thriftDue(state);setInterval(()=>{if(busy)return;if(mode==='battle')$('content').innerHTML=renderBattle();const due=thriftDue(state);if(mode==='weekly'&&due!==lastWeeklyThriftDue)$('content').innerHTML=renderWeekly();lastWeeklyThriftDue=due;},60000);
 
-$('kitBtn').innerHTML=ico('kit');$('kitIcon').innerHTML=ico('kit');$('kitFocus').innerHTML=ico('focus');$('kitSimple').innerHTML=ico('simple');$('kitRest').innerHTML=ico('rest');$('kitEva').innerHTML=ico('eva');$('kitResearch').innerHTML=ico('research');const kitDialog=$('kitDialog');$('kitBtn').addEventListener('click',()=>{if(!kitDialog.open)kitDialog.showModal();});$('kitX').addEventListener('click',()=>kitDialog.close());$('kitClose').addEventListener('click',()=>kitDialog.close());kitDialog.addEventListener('click',e=>{if(e.target===kitDialog){const r=kitDialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)kitDialog.close();}});$('headIcon').innerHTML=ico('compass');$('quickTimeBtn').innerHTML=ico('quickClock');$('timeStopIcon').innerHTML=ico('quickClock');$('quickTimeBtn').addEventListener('click',()=>{try{const r=state.timeTrack.running,c=state.timeTrack.countdown;if(r?.countdownTaskId&&c?.taskId===r.countdownTaskId&&(!c.sessionId||r.countdownSessionId===c.sessionId)){openCountdown();}else if(r)openTimeStop();else startTime();}catch(e){toast(e.message);}});$('timeStopSave').addEventListener('click',finishTimeStop);$('timeStopResume').addEventListener('click',resumeTimeStop);$('timeStopDelete').addEventListener('click',discardTimeStop);$('timeStopDialog').addEventListener('cancel',e=>e.preventDefault());$('countdownDialog').addEventListener('cancel',e=>e.preventDefault());$('countdownPickerClose').addEventListener('click',()=>$('countdownPickerDialog').close());$('countdownConfirmCancel').addEventListener('click',()=>$('countdownConfirmDialog').close());$('countdownConfirmComplete').addEventListener('click',e=>{if(!e.isTrusted||e.detail===0||e.pointerType!=='mouse'){toast('Подтвердить выполнение можно только мышью.');return;}completeCountdownTask();});$('time-stop-project').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();finishTimeStop();}});function expireTimeRecords(now=Date.now()){
+$('kitBtn').innerHTML=ico('kit');$('kitIcon').innerHTML=ico('kit');$('kitFocus').innerHTML=ico('focus');$('kitSimple').innerHTML=ico('simple');$('kitRest').innerHTML=ico('rest');$('kitEva').innerHTML=ico('eva');$('kitResearch').innerHTML=ico('research');const kitDialog=$('kitDialog');$('kitBtn').addEventListener('click',()=>{if(!kitDialog.open)kitDialog.showModal();});$('kitX').addEventListener('click',()=>kitDialog.close());$('kitClose').addEventListener('click',()=>kitDialog.close());kitDialog.addEventListener('click',e=>{if(e.target===kitDialog){const r=kitDialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)kitDialog.close();}});$('headIcon').innerHTML=ico('compass');$('quickTimeBtn').innerHTML=ico('quickClock');$('timeStopIcon').innerHTML=ico('quickClock');$('quickTimeBtn').addEventListener('click',()=>{try{const r=state.timeTrack.running,c=state.timeTrack.countdown;if(r?.countdownTaskId&&c?.taskId===r.countdownTaskId&&(!c.sessionId||r.countdownSessionId===c.sessionId)){openCountdown();}else if(r)openTimeStop();else startTime();}catch(e){toast(e.message);}});$('timeStopSave').addEventListener('click',finishTimeStop);$('timeStopResume').addEventListener('click',resumeTimeStop);$('timeStopDelete').addEventListener('click',discardTimeStop);$('timeStopDialog').addEventListener('cancel',e=>e.preventDefault());$('countdownDialog').addEventListener('cancel',e=>e.preventDefault());$('countdownDialog').addEventListener('close',()=>{$('countdownSaveError').textContent='';});$('countdownPickerClose').addEventListener('click',()=>$('countdownPickerDialog').close());$('countdownConfirmCancel').addEventListener('click',()=>$('countdownConfirmDialog').close());$('countdownConfirmComplete').addEventListener('click',e=>{if(!e.isTrusted||e.detail===0||e.pointerType!=='mouse'){toast('Подтвердить выполнение можно только мышью.');return;}completeCountdownTask();});$('time-stop-project').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();finishTimeStop();}});function expireTimeRecords(now=Date.now()){
  if(busy||!storageOK)return;
  if(state.timeTrack.entries.some(e=>timeEntryAt(e,now)<=now-TIME_WINDOW_MS)){
   const next=copy(state);trimTimeEntries(next,now);
@@ -1324,4 +1415,50 @@ document.addEventListener('visibilitychange',()=>remindersTick());
 $('kitDialog').addEventListener('close',()=>remindersTick());
 
 settleAtBoundary();setInterval(settleAtBoundary,60000);mode='battle';render();schedule();countdownTick();remindersTick();if(token)sync();
-</script></body></html>
+</script><!-- Lucide icons: pause, play, x, hourglass. https://github.com/lucide-icons/lucide
+ISC License
+
+Copyright (c) 2026 Lucide Icons and Contributors
+
+Permission to use, copy, modify, and/or distribute this software for any
+purpose with or without fee is hereby granted, provided that the above
+copyright notice and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+
+—-
+
+The following Lucide icons are derived from the Feather project:
+
+airplay, alert-circle, alert-octagon, alert-triangle, aperture, arrow-down-circle, arrow-down-left, arrow-down-right, arrow-down, arrow-left-circle, arrow-left, arrow-right-circle, arrow-right, arrow-up-circle, arrow-up-left, arrow-up-right, arrow-up, at-sign, calendar, cast, check, chevron-down, chevron-left, chevron-right, chevron-up, chevrons-down, chevrons-left, chevrons-right, chevrons-up, circle, clipboard, clock, code, columns, command, compass, corner-down-left, corner-down-right, corner-left-down, corner-left-up, corner-right-down, corner-right-up, corner-up-left, corner-up-right, crosshair, database, divide-circle, divide-square, dollar-sign, download, external-link, feather, frown, hash, headphones, help-circle, info, italic, key, layout, life-buoy, link-2, link, loader, lock, log-in, log-out, maximize, meh, minimize, minimize-2, minus-circle, minus-square, minus, monitor, moon, more-horizontal, more-vertical, move, music, navigation-2, navigation, octagon, pause-circle, percent, plus-circle, plus-square, plus, power, radio, rss, search, server, share, shopping-bag, sidebar, smartphone, smile, square, table-2, tablet, target, terminal, trash-2, trash, triangle, tv, type, upload, x-circle, x-octagon, x-square, x, zoom-in, zoom-out
+
+The MIT License (MIT) (for the icons listed above)
+
+Copyright (c) 2013-present Cole Bemis
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+-->
+</body></html>
