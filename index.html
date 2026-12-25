@@ -85,9 +85,22 @@
 .day-start-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
 .day-start-actions button{padding:9px 4px;line-height:1.25;font-weight:600;min-height:58px}
 .day-start-actions small{display:block;color:#c4cbd0;font-weight:400;margin-top:3px}
-#morningSkip{background:transparent;border-color:#67737e}
-#morningSkip:hover{background:#323b43}
+#morningSkip,#eveningSkip{background:transparent;border-color:#67737e}
+#morningSkip:hover,#eveningSkip:hover{background:#323b43}
 @media(max-width:540px){.day-start{padding:17px 15px}.day-start-head{display:grid;grid-template-columns:auto 1fr;gap:3px 10px}.day-start-head svg{grid-row:span 2}.day-start-head h2{font-size:21px}.day-start-head span{margin:0;font-size:13px}.day-start-items label{gap:10px;font-size:15px}.day-start-actions{gap:6px}.day-start-actions button{font-size:14px}}
+
+.evening-options{margin:15px 0 -5px}
+.evening-options summary{display:flex;align-items:center;justify-content:center;gap:10px;font-size:13px;color:#c3cbd2;list-style:none;padding:5px;margin:0}
+.evening-options summary:hover{color:var(--text)}
+.evening-options summary::-webkit-details-marker{display:none}
+.evening-options summary:after{content:'';width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg)}
+.evening-options[open] summary:after{transform:translateY(2px) rotate(225deg)}
+.evening-time{margin:12px 0 5px;padding:12px;display:flex;align-items:center;gap:12px;border:1px solid #54616d;border-radius:12px}
+.evening-time svg{width:24px;flex:none;color:#c3cbd2}
+.evening-time input{flex:1;min-width:0;width:100%;font-size:17px;font-variant-numeric:tabular-nums}
+.evening-time button{background:transparent;color:#eed5a3;border-color:var(--gold);font-weight:600}
+#eveningNote:not(:empty){display:block;font-size:13px;color:#eed5a3;margin:10px 0 0;text-align:center}
+@media(max-width:390px){.evening-time{padding:8px;gap:7px}.evening-time svg{display:none}.evening-time button{padding:10px 8px;font-size:14px}}
 </style></head><body><main class="shell"><div class="head"><div><div class="eyebrow">ЛИЧНАЯ СТРАТЕГИЯ</div><h1>Игровая система</h1></div><div class="headtools"><button type="button" class="kitbtn" id="kitBtn" aria-label="Аптечка" title="Аптечка"></button><button type="button" class="kitbtn quicktime" id="quickTimeBtn" aria-label="Запустить таймер" title="Запустить таймер"></button><button type="button" class="kitbtn homebtn" id="headIcon" data-mode="battle" aria-label="Главный экран" title="Главный экран"></button></div></div><div id="resources" class="resources"></div><nav id="tabs" class="tabs" aria-label="Режимы игры"></nav><div class="statusline"><span id="status">Todoist не подключён</span><button id="syncBtn" data-action="sync">↻ Обновить</button></div><div id="warnings"></div><section id="content"></section><footer class="footer"><button data-mode="journal" id="journalBtn"></button><button data-mode="report" id="reportBtn"></button><button data-mode="settings" id="settingsBtn"></button></footer><p class="notice" style="text-align:center;margin-bottom:0">Todoist управляет делами, игра — возможностями. · 0.60 · прототип</p></main><dialog id="kitDialog" class="kitdialog" aria-labelledby="kitTitle"><div class="kithead"><span id="kitIcon" style="color:#8fbd83"></span><h2 id="kitTitle">Аптечка</h2><button class="kitclose" id="kitX" type="button" aria-label="Закрыть">×</button></div><p class="kitintro">Сначала определи, что именно мешает начать, и выбери подходящий способ.</p><div class="kitsections"><section class="kitsection" aria-labelledby="kitLowEnergyTitle"><h3 id="kitLowEnergyTitle">Просто влом заниматься чем-либо</h3><div class="kititem"><span id="kitFocus" style="color:var(--hunt)"></span><span>Перейти в режим таймера фокусировки.</span></div><div class="kititem"><span id="kitSimple" style="color:var(--growth)"></span><span>Просто выполнять самые простые или интересные в моменте задачи.</span></div><div class="kititem"><span id="kitRest" style="color:var(--rest)"></span><span>Сделать полноценный отдых без экранов.</span></div></section><section class="kitsection" aria-labelledby="kitHardTaskTitle"><h3 id="kitHardTaskTitle">Сложное дело, к которому не хочется приступать</h3><div class="kititem"><span id="kitEva" style="color:var(--gold)"></span><span>Написать Эве</span></div><div class="kititem"><span id="kitResearch" style="color:var(--gold)"></span><span>Просто изучать вопрос и собирать информацию</span></div></section></div><div class="kitfoot"><button id="kitClose" type="button">Закрыть</button></div></dialog><dialog id="morningReminder" class="inbox-reminder day-start" aria-labelledby="morningTitle" aria-describedby="morningSchedule">
  <div class="day-start-head">
   <svg aria-hidden="true" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M2 26h32M6 31h24M9 22a9 9 0 0 1 18 0M18 4v4M5 10l3 3m20 0 3-3M2 21h3m26 0h3"/></svg>
@@ -102,6 +115,30 @@
   <button type="button" id="morningHide">Скрыть<small>на 2 минуты</small></button>
   <button type="button" id="morningSkip">Не сегодня</button>
  </div>
+</dialog>
+<dialog id="eveningReminder" class="inbox-reminder day-start" aria-labelledby="eveningTitle" aria-describedby="eveningSchedule">
+ <div class="day-start-head">
+  <svg aria-hidden="true" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 4a14.5 14.5 0 1 0 14 20A13 13 0 0 1 17 4Z"/><path fill="currentColor" stroke-width="1" d="m25 3 1.2 4.2L30 8.5l-3.8 1.3L25 14l-1.3-4.2L20 8.5l3.7-1.3zM31 13l.9 2.4L34 16l-2.1.8L31 19l-.8-2.2L28 16l2.2-.6Z"/></svg>
+  <h2 id="eveningTitle">Завершение дня</h2><span id="eveningSchedule">Ежедневно в 22:30</span>
+ </div>
+ <div class="day-start-items">
+  <label><input id="eveningSummary" type="checkbox" autocomplete="off">Подвести итоги дня</label>
+  <label><input id="eveningThanks" type="checkbox" autocomplete="off">Выписать благодарности</label>
+ </div>
+ <div class="day-start-actions">
+  <button type="button" class="primary" id="eveningDone" disabled>Сделано</button>
+  <button type="button" id="eveningHide">Скрыть<small>на 2 минуты</small></button>
+  <button type="button" id="eveningSkip">Не сегодня</button>
+ </div>
+ <details class="evening-options" id="eveningOptions">
+  <summary>Поменять время показа</summary>
+  <form class="evening-time" id="eveningForm">
+   <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+   <input type="text" inputmode="numeric" id="eveningTime" aria-label="Время показа уведомления" placeholder="ЧЧ:ММ" value="22:30" autocomplete="off">
+   <button type="submit">Сохранить</button>
+  </form>
+ </details>
+ <div id="eveningNote" role="status"></div>
 </dialog>
 <dialog id="inboxReminder" class="inbox-reminder" aria-labelledby="inboxReminderTitle"><div class="kithead"><span id="inboxReminderIcon"></span><h2 id="inboxReminderTitle">Время проверить входящие</h2></div><p>Проверь входящие сообщения и реши, какие из них требуют внимания сейчас.</p><button type="button" class="inbox-confirm" id="inboxReminderDone">Проверить</button><p class="sub" style="margin:0 0 8px">Отложить напоминание на:</p><div class="inbox-snoozes"><button type="button" data-inbox-delay="15">15 минут</button><button type="button" data-inbox-delay="30">30 минут</button><button type="button" data-inbox-delay="60">1 час</button></div></dialog><dialog id="meetingReminder" class="inbox-reminder" aria-labelledby="meetingTitle"><div class="kithead"><span id="meetingIcon"></span><h2 id="meetingTitle">Встреча завершилась</h2></div><p id="meetingName" style="font-weight:600;color:var(--text)"></p><p id="meetingProject" class="sub"></p><p id="meetingSchedule" class="sub"></p><p>Записать фактическое время в «Часы»?</p><div class="time-inputs"><label>Часы<input id="meetingHours" type="number" min="0" max="24" step="1"></label><label>Минуты<input id="meetingMinutes" type="number" min="0" max="59" step="1"></label></div><p id="meetingWarning" class="warn small"></p><button type="button" class="inbox-confirm" id="meetingAdd">Внести время</button><button type="button" id="meetingSkip" style="width:100%">Не учитывать</button></dialog><dialog id="controlReminder" class="inbox-reminder" aria-labelledby="controlReminderTitle"><div class="kithead"><span id="controlReminderIcon"></span><h2 id="controlReminderTitle">Время проверить метки контроля и места</h2></div><p>Проверь задачи с метками контроля и места в Todoist.</p><button type="button" class="inbox-confirm" id="controlReminderDone">Проверить</button><p class="sub" style="margin:0 0 8px">Отложить напоминание на:</p><div class="inbox-snoozes"><button type="button" data-control-delay="15">15 минут</button><button type="button" data-control-delay="30">30 минут</button><button type="button" data-control-delay="60">1 час</button></div></dialog><dialog id="timeStopDialog" class="inbox-reminder" aria-labelledby="timeStopTitle"><div class="kithead"><span id="timeStopIcon"></span><h2 id="timeStopTitle">Сохранить время</h2></div><p id="timeStopDuration" class="time-running"></p><div class="time-form"><label>Проект<input id="time-stop-project" list="time-stop-projects" placeholder="Название проекта" autocomplete="off" required></label><label>Описание активности<textarea id="time-stop-description" rows="2" placeholder="Что именно делал?"></textarea></label><datalist id="time-stop-projects"></datalist><p class="warn small" id="timeStopError" role="alert"></p><button type="button" class="inbox-confirm" id="timeStopSave">Сохранить время</button><button type="button" id="timeStopResume">Продолжить таймер</button><button type="button" id="timeStopDelete">Удалить</button></div></dialog>
 <dialog id="countdownPickerDialog" class="countdown-dialog countdown-picker" aria-labelledby="countdownPickerTitle">
@@ -162,11 +199,27 @@ const DAILY_GROUPS=[
 {id:'review',name:'Дневные сверки',icon:'dailyReview',children:['review-outlook','review-reactive','review-inbox','review-week'],review:true}
 ];
 function localDay(t=Date.now()){const d=new Date(t);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;}
+// The routine cycle runs from 04:00 to 04:00. Closing early opens the next list only once.
+function routineCycle(t=Date.now()){
+ const day=localDay(t);
+ return new Date(t).getHours()<4?shiftDay(day,-1):day;
+}
+function eveningFor(daily,cycle){
+ const saved=daily?.evening;
+ const time=parseManualTime(saved?.time).formatted||'22:30';
+ if(saved?.cycle!==cycle)return {cycle,time,status:'pending',summary:false,thanks:false,until:0};
+ return {cycle,time,status:['done','skip'].includes(saved.status)?saved.status:'pending',
+  summary:saved.summary===true,thanks:saved.thanks===true,until:Number.isFinite(saved.until)?saved.until:0};
+}
 function dailyFor(s,t=Date.now()){
-const day=localDay(t),old=s.daily?.day===day&&Array.isArray(s.daily.done)?s.daily.done:[];
+const cycle=routineCycle(t),evening=eveningFor(s.daily,cycle);
+const day=evening.status==='pending'?cycle:shiftDay(cycle,1);
+// Keep the visible checkmarks of an older save first opened between midnight and 04:00.
+const legacy=!s.daily?.evening&&s.daily?.day===localDay(t)&&cycle!==localDay(t);
+const old=(s.daily?.day===day||legacy)&&Array.isArray(s.daily?.done)?s.daily.done:[];
 const done=DAILY_TASKS.filter(x=>old.includes(x.id)||(x.review&&old.includes('review'))).map(x=>x.id);
 for(const group of DAILY_GROUPS)if(group.children.every(id=>done.includes(id)))done.push(group.id);
-return {day,done};
+return {day,done,evening};
 }
 let dailyDayShown='';
 let dailyGroupOpen={incoming:true,review:true};
@@ -537,12 +590,12 @@ async function reportAction(a){try{
  if(a==='report-spend'){const p=num('external-points'),k=num('external-keys'),note=$('external-note').value.trim();if(p<0||k<0||!(p||k)||!note)throw Error('Укажи расход и комментарий.');if(transact(s=>{if(p>s.balance[0]||k>s.balance[2])throw Error('Недостаточно очков или ключей.');addJournal(s,{id:uuid(),time:Date.now(),kind:'external',name:'Внешний расход',note,delta:[-p,0,-k]});})){reportSelection='current';render();toast('Внешний расход учтён.');}return;}
  }catch(e){toast(e.message);}}
 
-function fresh(){return initXP({version:1,start:dayStart(),daily:{day:localDay(),done:[]},economy:2,expenses:{},weekGoals:{},weekAwards:{},weeklyTasks:[],weeklyWeek:null,growthRequests:{},cursor:0,owner:'744453',cfg:{...DEFAULT},balance:[0,0,0],journal:[],seen:{},nonrec:{},lastRec:{},undo:{},pending:[],categories:{},projects:{},cache:{},active:[],taskIndex:[],hunts:[],restStart:null,lastSync:0});}
+function fresh(){return initXP({version:1,start:dayStart(),daily:dailyFor({}),economy:2,expenses:{},weekGoals:{},weekAwards:{},weeklyTasks:[],weeklyWeek:null,growthRequests:{},cursor:0,owner:'744453',cfg:{...DEFAULT},balance:[0,0,0],journal:[],seen:{},nonrec:{},lastRec:{},undo:{},pending:[],categories:{},projects:{},cache:{},active:[],taskIndex:[],hunts:[],restStart:null,lastSync:0});}
 let state,token='',storageOK=true,storedRaw=null,mode='battle',busy=false,status='',err='',toastTimer,autoTimer,journalLimit=60,demo=false,demoPrevious=null;const historyOpen={hunt:false,growth:false};
 function validate(s){if(!s||s.version!==1||!Number.isFinite(s.start)||!Array.isArray(s.balance)||s.balance.length!==3||!s.balance.every(Number.isSafeInteger)||!Array.isArray(s.journal)||!Array.isArray(s.pending)||!Array.isArray(s.active)||!['seen','nonrec','lastRec','undo','categories','projects','cache','cfg'].every(k=>s[k]&&typeof s[k]==='object'&&!Array.isArray(s[k])))throw Error('Неверный формат сохранения.');if(!Array.isArray(s.hunts))s.hunts=[];if(!Array.isArray(s.taskIndex))s.taskIndex=Array.isArray(s.active)?copy(s.active):[];if(!Array.isArray(s.weeklyTasks))s.weeklyTasks=[];if(s.weeklyWeek!==null&&s.weeklyWeek!==undefined&&!validDay(s.weeklyWeek))s.weeklyWeek=null;s.weeklyTasks=s.weeklyTasks.filter(x=>x&&x.id!=null&&typeof x.content==='string').map(x=>({id:String(x.id),content:x.content,project:String(x.project||''),done:!!x.done,completedAt:x.completedAt||null}));if(!s.growthRequests||typeof s.growthRequests!=='object'||Array.isArray(s.growthRequests))s.growthRequests={};s.daily=dailyFor(s);if(s.economy!==2){s.cfg={...s.cfg,p1:4,p2:3,p3:2,p4:1};s.economy=2;}for(const k of ['expenses','weekGoals','weekAwards'])if(!s[k]||typeof s[k]!=='object'||Array.isArray(s[k]))s[k]={};for(const [d,v] of Object.entries(s.expenses))if(!validDay(d)||!v||!Number.isSafeInteger(v.total)||!Number.isSafeInteger(v.excluded)||v.total<0||v.excluded<0||v.excluded>v.total)throw Error('Неверные данные расходов.');for(const [d,v] of Object.entries(s.weekGoals))if(!validDay(d)||weekOf(d)!==d||!v||!Number.isSafeInteger(v.total)||!Number.isSafeInteger(v.done)||v.total<0||v.done<0||v.done>v.total)throw Error('Неверные данные недельных целей.');for(const [k,v] of Object.entries(s.weekAwards))if(!v||!Number.isSafeInteger(v.face)||v.face<0||![0,v.face].includes(v.credited))throw Error('Неверная запись недельного бонуса.');if(new Date(s.start).toDateString()===new Date(dayStart()).toDateString()&&s.start>dayStart())s.start=dayStart();for(const k of Object.keys(DEFAULT)){const v=s.cfg[k]??DEFAULT[k];if(!Number.isSafeInteger(v)||v<0||(['interval','incomeKey','expenseKey'].includes(k)&&v<1))throw Error('Неверный коэффициент: '+k);s.cfg[k]=v;}if(s.cfg.interval<30)s.cfg.interval=30;if(!s.journal.every(j=>j&&Number.isFinite(j.time)&&Array.isArray(j.delta)&&j.delta.length===3&&j.delta.every(Number.isSafeInteger)))throw Error('Неверные записи журнала.');s.hunts=s.hunts.filter(h=>h&&typeof h.name==='string'&&Number.isSafeInteger(Number(h.ammo))&&Number(h.ammo)>=0&&Number.isSafeInteger(Number(h.keys||0))&&Number(h.keys||0)>=0).map(h=>({id:String(h.id||uuid()),name:h.name.trim(),ammo:Number(h.ammo),keys:Number(h.keys||0),note:String(h.note||'')}));s.restStart=null;return initXP(s);}
 try{storedRaw=localStorage.getItem(STORE);state=storedRaw?validate(JSON.parse(storedRaw)):fresh();token=localStorage.getItem(TOKEN)||'';}catch(e){storageOK=false;state=fresh();err='Не удалось прочитать локальное сохранение. Игровые данные не будут перезаписаны: '+e.message;}
 function persist(next=state){trimTimeEntries(next);if(demo){state=next;return true;}if(!storageOK){err='Локальное сохранение недоступно. Экспортируй резервную копию перед выходом.';return false;}try{if(localStorage.getItem(STORE)!==storedRaw)throw Error('Сохранение изменилось в другой вкладке. Закрой её и обнови страницу.');const raw=JSON.stringify(next);localStorage.setItem(STORE,raw);storedRaw=raw;state=next;return true;}catch(e){err='Не удалось сохранить данные: '+e.message;return false;}}
-if(storageOK&&(!storedRaw||!JSON.parse(storedRaw).xpVersion||JSON.parse(storedRaw).thriftStartWeek!==state.thriftStartWeek||!JSON.parse(storedRaw).timeTrack||!Array.isArray(JSON.parse(storedRaw).growthList)||!Number.isFinite(JSON.parse(storedRaw).growthStart)||JSON.stringify(JSON.parse(storedRaw).timeTrack.entries)!==JSON.stringify(state.timeTrack.entries)))persist();
+if(storageOK&&(!storedRaw||JSON.parse(storedRaw).daily?.evening?.cycle!==state.daily.evening.cycle||!JSON.parse(storedRaw).xpVersion||JSON.parse(storedRaw).thriftStartWeek!==state.thriftStartWeek||!JSON.parse(storedRaw).timeTrack||!Array.isArray(JSON.parse(storedRaw).growthList)||!Number.isFinite(JSON.parse(storedRaw).growthStart)||JSON.stringify(JSON.parse(storedRaw).timeTrack.entries)!==JSON.stringify(state.timeTrack.entries)))persist();
 function transact(fn){if(busy){toast('Дождись завершения синхронизации.');return false;}const next=copy(state);fn(next);if(!persist(next)){renderStatus();return false;}return true;}
 function toast(msg){$('toast').textContent=msg;$('toast').style.display='block';clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').style.display='none',3500);}
 function labels(t){return Array.isArray(t.labels)?t.labels.map(x=>String(x).replace(/\uFE0F/g,'').trim()):[];}
@@ -882,8 +935,9 @@ const right=priorityCard+renderGroup(DAILY_GROUPS[1])+renderGroup(DAILY_GROUPS[0
 return `${thriftUI()}<div class="battle-layout"><div class="battle-left"><section class="time-panel"><h3>Время по проектам</h3><div id="home-time-chart">${timeChart()}</div>${state.timeTrack.running?`<div class="time-active-note">${state.timeTrack.running.pausedAt!=null?'На паузе':state.timeTrack.running.end!=null?'Остановлен':'Таймер'} · <span id="home-time-running">${clock(timeElapsed(state.timeTrack.running))}</span></div>${timerPauseButton(state.timeTrack.running)}`:''}</section><div class="sectionhead time-section-gap" style="--heading:var(--battle)"><h2>Выполненные задачи</h2></div>${left}</div><div class="battle-daily" aria-label="Ежедневные дела">${right}</div></div>`;
 }
 function completeDaily(id){
- const task=DAILY_TASKS.find(t=>t.id===id&&showDailyTask(t,localDay()));if(!task)return;
- const next=copy(state);next.daily=dailyFor(next);if(next.daily.done.includes(id))return;
+ const daily=dailyFor(state);
+ const task=DAILY_TASKS.find(t=>t.id===id&&showDailyTask(t,daily.day));if(!task||daily.done.includes(id))return;
+ const next=copy(state);next.daily=daily;
  next.daily.done.push(id);
  const group=DAILY_GROUPS.find(g=>g.children.includes(id));let completedGroup='';
  if(group&&group.children.every(child=>next.daily.done.includes(child))){if(!next.daily.done.includes(group.id))next.daily.done.push(group.id);completedGroup=group.name;}
@@ -952,7 +1006,7 @@ window.addEventListener('storage',e=>{if(e.key===STORE&&!demo&&e.newValue!==stor
 window.addEventListener('focus',()=>{if(token&&!demo&&Date.now()-state.lastSync>15000)sync();});
 setInterval(()=>{if(mode==='rest'&&$('clock'))$('clock').textContent=clock(state.restStart?Date.now()-state.restStart:0);},250);
 let lastWeeklyThriftDue=thriftDue(state);setInterval(()=>{if(busy)return;if(mode==='battle')$('content').innerHTML=renderBattle();const due=thriftDue(state);if(mode==='weekly'&&due!==lastWeeklyThriftDue)$('content').innerHTML=renderWeekly();lastWeeklyThriftDue=due;},60000);
-setInterval(()=>{if(mode==='battle'&&dailyDayShown!==localDay())$('content').innerHTML=renderBattle();},1000);
+
 $('kitBtn').innerHTML=ico('kit');$('kitIcon').innerHTML=ico('kit');$('kitFocus').innerHTML=ico('focus');$('kitSimple').innerHTML=ico('simple');$('kitRest').innerHTML=ico('rest');$('kitEva').innerHTML=ico('eva');$('kitResearch').innerHTML=ico('research');const kitDialog=$('kitDialog');$('kitBtn').addEventListener('click',()=>{if(!kitDialog.open)kitDialog.showModal();});$('kitX').addEventListener('click',()=>kitDialog.close());$('kitClose').addEventListener('click',()=>kitDialog.close());kitDialog.addEventListener('click',e=>{if(e.target===kitDialog){const r=kitDialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)kitDialog.close();}});$('headIcon').innerHTML=ico('compass');$('quickTimeBtn').innerHTML=ico('quickClock');$('timeStopIcon').innerHTML=ico('quickClock');$('quickTimeBtn').addEventListener('click',()=>{try{const r=state.timeTrack.running,c=state.timeTrack.countdown;if(r?.countdownTaskId&&c?.taskId===r.countdownTaskId&&(!c.sessionId||r.countdownSessionId===c.sessionId)){openCountdown();}else if(r)openTimeStop();else startTime();}catch(e){toast(e.message);}});$('timeStopSave').addEventListener('click',finishTimeStop);$('timeStopResume').addEventListener('click',resumeTimeStop);$('timeStopDelete').addEventListener('click',discardTimeStop);$('timeStopDialog').addEventListener('cancel',e=>e.preventDefault());$('countdownDialog').addEventListener('cancel',e=>e.preventDefault());$('countdownPickerClose').addEventListener('click',()=>$('countdownPickerDialog').close());$('countdownConfirmCancel').addEventListener('click',()=>$('countdownConfirmDialog').close());$('countdownConfirmComplete').addEventListener('click',e=>{if(!e.isTrusted||e.detail===0||e.pointerType!=='mouse'){toast('Подтвердить выполнение можно только мышью.');return;}completeCountdownTask();});$('time-stop-project').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();finishTimeStop();}});function expireTimeRecords(now=Date.now()){
  if(busy||!storageOK)return;
  if(state.timeTrack.entries.some(e=>timeEntryAt(e,now)<=now-TIME_WINDOW_MS)){
@@ -993,8 +1047,8 @@ function closeReminder(dialog,now=Date.now()){
  dialog.close();
 }
 function inboxStop(now=Date.now()){closeReminder(inboxDialog,now);}
-function reminderBusy(now=Date.now()){return now<reminderNextAt||['morningReminder','inboxReminder','meetingReminder','controlReminder','kitDialog','timeStopDialog'].some(id=>$(id).open);}
-function reminderVisible(){return ['morningReminder','inboxReminder','meetingReminder','controlReminder'].some(id=>$(id).open);}
+function reminderBusy(now=Date.now()){return now<reminderNextAt||['eveningReminder','morningReminder','inboxReminder','meetingReminder','controlReminder','kitDialog','timeStopDialog'].some(id=>$(id).open);}
+function reminderVisible(){return ['eveningReminder','morningReminder','inboxReminder','meetingReminder','controlReminder'].some(id=>$(id).open);}
 function reminderBlinkTick(){
  if(!reminderVisible()||demo){if(inboxBlink!==null){clearInterval(inboxBlink);inboxBlink=null;}inboxFlash=false;if(inboxFavicon.getAttribute('href')!==inboxNormalIcon)inboxFavicon.setAttribute('href',inboxNormalIcon);return;}
  if(inboxBlink===null){inboxFlash=true;inboxFavicon.setAttribute('href',inboxAlertIcon);inboxBlink=setInterval(()=>{if(!reminderVisible()||demo){reminderBlinkTick();return;}inboxFlash=!inboxFlash;inboxFavicon.setAttribute('href',inboxFlash?inboxAlertIcon:inboxNormalIcon);},900);}
@@ -1151,7 +1205,7 @@ function morningTick(now){
   morningState=morningRead(now);
   morningRender();
  }
- if(demo||new Date(now).getHours()<9||morningState.status!=='pending'||now<morningState.until){
+ if(demo||new Date(now).getHours()<9||(state.daily.evening.time>'09:00'&&eveningStarted(now))||morningState.status!=='pending'||now<morningState.until){
   closeReminder(morningDialog,now);return;
  }
  if(morningDialog.open||reminderBusy(now))return;
@@ -1185,11 +1239,83 @@ window.addEventListener('storage',e=>{
  morningState=morningRead(Date.now());morningRender();remindersTick();
 });
 
+const eveningDialog=$('eveningReminder');
+let eveningShownCycle=null;
+function eveningStarted(now){
+ const e=state.daily.evening;
+ const day=e.time<'04:00'?shiftDay(e.cycle,1):e.cycle;
+ return now>=new Date(day+'T'+e.time+':00').getTime();
+}
+function eveningRender(){
+ const e=state.daily.evening;
+ $('eveningSummary').checked=e.summary;
+ $('eveningThanks').checked=e.thanks;
+ $('eveningDone').disabled=!(e.summary&&e.thanks);
+ $('eveningSchedule').textContent='Ежедневно в '+e.time;
+}
+function eveningTick(now){
+ if(state.daily.evening.cycle!==routineCycle(now)){
+  const next={...state,daily:dailyFor(state,now)};
+  if(!storageOK||!persist(next))state.daily=next.daily;
+ }
+ if(mode==='battle'&&dailyDayShown!==state.daily.day)$('content').innerHTML=renderBattle();
+ const e=state.daily.evening;
+ if(eveningDialog.open&&eveningShownCycle!==e.cycle)closeReminder(eveningDialog,now);
+ if(demo||!storageOK||e.status!=='pending'||!eveningStarted(now)||now<e.until){
+  closeReminder(eveningDialog,now);return;
+ }
+ if(eveningDialog.open||reminderBusy(now))return;
+ if(['countdownPickerDialog','countdownDialog','countdownConfirmDialog'].some(id=>$(id).open))return;
+ eveningShownCycle=e.cycle;
+ eveningRender();
+ $('eveningTime').value=e.time;
+ $('eveningOptions').open=false;
+ $('eveningNote').textContent='';
+ eveningDialog.showModal();
+}
+function eveningChange(patch,now=Date.now()){
+ if(!eveningDialog.open||demo||eveningShownCycle!==routineCycle(now)){remindersTick(now);return;}
+ // Persist the ritual and the new routine list together, including during Todoist sync.
+ const next={...state,daily:dailyFor(state,now)};
+ Object.assign(next.daily.evening,patch);
+ next.daily=dailyFor(next,now);
+ if(!persist(next)){
+  eveningRender();renderStatus();
+  $('eveningNote').textContent=err;return;
+ }
+ eveningRender();
+ remindersTick(now);
+}
+function eveningRespond(action){
+ const now=Date.now(),e=state.daily.evening;
+ if(action==='done'&&!(e.summary&&e.thanks))return;
+ if(action==='hide')eveningChange({until:now+120000},now);
+ else if(action==='done'||action==='skip')eveningChange({status:action,until:0},now);
+}
+$('eveningSummary').addEventListener('change',ev=>eveningChange({summary:ev.target.checked}));
+$('eveningThanks').addEventListener('change',ev=>eveningChange({thanks:ev.target.checked}));
+$('eveningDone').addEventListener('click',()=>eveningRespond('done'));
+$('eveningSkip').addEventListener('click',()=>eveningRespond('skip'));
+$('eveningHide').addEventListener('click',()=>eveningRespond('hide'));
+eveningDialog.addEventListener('cancel',ev=>{ev.preventDefault();eveningRespond('hide');});
+$('eveningForm').addEventListener('submit',ev=>{
+ ev.preventDefault();
+ const input=$('eveningTime'),time=parseManualTime(input.value);
+ if(!time.complete){$('eveningNote').textContent='Введи время от 00:00 до 23:59.';input.focus();return;}
+ eveningChange({time:time.formatted,until:0});
+ if(state.daily.evening.time!==time.formatted)return;
+ input.value=time.formatted;
+ $('eveningOptions').open=false;
+ const message='Время показа сохранено — '+time.formatted+'.';
+ if(eveningDialog.open)$('eveningNote').textContent=message;
+ else toast(message);
+});
+
 let reminderTickRunning=false;
 function remindersTick(now=Date.now()){
  if(reminderTickRunning)return;
  reminderTickRunning=true;
- try{morningTick(now);controlTick(now);inboxTick(now);meetingTick(now);reminderBlinkTick();}
+ try{eveningTick(now);morningTick(now);controlTick(now);inboxTick(now);meetingTick(now);reminderBlinkTick();}
  finally{reminderTickRunning=false;}
 }
 setInterval(()=>remindersTick(),1000);
