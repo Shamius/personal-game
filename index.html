@@ -133,7 +133,26 @@
 #eveningHide{padding-bottom:47px}
 #eveningReminder .day-start-actions>button{min-height:48px}
 }
-</style></head><body><main class="shell"><div class="head"><div><div class="eyebrow">ЛИЧНАЯ СТРАТЕГИЯ</div><h1>Игровая система</h1></div><div class="headtools"><button type="button" class="kitbtn" id="kitBtn" aria-label="Аптечка" title="Аптечка"></button><button type="button" class="kitbtn quicktime" id="quickTimeBtn" aria-label="Запустить таймер" title="Запустить таймер"></button><button type="button" class="kitbtn homebtn" id="headIcon" data-mode="battle" aria-label="Главный экран" title="Главный экран"></button></div></div><div id="resources" class="resources"></div><nav id="tabs" class="tabs" aria-label="Режимы игры"></nav><div class="statusline"><span id="status">Todoist не подключён</span><button id="syncBtn" data-action="sync">↻ Обновить</button></div><div id="warnings"></div><section id="content"></section><footer class="footer"><button data-mode="journal" id="journalBtn"></button><button data-mode="report" id="reportBtn"></button><button data-mode="settings" id="settingsBtn"></button></footer><p class="notice" style="text-align:center;margin-bottom:0">Todoist управляет делами, игра — возможностями. · 0.60 · прототип</p></main><dialog id="kitDialog" class="kitdialog" aria-labelledby="kitTitle"><div class="kithead"><span id="kitIcon" style="color:#8fbd83"></span><h2 id="kitTitle">Аптечка</h2><button class="kitclose" id="kitX" type="button" aria-label="Закрыть">×</button></div><p class="kitintro">Сначала определи, что именно мешает начать, и выбери подходящий способ.</p><div class="kitsections"><section class="kitsection" aria-labelledby="kitLowEnergyTitle"><h3 id="kitLowEnergyTitle">Просто влом заниматься чем-либо</h3><div class="kititem"><span id="kitFocus" style="color:var(--hunt)"></span><span>Перейти в режим таймера фокусировки.</span></div><div class="kititem"><span id="kitSimple" style="color:var(--growth)"></span><span>Просто выполнять самые простые или интересные в моменте задачи.</span></div><div class="kititem"><span id="kitRest" style="color:var(--rest)"></span><span>Сделать полноценный отдых без экранов.</span></div></section><section class="kitsection" aria-labelledby="kitHardTaskTitle"><h3 id="kitHardTaskTitle">Сложное дело, к которому не хочется приступать</h3><div class="kititem"><span id="kitEva" style="color:var(--gold)"></span><span>Написать Эве</span></div><div class="kititem"><span id="kitResearch" style="color:var(--gold)"></span><span>Просто изучать вопрос и собирать информацию</span></div></section></div><div class="kitfoot"><button id="kitClose" type="button">Закрыть</button></div></dialog><dialog id="morningReminder" class="inbox-reminder day-start" aria-labelledby="morningTitle" aria-describedby="morningSchedule">
+#eveningBtn{border-color:#68577d}
+#eveningBtn:hover:not(:disabled){background:#363041;border-color:#ad83ed}
+.headtools{flex-shrink:0}
+@media(max-width:500px){.head{flex-wrap:wrap}.headtools{margin-left:auto}}
+#eveningClose{background:transparent;color:#c3cbd2;border:0;padding:4px;width:30px;height:30px;line-height:1;font-size:23px}
+#eveningClose:hover{background:#3a424a;color:var(--text)}
+#eveningResult{text-align:center;color:#eed5a3}
+#eveningActions[hidden],#eveningResult[hidden],#eveningClose[hidden]{display:none}
+@media(max-width:540px){#eveningReminder .day-start-head{grid-template-columns:auto 1fr auto}#eveningClose{grid-column:3;grid-row:1/3}}
+</style></head><body><main class="shell"><div class="head"><div><div class="eyebrow">ЛИЧНАЯ СТРАТЕГИЯ</div><h1>Игровая система</h1></div><div class="headtools"><button type="button" class="kitbtn" id="kitBtn" aria-label="Аптечка" title="Аптечка"></button><button type="button" class="kitbtn quicktime" id="quickTimeBtn" aria-label="Запустить таймер" title="Запустить таймер"></button><button type="button" class="kitbtn" id="eveningBtn" title="Завершение дня" aria-label="Завершение дня" aria-haspopup="dialog" aria-controls="eveningReminder"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><defs>
+    <linearGradient id="day-night-colors" gradientUnits="userSpaceOnUse" x1="12" y1="2.5" x2="12" y2="21.5">
+      <stop offset="50%" stop-color="#F5BC54"/>
+      <stop offset="50%" stop-color="#AD83ED"/>
+    </linearGradient>
+  </defs>
+  <g transform="rotate(-22.5 12 12)" stroke-width="1.8" stroke-linecap="round">
+    <circle cx="12" cy="12" r="9.5" stroke="url(#day-night-colors)" stroke-dasharray="18.445130209103034 11.4" stroke-dashoffset="9.222565104551517"/>
+    <circle cx="12" cy="2.5" r="2.1" stroke="#F5BC54"/>
+  </g>
+  <path fill="#AD83ED" d="M13.55 17.73 A3.18 3.18 0 1 1 13.55 23.77 Q17.68 20.75 13.55 17.73Z"/></svg></button><button type="button" class="kitbtn homebtn" id="headIcon" data-mode="battle" aria-label="Главный экран" title="Главный экран"></button></div></div><div id="resources" class="resources"></div><nav id="tabs" class="tabs" aria-label="Режимы игры"></nav><div class="statusline"><span id="status">Todoist не подключён</span><button id="syncBtn" data-action="sync">↻ Обновить</button></div><div id="warnings"></div><section id="content"></section><footer class="footer"><button data-mode="journal" id="journalBtn"></button><button data-mode="report" id="reportBtn"></button><button data-mode="settings" id="settingsBtn"></button></footer><p class="notice" style="text-align:center;margin-bottom:0">Todoist управляет делами, игра — возможностями. · 0.60 · прототип</p></main><dialog id="kitDialog" class="kitdialog" aria-labelledby="kitTitle"><div class="kithead"><span id="kitIcon" style="color:#8fbd83"></span><h2 id="kitTitle">Аптечка</h2><button class="kitclose" id="kitX" type="button" aria-label="Закрыть">×</button></div><p class="kitintro">Сначала определи, что именно мешает начать, и выбери подходящий способ.</p><div class="kitsections"><section class="kitsection" aria-labelledby="kitLowEnergyTitle"><h3 id="kitLowEnergyTitle">Просто влом заниматься чем-либо</h3><div class="kititem"><span id="kitFocus" style="color:var(--hunt)"></span><span>Перейти в режим таймера фокусировки.</span></div><div class="kititem"><span id="kitSimple" style="color:var(--growth)"></span><span>Просто выполнять самые простые или интересные в моменте задачи.</span></div><div class="kititem"><span id="kitRest" style="color:var(--rest)"></span><span>Сделать полноценный отдых без экранов.</span></div></section><section class="kitsection" aria-labelledby="kitHardTaskTitle"><h3 id="kitHardTaskTitle">Сложное дело, к которому не хочется приступать</h3><div class="kititem"><span id="kitEva" style="color:var(--gold)"></span><span>Написать Эве</span></div><div class="kititem"><span id="kitResearch" style="color:var(--gold)"></span><span>Просто изучать вопрос и собирать информацию</span></div></section></div><div class="kitfoot"><button id="kitClose" type="button">Закрыть</button></div></dialog><dialog id="morningReminder" class="inbox-reminder day-start" aria-labelledby="morningTitle" aria-describedby="morningSchedule">
  <div class="day-start-head">
   <svg aria-hidden="true" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M2 26h32M6 31h24M9 22a9 9 0 0 1 18 0M18 4v4M5 10l3 3m20 0 3-3M2 21h3m26 0h3"/></svg>
   <h2 id="morningTitle">Начало дня</h2><span id="morningSchedule">Ежедневно в 09:00</span>
@@ -152,12 +171,14 @@
  <div class="day-start-head">
   <svg aria-hidden="true" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 4a14.5 14.5 0 1 0 14 20A13 13 0 0 1 17 4Z"/><path fill="currentColor" stroke-width="1" d="m25 3 1.2 4.2L30 8.5l-3.8 1.3L25 14l-1.3-4.2L20 8.5l3.7-1.3zM31 13l.9 2.4L34 16l-2.1.8L31 19l-.8-2.2L28 16l2.2-.6Z"/></svg>
   <h2 id="eveningTitle">Завершение дня</h2><span id="eveningSchedule">Ежедневно в 22:30</span>
+  <button type="button" id="eveningClose" aria-label="Закрыть" title="Закрыть" hidden>×</button>
  </div>
  <div class="day-start-items">
   <label><input id="eveningSummary" type="checkbox" autocomplete="off">Подвести итоги дня</label>
   <label><input id="eveningThanks" type="checkbox" autocomplete="off">Выписать благодарности</label>
  </div>
- <div class="day-start-actions">
+ <div id="eveningResult" role="status" hidden></div>
+ <div class="day-start-actions" id="eveningActions">
   <button type="button" class="primary" id="eveningDone" disabled>Сделано</button>
   <div class="evening-snooze" role="group" aria-label="Отложить напоминание">
    <button type="button" id="eveningHide" aria-label="Скрыть на 2 минуты">Скрыть</button>
@@ -1359,7 +1380,7 @@ window.addEventListener('storage',e=>{
 });
 
 const eveningDialog=$('eveningReminder');
-let eveningShownCycle=null,eveningStep=0;
+let eveningShownCycle=null,eveningStep=0,eveningManual=false;
 function selectEveningStep(index){
  eveningStep=Math.max(0,Math.min(index,eveningSteps.length-1));
  const minutes=eveningSteps[eveningStep],unit=minutes===2?'минуты':'минут';
@@ -1378,12 +1399,20 @@ function eveningStarted(now){
 }
 function eveningRender(){
  const e=state.daily.evening;
+ const finished=e.status!=='pending';
+ $('eveningSummary').disabled=$('eveningThanks').disabled=finished;
+ $('eveningActions').hidden=finished;
+ $('eveningClose').hidden=!eveningManual;
+ $('eveningResult').hidden=!finished;
+ $('eveningResult').textContent=finished?(e.status==='done'?'Вечерний ритуал выполнен':'Сегодня ритуал пропущен'):'';
  $('eveningSummary').checked=e.summary;
  $('eveningThanks').checked=e.thanks;
  $('eveningDone').disabled=!(e.summary&&e.thanks);
  $('eveningSchedule').textContent='Ежедневно в '+e.time;
 }
-function eveningTick(now){
+$('eveningBtn').addEventListener('click',()=>eveningTick(Date.now(),true));
+$('eveningClose').addEventListener('click',()=>closeReminder(eveningDialog));
+function eveningTick(now,manual=false){
  if(state.daily.evening.cycle!==routineCycle(now)){
   const next={...state,daily:dailyFor(state,now)};
   if(!storageOK||!persist(next))state.daily=next.daily;
@@ -1391,11 +1420,18 @@ function eveningTick(now){
  if(mode==='battle'&&dailyDayShown!==state.daily.day)$('content').innerHTML=renderBattle();
  const e=state.daily.evening;
  if(eveningDialog.open&&eveningShownCycle!==e.cycle)closeReminder(eveningDialog,now);
- if(demo||!storageOK||e.status!=='pending'||!eveningStarted(now)||now<e.until){
+ if(eveningDialog.open&&eveningManual)return;
+ if(!storageOK&&!demo){
+  if(manual)toast('Локальное сохранение недоступно.');
   closeReminder(eveningDialog,now);return;
  }
- if(eveningDialog.open||reminderBusy(now))return;
+ const due=e.until>0?now>=e.until:eveningStarted(now);
+ if(!manual&&(demo||e.status!=='pending'||!due)){
+  closeReminder(eveningDialog,now);return;
+ }
+ if(eveningDialog.open||(!manual&&reminderBusy(now)))return;
  if(['countdownPickerDialog','countdownDialog','countdownConfirmDialog'].some(id=>$(id).open))return;
+ eveningManual=manual;
  eveningShownCycle=e.cycle;
  selectEveningStep(eveningSteps.indexOf(e.delay));
  eveningRender();
@@ -1405,7 +1441,7 @@ function eveningTick(now){
  eveningDialog.showModal();
 }
 function eveningChange(patch,now=Date.now()){
- if(!eveningDialog.open||demo||eveningShownCycle!==routineCycle(now)){remindersTick(now);return;}
+ if(!eveningDialog.open||(demo&&!eveningManual)||eveningShownCycle!==routineCycle(now)){remindersTick(now);return;}
  // Persist the ritual and the new routine list together, including during Todoist sync.
  const next={...state,daily:dailyFor(state,now)};
  Object.assign(next.daily.evening,patch);
@@ -1414,11 +1450,14 @@ function eveningChange(patch,now=Date.now()){
   eveningRender();renderStatus();
   $('eveningNote').textContent=err;return;
  }
- eveningRender();
+ if(eveningManual&&(patch.status||patch.until>0||patch.time)){
+  closeReminder(eveningDialog,now);
+ }else eveningRender();
  remindersTick(now);
 }
 function eveningRespond(action){
  const now=Date.now(),e=state.daily.evening;
+ if(e.status!=='pending')return;
  if(action==='done'&&!(e.summary&&e.thanks))return;
  if(action==='hide'){
   const delay=eveningSteps[eveningStep];
@@ -1431,7 +1470,11 @@ $('eveningThanks').addEventListener('change',ev=>eveningChange({thanks:ev.target
 $('eveningDone').addEventListener('click',()=>eveningRespond('done'));
 $('eveningSkip').addEventListener('click',()=>eveningRespond('skip'));
 $('eveningHide').addEventListener('click',()=>eveningRespond('hide'));
-eveningDialog.addEventListener('cancel',ev=>{ev.preventDefault();eveningRespond('hide');});
+eveningDialog.addEventListener('cancel',ev=>{
+ ev.preventDefault();
+ if(eveningManual)closeReminder(eveningDialog);
+ else eveningRespond('hide');
+});
 $('eveningForm').addEventListener('submit',ev=>{
  ev.preventDefault();
  const input=$('eveningTime'),time=parseManualTime(input.value);
