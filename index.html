@@ -71,7 +71,39 @@
 
 .time-analytics{margin-top:16px}.analytics-head{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap}.analytics-head h3{margin:0}.analytics-head>.analytics-period-label{display:grid;gap:6px;min-width:190px;color:var(--muted);font-size:13px}.analytics-head select{width:100%;min-height:42px}.analytics-custom-range{display:flex;align-items:flex-end;gap:9px;flex-wrap:wrap;margin-top:14px}.analytics-custom-range label{display:grid;gap:5px;min-width:150px;flex:1;color:var(--muted);font-size:13px}.analytics-custom-range input{width:100%;min-height:42px}.analytics-custom-range button{min-height:42px}.analytics-range-note{margin:12px 0;color:var(--muted);font-size:13px}.analytics-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:14px 0}.analytics-summary>div{display:grid;gap:5px;padding:12px;background:#22282e;border:1px solid var(--line);border-radius:12px;min-width:0}.analytics-summary span{font-size:12px;color:var(--muted)}.analytics-summary strong{font-size:16px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}.analytics-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.analytics-subpanel{min-width:0;padding:14px;background:#22282e;border:1px solid var(--line);border-radius:13px}.analytics-subpanel h4{margin:0 0 14px;color:#e2d2ae;font-size:15px}.analytics-project-row{margin:0 0 13px}.analytics-project-row:last-child{margin-bottom:0}.analytics-project-meta{display:flex;align-items:center;gap:8px;min-width:0;font-size:13px}.analytics-project-name{flex:1;min-width:0;overflow-wrap:anywhere}.analytics-project-meta strong{white-space:nowrap;font-variant-numeric:tabular-nums}.analytics-track{height:7px;margin:7px 0 0 19px;background:#414950;border-radius:20px;overflow:hidden}.analytics-track span{display:block;height:100%;border-radius:20px}.analytics-hours{display:grid;grid-template-columns:repeat(24,minmax(0,1fr));align-items:end;gap:4px;height:142px;padding:8px 0 0;border-bottom:1px solid var(--line)}.analytics-hour{display:flex;align-items:flex-end;justify-content:center;height:100%;min-width:0}.analytics-hour-value{display:block;width:100%;min-height:0;background:var(--teal);border-radius:4px 4px 0 0;opacity:.92}.analytics-hour-axis{display:flex;justify-content:space-between;margin-top:6px;color:var(--muted);font-size:10px}.analytics-peak{margin:12px 0 0;color:var(--gold);font-size:13px;font-weight:600}.analytics-footnote{margin-top:14px!important}.time-analytics .notice{line-height:1.45}
 @media(max-width:700px){.analytics-grid{grid-template-columns:1fr}.analytics-summary{grid-template-columns:1fr 1fr}.analytics-summary>div:first-child{grid-column:1/-1}.analytics-hours{gap:2px;height:120px}.analytics-project-meta{font-size:12px}}
-</style></head><body><main class="shell"><div class="head"><div><div class="eyebrow">ЛИЧНАЯ СТРАТЕГИЯ</div><h1>Игровая система</h1></div><div class="headtools"><button type="button" class="kitbtn" id="kitBtn" aria-label="Аптечка" title="Аптечка"></button><button type="button" class="kitbtn quicktime" id="quickTimeBtn" aria-label="Запустить таймер" title="Запустить таймер"></button><button type="button" class="kitbtn homebtn" id="headIcon" data-mode="battle" aria-label="Главный экран" title="Главный экран"></button></div></div><div id="resources" class="resources"></div><nav id="tabs" class="tabs" aria-label="Режимы игры"></nav><div class="statusline"><span id="status">Todoist не подключён</span><button id="syncBtn" data-action="sync">↻ Обновить</button></div><div id="warnings"></div><section id="content"></section><footer class="footer"><button data-mode="journal" id="journalBtn"></button><button data-mode="report" id="reportBtn"></button><button data-mode="settings" id="settingsBtn"></button></footer><p class="notice" style="text-align:center;margin-bottom:0">Todoist управляет делами, игра — возможностями. · 0.60 · прототип</p></main><dialog id="kitDialog" class="kitdialog" aria-labelledby="kitTitle"><div class="kithead"><span id="kitIcon" style="color:#8fbd83"></span><h2 id="kitTitle">Аптечка</h2><button class="kitclose" id="kitX" type="button" aria-label="Закрыть">×</button></div><p class="kitintro">Сначала определи, что именно мешает начать, и выбери подходящий способ.</p><div class="kitsections"><section class="kitsection" aria-labelledby="kitLowEnergyTitle"><h3 id="kitLowEnergyTitle">Просто влом заниматься чем-либо</h3><div class="kititem"><span id="kitFocus" style="color:var(--hunt)"></span><span>Перейти в режим таймера фокусировки.</span></div><div class="kititem"><span id="kitSimple" style="color:var(--growth)"></span><span>Просто выполнять самые простые или интересные в моменте задачи.</span></div><div class="kititem"><span id="kitRest" style="color:var(--rest)"></span><span>Сделать полноценный отдых без экранов.</span></div></section><section class="kitsection" aria-labelledby="kitHardTaskTitle"><h3 id="kitHardTaskTitle">Сложное дело, к которому не хочется приступать</h3><div class="kititem"><span id="kitEva" style="color:var(--gold)"></span><span>Написать Эве</span></div><div class="kititem"><span id="kitResearch" style="color:var(--gold)"></span><span>Просто изучать вопрос и собирать информацию</span></div></section></div><div class="kitfoot"><button id="kitClose" type="button">Закрыть</button></div></dialog><dialog id="inboxReminder" class="inbox-reminder" aria-labelledby="inboxReminderTitle"><div class="kithead"><span id="inboxReminderIcon"></span><h2 id="inboxReminderTitle">Время проверить входящие</h2></div><p>Проверь входящие сообщения и реши, какие из них требуют внимания сейчас.</p><button type="button" class="inbox-confirm" id="inboxReminderDone">Проверить</button><p class="sub" style="margin:0 0 8px">Отложить напоминание на:</p><div class="inbox-snoozes"><button type="button" data-inbox-delay="15">15 минут</button><button type="button" data-inbox-delay="30">30 минут</button><button type="button" data-inbox-delay="60">1 час</button></div></dialog><dialog id="meetingReminder" class="inbox-reminder" aria-labelledby="meetingTitle"><div class="kithead"><span id="meetingIcon"></span><h2 id="meetingTitle">Встреча завершилась</h2></div><p id="meetingName" style="font-weight:600;color:var(--text)"></p><p id="meetingProject" class="sub"></p><p id="meetingSchedule" class="sub"></p><p>Записать фактическое время в «Часы»?</p><div class="time-inputs"><label>Часы<input id="meetingHours" type="number" min="0" max="24" step="1"></label><label>Минуты<input id="meetingMinutes" type="number" min="0" max="59" step="1"></label></div><p id="meetingWarning" class="warn small"></p><button type="button" class="inbox-confirm" id="meetingAdd">Внести время</button><button type="button" id="meetingSkip" style="width:100%">Не учитывать</button></dialog><dialog id="controlReminder" class="inbox-reminder" aria-labelledby="controlReminderTitle"><div class="kithead"><span id="controlReminderIcon"></span><h2 id="controlReminderTitle">Время проверить метки контроля и места</h2></div><p>Проверь задачи с метками контроля и места в Todoist.</p><button type="button" class="inbox-confirm" id="controlReminderDone">Проверить</button><p class="sub" style="margin:0 0 8px">Отложить напоминание на:</p><div class="inbox-snoozes"><button type="button" data-control-delay="15">15 минут</button><button type="button" data-control-delay="30">30 минут</button><button type="button" data-control-delay="60">1 час</button></div></dialog><dialog id="timeStopDialog" class="inbox-reminder" aria-labelledby="timeStopTitle"><div class="kithead"><span id="timeStopIcon"></span><h2 id="timeStopTitle">Сохранить время</h2></div><p id="timeStopDuration" class="time-running"></p><div class="time-form"><label>Проект<input id="time-stop-project" list="time-stop-projects" placeholder="Название проекта" autocomplete="off" required></label><label>Описание активности<textarea id="time-stop-description" rows="2" placeholder="Что именно делал?"></textarea></label><datalist id="time-stop-projects"></datalist><p class="warn small" id="timeStopError" role="alert"></p><button type="button" class="inbox-confirm" id="timeStopSave">Сохранить время</button><button type="button" id="timeStopResume">Продолжить таймер</button><button type="button" id="timeStopDelete">Удалить</button></div></dialog>
+
+.day-start{width:min(620px,calc(100% - 24px));max-width:none;max-height:calc(100% - 24px);padding:22px 24px 24px;border-color:#48545e;background:#252c33}
+.day-start-head{display:flex;align-items:center;gap:12px;padding-bottom:16px;border-bottom:1px solid #48545e}
+.day-start-head svg{width:37px;height:37px;flex:none;color:#edcf91}
+.day-start-head h2{color:#eed5a3;font-size:23px;line-height:1.2}
+.day-start-head span{margin-left:auto;color:#c3cbd2;font-size:14px;white-space:nowrap}
+.day-start-items{display:grid;gap:4px;padding:17px 0 23px}
+.day-start-items label{display:flex;align-items:center;gap:14px;min-height:44px;padding:6px 0;cursor:pointer;font-size:17px;line-height:1.4}
+.day-start-items input{appearance:none;display:grid;place-items:center;flex:none;width:24px;height:24px;border:2px solid #8e9ba7;border-radius:6px;background:transparent;cursor:pointer;margin:0;padding:0}
+.day-start-items input:checked{border-color:var(--hunt);background:var(--hunt)}
+.day-start-items input:checked::after{content:'';width:11px;height:6px;border:solid #162326;border-width:0 0 2.5px 2.5px;transform:translateY(-1px) rotate(-45deg)}
+.day-start-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.day-start-actions button{padding:9px 4px;line-height:1.25;font-weight:600;min-height:58px}
+.day-start-actions small{display:block;color:#c4cbd0;font-weight:400;margin-top:3px}
+#morningSkip{background:transparent;border-color:#67737e}
+#morningSkip:hover{background:#323b43}
+@media(max-width:540px){.day-start{padding:17px 15px}.day-start-head{display:grid;grid-template-columns:auto 1fr;gap:3px 10px}.day-start-head svg{grid-row:span 2}.day-start-head h2{font-size:21px}.day-start-head span{margin:0;font-size:13px}.day-start-items label{gap:10px;font-size:15px}.day-start-actions{gap:6px}.day-start-actions button{font-size:14px}}
+</style></head><body><main class="shell"><div class="head"><div><div class="eyebrow">ЛИЧНАЯ СТРАТЕГИЯ</div><h1>Игровая система</h1></div><div class="headtools"><button type="button" class="kitbtn" id="kitBtn" aria-label="Аптечка" title="Аптечка"></button><button type="button" class="kitbtn quicktime" id="quickTimeBtn" aria-label="Запустить таймер" title="Запустить таймер"></button><button type="button" class="kitbtn homebtn" id="headIcon" data-mode="battle" aria-label="Главный экран" title="Главный экран"></button></div></div><div id="resources" class="resources"></div><nav id="tabs" class="tabs" aria-label="Режимы игры"></nav><div class="statusline"><span id="status">Todoist не подключён</span><button id="syncBtn" data-action="sync">↻ Обновить</button></div><div id="warnings"></div><section id="content"></section><footer class="footer"><button data-mode="journal" id="journalBtn"></button><button data-mode="report" id="reportBtn"></button><button data-mode="settings" id="settingsBtn"></button></footer><p class="notice" style="text-align:center;margin-bottom:0">Todoist управляет делами, игра — возможностями. · 0.60 · прототип</p></main><dialog id="kitDialog" class="kitdialog" aria-labelledby="kitTitle"><div class="kithead"><span id="kitIcon" style="color:#8fbd83"></span><h2 id="kitTitle">Аптечка</h2><button class="kitclose" id="kitX" type="button" aria-label="Закрыть">×</button></div><p class="kitintro">Сначала определи, что именно мешает начать, и выбери подходящий способ.</p><div class="kitsections"><section class="kitsection" aria-labelledby="kitLowEnergyTitle"><h3 id="kitLowEnergyTitle">Просто влом заниматься чем-либо</h3><div class="kititem"><span id="kitFocus" style="color:var(--hunt)"></span><span>Перейти в режим таймера фокусировки.</span></div><div class="kititem"><span id="kitSimple" style="color:var(--growth)"></span><span>Просто выполнять самые простые или интересные в моменте задачи.</span></div><div class="kititem"><span id="kitRest" style="color:var(--rest)"></span><span>Сделать полноценный отдых без экранов.</span></div></section><section class="kitsection" aria-labelledby="kitHardTaskTitle"><h3 id="kitHardTaskTitle">Сложное дело, к которому не хочется приступать</h3><div class="kititem"><span id="kitEva" style="color:var(--gold)"></span><span>Написать Эве</span></div><div class="kititem"><span id="kitResearch" style="color:var(--gold)"></span><span>Просто изучать вопрос и собирать информацию</span></div></section></div><div class="kitfoot"><button id="kitClose" type="button">Закрыть</button></div></dialog><dialog id="morningReminder" class="inbox-reminder day-start" aria-labelledby="morningTitle" aria-describedby="morningSchedule">
+ <div class="day-start-head">
+  <svg aria-hidden="true" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M2 26h32M6 31h24M9 22a9 9 0 0 1 18 0M18 4v4M5 10l3 3m20 0 3-3M2 21h3m26 0h3"/></svg>
+  <h2 id="morningTitle">Начало дня</h2><span id="morningSchedule">Ежедневно в 09:00</span>
+ </div>
+ <div class="day-start-items">
+  <label><input id="morningGoals" type="checkbox" autocomplete="off">Свериться с недельными целями</label>
+  <label><input id="morningPriorities" type="checkbox" autocomplete="off">Расставить приоритеты, метки дня и время</label>
+ </div>
+ <div class="day-start-actions">
+  <button type="button" class="primary" id="morningDone" disabled>Сделано</button>
+  <button type="button" id="morningHide">Скрыть<small>на 2 минуты</small></button>
+  <button type="button" id="morningSkip">Не сегодня</button>
+ </div>
+</dialog>
+<dialog id="inboxReminder" class="inbox-reminder" aria-labelledby="inboxReminderTitle"><div class="kithead"><span id="inboxReminderIcon"></span><h2 id="inboxReminderTitle">Время проверить входящие</h2></div><p>Проверь входящие сообщения и реши, какие из них требуют внимания сейчас.</p><button type="button" class="inbox-confirm" id="inboxReminderDone">Проверить</button><p class="sub" style="margin:0 0 8px">Отложить напоминание на:</p><div class="inbox-snoozes"><button type="button" data-inbox-delay="15">15 минут</button><button type="button" data-inbox-delay="30">30 минут</button><button type="button" data-inbox-delay="60">1 час</button></div></dialog><dialog id="meetingReminder" class="inbox-reminder" aria-labelledby="meetingTitle"><div class="kithead"><span id="meetingIcon"></span><h2 id="meetingTitle">Встреча завершилась</h2></div><p id="meetingName" style="font-weight:600;color:var(--text)"></p><p id="meetingProject" class="sub"></p><p id="meetingSchedule" class="sub"></p><p>Записать фактическое время в «Часы»?</p><div class="time-inputs"><label>Часы<input id="meetingHours" type="number" min="0" max="24" step="1"></label><label>Минуты<input id="meetingMinutes" type="number" min="0" max="59" step="1"></label></div><p id="meetingWarning" class="warn small"></p><button type="button" class="inbox-confirm" id="meetingAdd">Внести время</button><button type="button" id="meetingSkip" style="width:100%">Не учитывать</button></dialog><dialog id="controlReminder" class="inbox-reminder" aria-labelledby="controlReminderTitle"><div class="kithead"><span id="controlReminderIcon"></span><h2 id="controlReminderTitle">Время проверить метки контроля и места</h2></div><p>Проверь задачи с метками контроля и места в Todoist.</p><button type="button" class="inbox-confirm" id="controlReminderDone">Проверить</button><p class="sub" style="margin:0 0 8px">Отложить напоминание на:</p><div class="inbox-snoozes"><button type="button" data-control-delay="15">15 минут</button><button type="button" data-control-delay="30">30 минут</button><button type="button" data-control-delay="60">1 час</button></div></dialog><dialog id="timeStopDialog" class="inbox-reminder" aria-labelledby="timeStopTitle"><div class="kithead"><span id="timeStopIcon"></span><h2 id="timeStopTitle">Сохранить время</h2></div><p id="timeStopDuration" class="time-running"></p><div class="time-form"><label>Проект<input id="time-stop-project" list="time-stop-projects" placeholder="Название проекта" autocomplete="off" required></label><label>Описание активности<textarea id="time-stop-description" rows="2" placeholder="Что именно делал?"></textarea></label><datalist id="time-stop-projects"></datalist><p class="warn small" id="timeStopError" role="alert"></p><button type="button" class="inbox-confirm" id="timeStopSave">Сохранить время</button><button type="button" id="timeStopResume">Продолжить таймер</button><button type="button" id="timeStopDelete">Удалить</button></div></dialog>
 <dialog id="countdownPickerDialog" class="countdown-dialog countdown-picker" aria-labelledby="countdownPickerTitle">
  <div class="countdown-dialog-head"><h2 id="countdownPickerTitle">Обратный отсчёт</h2><p>Выбери задачу на сегодня с установленной длительностью.</p></div>
  <div id="countdownTaskList"></div>
@@ -961,8 +993,8 @@ function closeReminder(dialog,now=Date.now()){
  dialog.close();
 }
 function inboxStop(now=Date.now()){closeReminder(inboxDialog,now);}
-function reminderBusy(now=Date.now()){return now<reminderNextAt||['inboxReminder','meetingReminder','controlReminder','kitDialog','timeStopDialog'].some(id=>$(id).open);}
-function reminderVisible(){return ['inboxReminder','meetingReminder','controlReminder'].some(id=>$(id).open);}
+function reminderBusy(now=Date.now()){return now<reminderNextAt||['morningReminder','inboxReminder','meetingReminder','controlReminder','kitDialog','timeStopDialog'].some(id=>$(id).open);}
+function reminderVisible(){return ['morningReminder','inboxReminder','meetingReminder','controlReminder'].some(id=>$(id).open);}
 function reminderBlinkTick(){
  if(!reminderVisible()||demo){if(inboxBlink!==null){clearInterval(inboxBlink);inboxBlink=null;}inboxFlash=false;if(inboxFavicon.getAttribute('href')!==inboxNormalIcon)inboxFavicon.setAttribute('href',inboxNormalIcon);return;}
  if(inboxBlink===null){inboxFlash=true;inboxFavicon.setAttribute('href',inboxAlertIcon);inboxBlink=setInterval(()=>{if(!reminderVisible()||demo){reminderBlinkTick();return;}inboxFlash=!inboxFlash;inboxFavicon.setAttribute('href',inboxFlash?inboxAlertIcon:inboxNormalIcon);},900);}
@@ -1093,11 +1125,71 @@ function meetingRespond(decision){try{
  }catch(e){$('meetingWarning').textContent=e.message;}}
 $('meetingIcon').innerHTML=ico('calendarCheck');$('meetingAdd').addEventListener('click',()=>meetingRespond('add'));$('meetingSkip').addEventListener('click',()=>meetingRespond('skip'));meetingDialog.addEventListener('cancel',e=>e.preventDefault());
 // Dialogs are siblings of the main screen; no dependency on the active tab.
+
+// The morning checklist runs every day, including weekends and holidays.
+const MORNING_KEY='personal-game-morning-v1';
+const morningDialog=$('morningReminder'),morningGoals=$('morningGoals'),morningPriorities=$('morningPriorities'),morningDone=$('morningDone');
+function morningRead(now){
+ const day=localDay(now);
+ try{
+  const x=JSON.parse(localStorage.getItem(MORNING_KEY));
+  if(x?.day===day&&['pending','done','skip'].includes(x.status)&&Number.isFinite(x.until)&&typeof x.goals==='boolean'&&typeof x.priorities==='boolean')return x;
+ }catch{}
+ return {day,status:'pending',until:0,goals:false,priorities:false};
+}
+let morningState=morningRead(Date.now());
+function morningSave(){
+ try{localStorage.setItem(MORNING_KEY,JSON.stringify(morningState));}catch{/* Keep the checklist in memory when storage is disabled. */}
+}
+function morningRender(){
+ morningGoals.checked=morningState.goals;
+ morningPriorities.checked=morningState.priorities;
+ morningDone.disabled=!(morningState.goals&&morningState.priorities);
+}
+function morningTick(now){
+ if(morningState.day!==localDay(now)){
+  morningState=morningRead(now);
+  morningRender();
+ }
+ if(demo||new Date(now).getHours()<9||morningState.status!=='pending'||now<morningState.until){
+  closeReminder(morningDialog,now);return;
+ }
+ if(morningDialog.open||reminderBusy(now))return;
+ if(['countdownPickerDialog','countdownDialog','countdownConfirmDialog'].some(id=>$(id).open))return;
+ morningRender();
+ morningDialog.showModal();
+}
+function morningRespond(action){
+ const now=Date.now();
+ if(!morningDialog.open||demo||morningState.day!==localDay(now)){remindersTick(now);return;}
+ if(action==='done'&&!(morningState.goals&&morningState.priorities))return;
+ if(action==='hide')morningState.until=now+120000;
+ else morningState.status=action;
+ morningSave();
+ closeReminder(morningDialog,now);
+ remindersTick(now);
+}
+for(const [box,key] of [[morningGoals,'goals'],[morningPriorities,'priorities']]){
+ box.addEventListener('change',()=>{
+  if(!morningDialog.open||morningState.day!==localDay()){remindersTick();return;}
+  morningState[key]=box.checked;
+  morningRender();morningSave();
+ });
+}
+morningDone.addEventListener('click',()=>morningRespond('done'));
+$('morningHide').addEventListener('click',()=>morningRespond('hide'));
+$('morningSkip').addEventListener('click',()=>morningRespond('skip'));
+morningDialog.addEventListener('cancel',e=>{e.preventDefault();morningRespond('hide');});
+window.addEventListener('storage',e=>{
+ if(e.key!==MORNING_KEY)return;
+ morningState=morningRead(Date.now());morningRender();remindersTick();
+});
+
 let reminderTickRunning=false;
 function remindersTick(now=Date.now()){
  if(reminderTickRunning)return;
  reminderTickRunning=true;
- try{controlTick(now);inboxTick(now);meetingTick(now);reminderBlinkTick();}
+ try{morningTick(now);controlTick(now);inboxTick(now);meetingTick(now);reminderBlinkTick();}
  finally{reminderTickRunning=false;}
 }
 setInterval(()=>remindersTick(),1000);
