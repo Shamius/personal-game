@@ -116,6 +116,23 @@
 .evening-time button{background:transparent;color:#eed5a3;border-color:var(--gold);font-weight:600}
 #eveningNote:not(:empty){display:block;font-size:13px;color:#eed5a3;margin:10px 0 0;text-align:center}
 @media(max-width:390px){.evening-time{padding:8px;gap:7px}.evening-time svg{display:none}.evening-time button{padding:10px 8px;font-size:14px}}
+.evening-snooze{position:relative;min-height:64px;display:grid;align-items:end;justify-items:center}
+#eveningHide{position:absolute;inset:0;width:100%;height:100%;padding:7px 0 37px;font-size:inherit;font-weight:600;line-height:1.2}
+.evening-adjust{position:relative;display:flex;align-items:center;justify-content:center;gap:6px;padding:0 0 6px;font-size:13px;color:#c4cbd0;user-select:none;line-height:1.2}
+.evening-adjust button{min-height:0;display:grid;place-items:center;width:27px;height:26px;padding:0;font:19px/1 Arial,sans-serif;background:transparent;color:#e0e6ea;border:0;border-radius:0;touch-action:manipulation}
+.evening-adjust button:hover:enabled{background:transparent;color:#eed5a3}
+.evening-adjust button:active:enabled{color:var(--gold)}
+.evening-adjust output{width:2.2ch;text-align:center;color:#fff;font-size:15px;font-weight:600;font-variant-numeric:tabular-nums}
+#eveningUnit{min-width:49px}
+@media(max-width:600px){#eveningReminder .day-start-actions{grid-template-columns:1fr 176px 1fr}}
+@media(max-width:460px){
+#eveningReminder .day-start-actions{grid-template-columns:1fr 1fr;gap:9px}
+.evening-snooze{grid-row:1;grid-column:1/-1;min-height:78px}
+.evening-adjust{gap:10px;font-size:14px}
+.evening-adjust button{width:38px;height:36px;font-size:22px}
+#eveningHide{padding-bottom:47px}
+#eveningReminder .day-start-actions>button{min-height:48px}
+}
 </style></head><body><main class="shell"><div class="head"><div><div class="eyebrow">ЛИЧНАЯ СТРАТЕГИЯ</div><h1>Игровая система</h1></div><div class="headtools"><button type="button" class="kitbtn" id="kitBtn" aria-label="Аптечка" title="Аптечка"></button><button type="button" class="kitbtn quicktime" id="quickTimeBtn" aria-label="Запустить таймер" title="Запустить таймер"></button><button type="button" class="kitbtn homebtn" id="headIcon" data-mode="battle" aria-label="Главный экран" title="Главный экран"></button></div></div><div id="resources" class="resources"></div><nav id="tabs" class="tabs" aria-label="Режимы игры"></nav><div class="statusline"><span id="status">Todoist не подключён</span><button id="syncBtn" data-action="sync">↻ Обновить</button></div><div id="warnings"></div><section id="content"></section><footer class="footer"><button data-mode="journal" id="journalBtn"></button><button data-mode="report" id="reportBtn"></button><button data-mode="settings" id="settingsBtn"></button></footer><p class="notice" style="text-align:center;margin-bottom:0">Todoist управляет делами, игра — возможностями. · 0.60 · прототип</p></main><dialog id="kitDialog" class="kitdialog" aria-labelledby="kitTitle"><div class="kithead"><span id="kitIcon" style="color:#8fbd83"></span><h2 id="kitTitle">Аптечка</h2><button class="kitclose" id="kitX" type="button" aria-label="Закрыть">×</button></div><p class="kitintro">Сначала определи, что именно мешает начать, и выбери подходящий способ.</p><div class="kitsections"><section class="kitsection" aria-labelledby="kitLowEnergyTitle"><h3 id="kitLowEnergyTitle">Просто влом заниматься чем-либо</h3><div class="kititem"><span id="kitFocus" style="color:var(--hunt)"></span><span>Перейти в режим таймера фокусировки.</span></div><div class="kititem"><span id="kitSimple" style="color:var(--growth)"></span><span>Просто выполнять самые простые или интересные в моменте задачи.</span></div><div class="kititem"><span id="kitRest" style="color:var(--rest)"></span><span>Сделать полноценный отдых без экранов.</span></div></section><section class="kitsection" aria-labelledby="kitHardTaskTitle"><h3 id="kitHardTaskTitle">Сложное дело, к которому не хочется приступать</h3><div class="kititem"><span id="kitEva" style="color:var(--gold)"></span><span>Написать Эве</span></div><div class="kititem"><span id="kitResearch" style="color:var(--gold)"></span><span>Просто изучать вопрос и собирать информацию</span></div></section></div><div class="kitfoot"><button id="kitClose" type="button">Закрыть</button></div></dialog><dialog id="morningReminder" class="inbox-reminder day-start" aria-labelledby="morningTitle" aria-describedby="morningSchedule">
  <div class="day-start-head">
   <svg aria-hidden="true" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M2 26h32M6 31h24M9 22a9 9 0 0 1 18 0M18 4v4M5 10l3 3m20 0 3-3M2 21h3m26 0h3"/></svg>
@@ -142,11 +159,20 @@
  </div>
  <div class="day-start-actions">
   <button type="button" class="primary" id="eveningDone" disabled>Сделано</button>
-  <button type="button" id="eveningHide">Скрыть<small>на 2 минуты</small></button>
+  <div class="evening-snooze" role="group" aria-label="Отложить напоминание">
+   <button type="button" id="eveningHide" aria-label="Скрыть на 2 минуты">Скрыть</button>
+   <div class="evening-adjust">
+    <span>на</span>
+    <button type="button" id="eveningLess" aria-label="Уменьшить интервал" title="Уменьшить интервал" disabled>−</button>
+    <output id="eveningDelay" aria-live="polite">2</output>
+    <button type="button" id="eveningMore" aria-label="Увеличить интервал" title="Увеличить интервал">+</button>
+    <span id="eveningUnit">минуты</span>
+   </div>
+  </div>
   <button type="button" id="eveningSkip">Не сегодня</button>
  </div>
  <details class="evening-options" id="eveningOptions">
-  <summary>Поменять время показа</summary>
+  <summary>Поменять ежедневное время показа</summary>
   <form class="evening-time" id="eveningForm">
    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
    <input type="text" inputmode="numeric" id="eveningTime" aria-label="Время показа уведомления" placeholder="ЧЧ:ММ" value="22:30" autocomplete="off">
@@ -261,11 +287,13 @@ function routineCycle(t=Date.now()){
  const day=localDay(t);
  return new Date(t).getHours()<4?shiftDay(day,-1):day;
 }
+const eveningSteps=[2,5,10,15,30,45,60];
 function eveningFor(daily,cycle){
  const saved=daily?.evening;
  const time=parseManualTime(saved?.time).formatted||'22:30';
- if(saved?.cycle!==cycle)return {cycle,time,status:'pending',summary:false,thanks:false,until:0};
+ if(saved?.cycle!==cycle)return {cycle,time,status:'pending',summary:false,thanks:false,until:0,delay:eveningSteps[0]};
  return {cycle,time,status:['done','skip'].includes(saved.status)?saved.status:'pending',
+  delay:eveningSteps.includes(saved.delay)?saved.delay:eveningSteps[0],
   summary:saved.summary===true,thanks:saved.thanks===true,until:Number.isFinite(saved.until)?saved.until:0};
 }
 function dailyFor(s,t=Date.now()){
@@ -1331,7 +1359,18 @@ window.addEventListener('storage',e=>{
 });
 
 const eveningDialog=$('eveningReminder');
-let eveningShownCycle=null;
+let eveningShownCycle=null,eveningStep=0;
+function selectEveningStep(index){
+ eveningStep=Math.max(0,Math.min(index,eveningSteps.length-1));
+ const minutes=eveningSteps[eveningStep],unit=minutes===2?'минуты':'минут';
+ $('eveningDelay').textContent=String(minutes);
+ $('eveningUnit').textContent=unit;
+ $('eveningLess').disabled=eveningStep===0;
+ $('eveningMore').disabled=eveningStep===eveningSteps.length-1;
+ $('eveningHide').setAttribute('aria-label','Скрыть на '+minutes+' '+unit);
+}
+$('eveningLess').addEventListener('click',()=>selectEveningStep(eveningStep-1));
+$('eveningMore').addEventListener('click',()=>selectEveningStep(eveningStep+1));
 function eveningStarted(now){
  const e=state.daily.evening;
  const day=e.time<'04:00'?shiftDay(e.cycle,1):e.cycle;
@@ -1358,6 +1397,7 @@ function eveningTick(now){
  if(eveningDialog.open||reminderBusy(now))return;
  if(['countdownPickerDialog','countdownDialog','countdownConfirmDialog'].some(id=>$(id).open))return;
  eveningShownCycle=e.cycle;
+ selectEveningStep(eveningSteps.indexOf(e.delay));
  eveningRender();
  $('eveningTime').value=e.time;
  $('eveningOptions').open=false;
@@ -1380,7 +1420,10 @@ function eveningChange(patch,now=Date.now()){
 function eveningRespond(action){
  const now=Date.now(),e=state.daily.evening;
  if(action==='done'&&!(e.summary&&e.thanks))return;
- if(action==='hide')eveningChange({until:now+120000},now);
+ if(action==='hide'){
+  const delay=eveningSteps[eveningStep];
+  eveningChange({delay,until:now+delay*60000},now);
+ }
  else if(action==='done'||action==='skip')eveningChange({status:action,until:0},now);
 }
 $('eveningSummary').addEventListener('change',ev=>eveningChange({summary:ev.target.checked}));
