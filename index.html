@@ -176,6 +176,7 @@
  <div class="day-start-items">
   <label><input id="eveningSummary" type="checkbox" autocomplete="off">Подвести итоги дня</label>
   <label><input id="eveningThanks" type="checkbox" autocomplete="off">Выписать благодарности</label>
+  <label><input id="eveningPlan" type="checkbox" autocomplete="off">Запланировать завтрашний день</label>
  </div>
  <div id="eveningResult" role="status" hidden></div>
  <div class="day-start-actions" id="eveningActions">
@@ -312,10 +313,10 @@ const eveningSteps=[2,5,10,15,30,45,60];
 function eveningFor(daily,cycle){
  const saved=daily?.evening;
  const time=parseManualTime(saved?.time).formatted||'22:30';
- if(saved?.cycle!==cycle)return {cycle,time,status:'pending',summary:false,thanks:false,until:0,delay:eveningSteps[0]};
+ if(saved?.cycle!==cycle)return {cycle,time,status:'pending',summary:false,thanks:false,plan:false,until:0,delay:eveningSteps[0]};
  return {cycle,time,status:['done','skip'].includes(saved.status)?saved.status:'pending',
   delay:eveningSteps.includes(saved.delay)?saved.delay:eveningSteps[0],
-  summary:saved.summary===true,thanks:saved.thanks===true,until:Number.isFinite(saved.until)?saved.until:0};
+  summary:saved.summary===true,thanks:saved.thanks===true,plan:saved.plan===true,until:Number.isFinite(saved.until)?saved.until:0};
 }
 function dailyFor(s,t=Date.now()){
 const cycle=routineCycle(t),evening=eveningFor(s.daily,cycle);
@@ -1397,17 +1398,19 @@ function eveningStarted(now){
  const day=e.time<'04:00'?shiftDay(e.cycle,1):e.cycle;
  return now>=new Date(day+'T'+e.time+':00').getTime();
 }
+function eveningComplete(e){return e.summary&&e.thanks&&e.plan;}
 function eveningRender(){
  const e=state.daily.evening;
  const finished=e.status!=='pending';
- $('eveningSummary').disabled=$('eveningThanks').disabled=finished;
+ $('eveningSummary').disabled=$('eveningThanks').disabled=$('eveningPlan').disabled=finished;
  $('eveningActions').hidden=finished;
  $('eveningClose').hidden=!eveningManual;
  $('eveningResult').hidden=!finished;
  $('eveningResult').textContent=finished?(e.status==='done'?'Вечерний ритуал выполнен':'Сегодня ритуал пропущен'):'';
  $('eveningSummary').checked=e.summary;
  $('eveningThanks').checked=e.thanks;
- $('eveningDone').disabled=!(e.summary&&e.thanks);
+ $('eveningPlan').checked=e.plan;
+ $('eveningDone').disabled=!eveningComplete(e);
  $('eveningSchedule').textContent='Ежедневно в '+e.time;
 }
 $('eveningBtn').addEventListener('click',()=>eveningTick(Date.now(),true));
@@ -1458,7 +1461,7 @@ function eveningChange(patch,now=Date.now()){
 function eveningRespond(action){
  const now=Date.now(),e=state.daily.evening;
  if(e.status!=='pending')return;
- if(action==='done'&&!(e.summary&&e.thanks))return;
+ if(action==='done'&&!eveningComplete(e))return;
  if(action==='hide'){
   const delay=eveningSteps[eveningStep];
   eveningChange({delay,until:now+delay*60000},now);
@@ -1467,6 +1470,7 @@ function eveningRespond(action){
 }
 $('eveningSummary').addEventListener('change',ev=>eveningChange({summary:ev.target.checked}));
 $('eveningThanks').addEventListener('change',ev=>eveningChange({thanks:ev.target.checked}));
+$('eveningPlan').addEventListener('change',ev=>eveningChange({plan:ev.target.checked}));
 $('eveningDone').addEventListener('click',()=>eveningRespond('done'));
 $('eveningSkip').addEventListener('click',()=>eveningRespond('skip'));
 $('eveningHide').addEventListener('click',()=>eveningRespond('hide'));
