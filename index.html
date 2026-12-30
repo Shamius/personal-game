@@ -142,6 +142,17 @@
 #eveningResult{text-align:center;color:#eed5a3}
 #eveningActions[hidden],#eveningResult[hidden],#eveningClose[hidden]{display:none}
 @media(max-width:540px){#eveningReminder .day-start-head{grid-template-columns:auto 1fr auto}#eveningClose{grid-column:3;grid-row:1/3}}
+#workCheck{display:flex;align-items:center;gap:12px;padding:14px 16px;background:#282e35;color:var(--text);border:1px solid #aa723e;border-radius:14px;box-shadow:0 10px 36px #0006;text-align:left;line-height:1.35}
+#workCheck[hidden]{display:none}
+body>#workCheck{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);width:min(528px,calc(100% - 24px));z-index:10}
+dialog>#workCheck{position:sticky;top:0;z-index:4;margin:0 0 16px;flex-wrap:wrap}
+#workCheck>div{flex:1 1 175px}
+#workCheck strong{display:block;color:#ffb766;font-size:16px}
+#workCheck small{display:block;color:#d0d5da;font-size:13px;margin-top:3px}
+#workCheckRemaining{font-variant-numeric:tabular-nums;color:#ffbb74;white-space:nowrap}
+#workCheckContinue{background:#ffb766;border-color:#ffb766;font-weight:650;font-size:14px;color:#221c16;padding:10px 13px}
+#workCheckContinue:hover{background:#ffc888}
+@media(max-width:480px){#workCheck{flex-wrap:wrap;gap:10px}#workCheckContinue{width:100%}}
 </style></head><body><main class="shell"><div class="head"><div><div class="eyebrow">ЛИЧНАЯ СТРАТЕГИЯ</div><h1>Игровая система</h1></div><div class="headtools"><button type="button" class="kitbtn" id="kitBtn" aria-label="Аптечка" title="Аптечка"></button><button type="button" class="kitbtn quicktime" id="quickTimeBtn" aria-label="Запустить таймер" title="Запустить таймер"></button><button type="button" class="kitbtn" id="eveningBtn" title="Завершение дня" aria-label="Завершение дня" aria-haspopup="dialog" aria-controls="eveningReminder"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><defs>
     <linearGradient id="day-night-colors" gradientUnits="userSpaceOnUse" x1="12" y1="2.5" x2="12" y2="21.5">
       <stop offset="50%" stop-color="#F5BC54"/>
@@ -270,6 +281,14 @@
  <div class="countdown-dialog-actions"><button type="button" id="countdownConfirmComplete" class="primary">Подтвердить выполнение</button><button type="button" id="countdownConfirmCancel">Вернуться к таймеру</button></div>
  <p class="countdown-footnote">Подтверждение доступно только нажатием левой кнопки мыши.</p>
 </dialog>
+<div id="workCheck" role="region" aria-label="Проверка таймера" hidden>
+ <div>
+  <strong role="alert">Два часа без перерыва</strong>
+  <small>До остановки <span id="workCheckRemaining" aria-live="off"></span> · Учтётся время до <span id="workCheckCutoff"></span></small>
+  <small id="workCheckError" role="alert" hidden></small>
+ </div>
+ <button type="button" id="workCheckContinue">Продолжаю работу</button>
+</div>
 <div id="toast" role="status"></div><input id="importFile" type="file" accept=".json,application/json" hidden>
 <script>
 'use strict';
@@ -413,13 +432,18 @@ function timeActiveIntervals(r,end=Date.now()){
 function timeElapsed(r,end=Date.now()){return timeActiveIntervals(r,end).reduce((sum,[a,b])=>sum+b-a,0);}
 function timeSlices(r,end=Date.now()){
  if(!r)return [];const map=new Map();for(const [start,finish] of timeActiveIntervals(r,end)){let at=start;while(at<finish){const boundary=new Date(at);boundary.setHours(24,0,0,0);const to=Math.min(finish,boundary.getTime());if(to<=at)break;const day=localDay(at),row=map.get(day)||{id:r.id+':'+day,day,project:r.project,name:r.name,color:r.color,description:String(r.description||''),ms:0,at:to,intervals:[]};row.ms+=to-at;row.at=Math.max(row.at,to);row.intervals.push([at,to]);map.set(day,row);at=to;}}
- return [...map.values()].map(({ms,...row})=>({...row,seconds:Math.floor(ms/1000)})).filter(row=>row.seconds>0);
+ // Carry fractions across midnight so an exact two-hour session still totals 7200 seconds.
+ let carry=0;
+ return [...map.values()].map(({ms,...row})=>{
+  const elapsed=ms+carry;carry=elapsed%1000;
+  return {...row,seconds:Math.floor(elapsed/1000)};
+ }).filter(row=>row.seconds>0);
 }
 function timeRows(day,s=state,now=Date.now()){return recentTimeEntries(s,now).filter(x=>x.day===day).concat(timeSlices(s.timeTrack.running,now).filter(x=>x.day===day&&x.at>now-TIME_WINDOW_MS).map(x=>({...x,live:true})));}
 function timeOverlapMs(intervals,from,to){return (Array.isArray(intervals)?intervals:[]).reduce((sum,p)=>{const a=Number(p?.[0]),b=Number(p?.[1]);return Number.isFinite(a)&&Number.isFinite(b)&&b>a?sum+Math.max(0,Math.min(b,to)-Math.max(a,from)):sum;},0);}
 function timeRollingRows(s=state,now=Date.now()){
  const from=now-TIME_WINDOW_MS,rows=[];
- for(const e of s.timeTrack.entries){const at=timeEntryAt(e,now);if(at<=from)continue;const intervals=Array.isArray(e.intervals)&&e.intervals.length?e.intervals:(Number.isFinite(e.startAt)&&Number.isFinite(e.endAt)&&e.endAt>e.startAt?[[e.startAt,e.endAt]]:[]);const seconds=intervals.length?Math.floor(timeOverlapMs(intervals,from,now)/1000):Math.max(0,Number(e.seconds)||0);if(seconds>0)rows.push({...e,seconds});}
+ for(const e of s.timeTrack.entries){const at=timeEntryAt(e,now);if(at<=from)continue;const intervals=Array.isArray(e.intervals)&&e.intervals.length?e.intervals:(Number.isFinite(e.startAt)&&Number.isFinite(e.endAt)&&e.endAt>e.startAt?[[e.startAt,e.endAt]]:[]);const partial=intervals.some(p=>!(p?.[0]>=from&&p?.[1]<=now));const seconds=partial?Math.floor(timeOverlapMs(intervals,from,now)/1000):Math.max(0,Number(e.seconds)||0);if(seconds>0)rows.push({...e,seconds});}
  const r=s.timeTrack.running;if(r){const seconds=Math.floor(timeOverlapMs(timeActiveIntervals(r,now),from,now)/1000);if(seconds>0)rows.push({...r,seconds,at:now,live:true});}
  return rows;
 }
@@ -548,7 +572,8 @@ function updateTimeEntryMode(){const v=timeBoundaryState(),duration=$('time-dura
 }
 function timerPauseButton(r){return r&&r.end==null?`<button type="button" data-action="time-pause">${r.pausedAt!=null?'Продолжить отсчёт':'Пауза'}</button>`:'';}
 function toggleTimePause(now=Date.now()){if(transact(s=>{const r=s.timeTrack.running;if(!r||r.end!=null)throw Error('Таймер не работает.');if(r.pausedAt!=null){(r.pauses??=[]).push({start:r.pausedAt,end:Math.max(now,r.pausedAt)});delete r.pausedAt;}else r.pausedAt=Math.max(now,r.start);})){render();}}
-function renderTime(){const r=state.timeTrack.running,edit=state.timeTrack.entries.find(x=>x.id===timeEditId),day=edit?.day||timeSelectedDay(),opts=timeProjectOptions(),editMinutes=edit?Math.max(1,Math.round(edit.seconds/60)):0,bounds=timeEditableBounds(edit);return `<div class="sectionhead" style="--heading:var(--battle)"><h2>Часы</h2><input class="time-date" id="time-date" type="date" value="${E(day)}" min="${edit?.day||timeEarliestDay()}" max="${localDay()}" aria-label="Дата учёта времени" ${edit?'disabled':''}></div><datalist id="time-projects">${opts.map(x=>`<option value="${E(x.name)}"></option>`).join('')}</datalist><div class="time-layout"><div class="time-left-column"><section class="time-panel countdown-launch-panel"><button type="button" class="countdown-launch" data-action="countdown-open">Обратный отсчёт</button></section><section class="time-panel"><h3>Время по проектам</h3><div id="time-chart">${timeChart()}</div><p class="notice">Кольцо показывает учтённое время за скользящие последние 24 часа. Данные постоянно обновляются; календарная дата сверху управляет историей и ручным внесением времени.</p></section></div><div><section class="time-panel"><h3>Таймер</h3>${r?`<div class="time-form" style="margin-bottom:10px"><label>Проект<input id="time-running-project" list="time-projects" value="${E(r.project?timeRef(r).name:'')}" placeholder="Название проекта" autocomplete="off"></label><button type="button" data-action="time-set-project">Сохранить проект</button><label>Описание активности<textarea id="time-running-description" rows="2" placeholder="Что именно делаешь?">${E(r.description||'')}</textarea></label><p class="notice">Описание сохраняется при переходе из поля и относится ко всему сеансу.</p></div><div class="time-running" id="time-running">${clock(timeElapsed(r))}</div><div class="actions timer-actions">${timerPauseButton(r)}${r.countdownTaskId?'':'<button type="button" data-action="time-stop">'+(r.end!=null?'Указать проект и сохранить':'Остановить и сохранить')+'</button><button type="button" data-action="time-discard" id="time-running-delete">Удалить</button>'}</div><p class="notice">${r.countdownTaskId?'Пауза действует на оба таймера. Чтобы сохранить время без выполнения задачи, открой «Обратный отсчёт» и нажми «Учесть время и завершить работу».':r.end!=null?'Таймер остановлен. Укажи проект, чтобы сохранить время.':r.pausedAt!=null?'Таймер на паузе. Время паузы не учитывается.':'Таймер продолжает идти при переходе в другие разделы и закрытии страницы.'}</p>`:`<div class="time-form"><label>Проект<input id="time-project" list="time-projects" placeholder="Необязательно при запуске" autocomplete="off"></label><button type="button" data-action="time-start">Запустить таймер</button></div>`}</section><section class="time-panel time-section-gap"><h3>${edit?'Корректировка времени':'Внести время вручную'}</h3><div class="time-form"><label>Проект<input id="time-manual-project" list="time-projects" value="${E(edit?timeRef(edit).name:'')}" placeholder="Название проекта" autocomplete="off"></label><label>Описание активности<textarea id="time-description" rows="2" placeholder="Что именно делал?">${E(edit?edit.description||'':'')}</textarea></label><div class="time-boundary-grid">${timeBoundaryInput('start','Начало',bounds?.start)}${timeBoundaryInput('end','Окончание',bounds?.end)}</div><p class="notice" id="time-duration-preview" aria-live="polite">${bounds?E(timeRangePreview(bounds.start,bounds.end)):'Если оставить начало и окончание пустыми, введи длительность вручную.'}</p><div id="time-duration-inputs" class="time-inputs"${bounds?' hidden':''}><label>Часы<input id="time-hours" type="number" min="0" max="24" step="1" value="${Math.floor(editMinutes/60)}"></label><label>Минуты<input id="time-minutes" type="number" min="0" max="59" step="1" value="${editMinutes%60}"></label></div><button type="button" data-action="time-save">${edit?'Сохранить изменения':'Добавить время'}</button>${edit?'<button type="button" data-action="time-cancel">Отмена</button>':''}</div><p class="notice">Если время окончания раньше начала, сеанс проходит через полночь. При сегодняшней дате начало относится ко вчерашнему дню. Если обе границы пусты, длительность будет учтена по проекту без распределения по часам суток.</p></section><section class="time-panel time-section-gap"><h3>Записи за последние 24 часа</h3><div id="time-recent-entries">${timeEntries()}</div></section><section class="time-panel time-section-gap"><details class="time-history" id="time-history"><summary>Полная история сеансов (${state.timeTrack.entries.length})</summary><div id="time-history-entries">${timeHistoryEntries()}</div></details></section></div></div>${timeAnalyticsPanel()}`;}
+function renderTimeTracker(r){return `<h3>Таймер</h3>${r?`<div class="time-form" style="margin-bottom:10px"><label>Проект<input id="time-running-project" list="time-projects" value="${E(r.project?timeRef(r).name:'')}" placeholder="Название проекта" autocomplete="off"></label><button type="button" data-action="time-set-project">Сохранить проект</button><label>Описание активности<textarea id="time-running-description" rows="2" placeholder="Что именно делаешь?">${E(r.description||'')}</textarea></label><p class="notice">Описание сохраняется при переходе из поля и относится ко всему сеансу.</p></div><div class="time-running" id="time-running">${clock(timeElapsed(r))}</div><div class="actions timer-actions">${timerPauseButton(r)}${r.countdownTaskId?'':'<button type="button" data-action="time-stop">'+(r.end!=null?'Указать проект и сохранить':'Остановить и сохранить')+'</button><button type="button" data-action="time-discard" id="time-running-delete">Удалить</button>'}</div><p class="notice">${r.countdownTaskId?'Пауза действует на оба таймера. Чтобы сохранить время без выполнения задачи, открой «Обратный отсчёт» и нажми «Учесть время и завершить работу».':r.end!=null?'Таймер остановлен. Укажи проект, чтобы сохранить время.':r.pausedAt!=null?'Таймер на паузе. Время паузы не учитывается.':'Таймер продолжает идти при переходе в другие разделы и закрытии страницы.'}</p>`:`<div class="time-form"><label>Проект<input id="time-project" list="time-projects" placeholder="Необязательно при запуске" autocomplete="off"></label><button type="button" data-action="time-start">Запустить таймер</button></div>`}`;}
+function renderTime(){const r=state.timeTrack.running,edit=state.timeTrack.entries.find(x=>x.id===timeEditId),day=edit?.day||timeSelectedDay(),opts=timeProjectOptions(),editMinutes=edit?Math.max(1,Math.round(edit.seconds/60)):0,bounds=timeEditableBounds(edit);return `<div class="sectionhead" style="--heading:var(--battle)"><h2>Часы</h2><input class="time-date" id="time-date" type="date" value="${E(day)}" min="${edit?.day||timeEarliestDay()}" max="${localDay()}" aria-label="Дата учёта времени" ${edit?'disabled':''}></div><datalist id="time-projects">${opts.map(x=>`<option value="${E(x.name)}"></option>`).join('')}</datalist><div class="time-layout"><div class="time-left-column"><section class="time-panel countdown-launch-panel"><button type="button" class="countdown-launch" data-action="countdown-open">Обратный отсчёт</button></section><section class="time-panel"><h3>Время по проектам</h3><div id="time-chart">${timeChart()}</div><p class="notice">Кольцо показывает учтённое время за скользящие последние 24 часа. Данные постоянно обновляются; календарная дата сверху управляет историей и ручным внесением времени.</p></section></div><div><section class="time-panel" id="time-tracker">${renderTimeTracker(r)}</section><section class="time-panel time-section-gap"><h3>${edit?'Корректировка времени':'Внести время вручную'}</h3><div class="time-form"><label>Проект<input id="time-manual-project" list="time-projects" value="${E(edit?timeRef(edit).name:'')}" placeholder="Название проекта" autocomplete="off"></label><label>Описание активности<textarea id="time-description" rows="2" placeholder="Что именно делал?">${E(edit?edit.description||'':'')}</textarea></label><div class="time-boundary-grid">${timeBoundaryInput('start','Начало',bounds?.start)}${timeBoundaryInput('end','Окончание',bounds?.end)}</div><p class="notice" id="time-duration-preview" aria-live="polite">${bounds?E(timeRangePreview(bounds.start,bounds.end)):'Если оставить начало и окончание пустыми, введи длительность вручную.'}</p><div id="time-duration-inputs" class="time-inputs"${bounds?' hidden':''}><label>Часы<input id="time-hours" type="number" min="0" max="24" step="1" value="${Math.floor(editMinutes/60)}"></label><label>Минуты<input id="time-minutes" type="number" min="0" max="59" step="1" value="${editMinutes%60}"></label></div><button type="button" data-action="time-save">${edit?'Сохранить изменения':'Добавить время'}</button>${edit?'<button type="button" data-action="time-cancel">Отмена</button>':''}</div><p class="notice">Если время окончания раньше начала, сеанс проходит через полночь. При сегодняшней дате начало относится ко вчерашнему дню. Если обе границы пусты, длительность будет учтена по проекту без распределения по часам суток.</p></section><section class="time-panel time-section-gap"><h3>Записи за последние 24 часа</h3><div id="time-recent-entries">${timeEntries()}</div></section><section class="time-panel time-section-gap"><details class="time-history" id="time-history"><summary>Полная история сеансов (${state.timeTrack.entries.length})</summary><div id="time-history-entries">${timeHistoryEntries()}</div></details></section></div></div>${timeAnalyticsPanel()}`;}
 function updateTimeLive(force=false){const r=state.timeTrack.running;if(mode==='time'&&r&&Date.now()-timeAnalyticsLastUpdate>=60000){timeAnalyticsLastUpdate=Date.now();updateTimeAnalyticsPanel();}if(mode==='battle'){const el=$('home-time-running'),chart=$('home-time-chart');if(r&&el)el.textContent=clock(timeElapsed(r));if(chart)chart.innerHTML=timeChart();return;}if(mode!=='time')return;const el=$('time-running');if(r&&el)el.textContent=clock(timeElapsed(r));const chart=$('time-chart');if(chart)chart.innerHTML=timeChart();const calendar=$('time-date');
  if(!timeDay&&calendar&&calendar.value!==localDay()&&calendar!==document.activeElement){
   calendar.max=localDay();calendar.value=calendar.max;
@@ -591,7 +616,7 @@ function openTimeStop(){
  $('time-stop-project').value=stopped.project?timeRef(stopped).name:'';$('time-stop-description').value=stopped.description||'';$('timeStopError').textContent='';d.showModal();$('time-stop-project').focus();
 }
 function finishTimeStop(){try{if(transact(s=>saveStoppedTime(s,$('time-stop-project').value,$('time-stop-description').value))){$('timeStopDialog').close();render();toast('Время сохранено.');remindersTick();}}catch(e){$('timeStopError').textContent=e.message;}}
-function resumeTimeStop(){try{const input=$('time-stop-project').value.trim(),description=$('time-stop-description').value;if(transact(s=>{const r=s.timeTrack.running;if(r){r.description=String(description||'').trim();if(input){const p=timeProject(input,s);r.project=p.project;r.name=p.name;r.color=p.color;}delete r.end;if(r.pausedAt!=null){(r.pauses??=[]).push({start:r.pausedAt,end:Math.max(Date.now(),r.pausedAt)});delete r.pausedAt;}}})){$('timeStopDialog').close();render();remindersTick();}}catch(e){$('timeStopError').textContent=e.message;}}
+function resumeTimeStop(){try{const input=$('time-stop-project').value.trim(),description=$('time-stop-description').value;if(transact(s=>{const r=s.timeTrack.running;if(r){r.description=String(description||'').trim();if(input){const p=timeProject(input,s);r.project=p.project;r.name=p.name;r.color=p.color;}delete r.end;r.workCheckFrom=Date.now();if(r.pausedAt!=null){(r.pauses??=[]).push({start:r.pausedAt,end:Math.max(Date.now(),r.pausedAt)});delete r.pausedAt;}}})){$('timeStopDialog').close();render();remindersTick();}}catch(e){$('timeStopError').textContent=e.message;}}
 function discardTimeStop(){try{
  if(!state.timeTrack.running)return;if(state.timeTrack.running.countdownTaskId){toast('Связанный хронометраж удаляется кнопкой «Удалить таймер» в окне обратного отсчёта.');return;}
  if(!confirm('Удалить текущий сеанс таймера без сохранения времени?'))return;
@@ -903,6 +928,7 @@ function updateBrowserTitle(now=Date.now()){
  document.title='Игра';
 }
 function countdownTick(now=Date.now()){
+ if(workCheckTick(now))return;
  let c=state?.timeTrack?.countdown;
  if(c&&c.endsAt!=null&&c.endsAt<=now){
   const next=copy(state),saved=next.timeTrack.countdown;
@@ -910,15 +936,15 @@ function countdownTick(now=Date.now()){
  }
  c=state?.timeTrack?.countdown;
  if(c&&Number.isFinite(c.hiddenUntil)&&c.hiddenUntil<=now){
-  const next=copy(state);next.timeTrack.countdown.hiddenUntil=null;
+  const next=copy(state);returnFromTimerHide(next.timeTrack,now);
   if(persist(next)){const d=$('countdownDialog');if(!d.open)d.showModal();}
  }
  updateCountdownDialog(now);updateBrowserTitle(now);
 }
 function openCountdown(){
  if(state.timeTrack.countdown){
-  if(Number.isFinite(state.timeTrack.countdown.hiddenUntil)){if(!transact(s=>{if(s.timeTrack.countdown)s.timeTrack.countdown.hiddenUntil=null;}))return;}
-  countdownTick();const d=$('countdownDialog');if(!d.open)d.showModal();updateCountdownDialog();return;
+  if(Number.isFinite(state.timeTrack.countdown.hiddenUntil)){if(!transact(s=>returnFromTimerHide(s.timeTrack,Date.now())))return;}
+  countdownTick();if(!state.timeTrack.countdown)return;const d=$('countdownDialog');if(!d.open)d.showModal();updateCountdownDialog();return;
  }
  renderCountdownPicker();const d=$('countdownPickerDialog');if(!d.open)d.showModal();
 }
@@ -977,6 +1003,7 @@ function hideCountdown(){
  const hiddenUntil=Date.now()+60000;
  if(transact(s=>{if(s.timeTrack.countdown)s.timeTrack.countdown.hiddenUntil=hiddenUntil;})){
   $('countdownDialog').close();
+  clearWorkCheck();
   toast('Таймер скрыт на 1 минуту. Кнопка «Обратный отсчёт» вернёт его раньше.');
  }
 }
@@ -1034,6 +1061,9 @@ async function completeCountdownTask(){
  const c=state.timeTrack.countdown;if(!c)return;
  if(busy)return toast('Дождись завершения синхронизации.');
  if(!token||demo||!storageOK){$('countdownConfirmError').textContent='Подключи Todoist в настройках.';return;}
+ // A confirmed task completion is also a response while the request is in flight.
+ if(workCheckTick())return;
+ if(workCheckActive){confirmWork();if(workCheckActive)return;}
  const id=c.taskId,taskName=c.taskName;busy=true;$('countdownConfirmComplete').disabled=true;renderStatus();
  try{
   const raw=await request('/tasks/'+encodeURIComponent(id)),current=normalize(raw);
@@ -1099,7 +1129,7 @@ function renderJournal(){const list=[...state.journal].sort((a,b)=>b.time-a.time
 function huntEditorUI(){const list=(state.hunts||[]).map(h=>`<div class="task"><div class="taskname">${E(h.name)}</div><div class="sub">${h.note?E(h.note)+' · ':''}${state.cfg.hunt} очк. · ${E(h.ammo)} патр.${h.keys?` · ${E(h.keys)} ключ.`:''}</div><div class="actions"><button data-delhunt="${E(h.id)}">Удалить</button></div></div>`).join('');return (list||'<p class="notice">Пока нет ручных задач охоты.</p>')+`<div class="formrow"><label for="hunt-name">Название</label><input id="hunt-name" type="text" style="width:min(100%,320px)" placeholder="Например, вечер с хорошим вином"></div><div class="formrow"><label for="hunt-ammo">Патроны</label><input id="hunt-ammo" type="number" min="0" step="1" value="1"></div><div class="formrow"><label for="hunt-keys">Ключи</label><input id="hunt-keys" type="number" min="0" step="1" value="0"></div><div class="formrow"><label for="hunt-note">Комментарий (необязательно)</label><input id="hunt-note" type="text" style="width:min(100%,320px)" placeholder="Например, кофе и прогулка"></div><button data-action="addhunt" class="primary">Добавить задачу охоты</button><p class="notice">Стоимость в очках фиксирована: ${state.cfg.hunt}. Патроны и ключи указываешь ты сам.</p>`;}
 function goalsUI(){const w=weekOf(localDay()),g=state.weekGoals[w],a=state.weekAwards['goals:'+w];return `<section><h3>Недельные цели</h3><p class="notice">Список и выполнение автоматически синхронизируются с Todoist по метке «Неделя». Отмечай задачи выполненными в Todoist — игра обновит их статус при синхронизации.</p><div class="sub">${shortDay(w)} — ${shortDay(shiftDay(w,6))}</div>${g?`<p class="notice">На этой неделе: ${g.done} из ${g.total} целей выполнено.</p>`:'<p class="notice">Ожидается первая синхронизация Todoist.</p>'}<p class="${a?.credited?'good':'muted'}">${a?.credited?'За выполнение всех недельных целей начислено +'+a.credited+' очков.':g?.total===0?'Если целей нет, недельный бонус не начисляется.':'Бонус +'+state.cfg.weeklyGoals+' начисляется после завершения недели, если все цели выполнены и хотя бы одна цель была установлена.'}</p></section>`;}
 function renderSettings(){return `<div class="settings"><div class="sectionhead"><h2>Настройки</h2></div><section><h3>Todoist</h3>${demo?'<p class="notice">Демонстрационный режим. Подключение отключено.</p>':`<label class="sub" for="token">API-токен</label><input id="token" type="password" autocomplete="off" placeholder="${token?'Токен сохранён · введи новый для замены':'Вставь API-токен Todoist'}"><div class="formrow"><label for="owner">ID пользователя (для общих проектов)</label><input id="owner" type="text" inputmode="numeric" value="${E(state.owner)}" style="width:155px"></div><div class="actions"><button class="primary" data-action="connect">${token?'Сохранить / подключить':'Подключить'}</button>${token?'<button data-action="disconnect">Отключить</button>':''}</div><p class="notice">Токен хранится только локально в браузере, не включается в резервные копии. Запросы отправляются напрямую в Todoist. <a href="https://app.todoist.com/app/settings/integrations/developer" target="_blank" rel="noopener noreferrer">Где получить токен</a>. Старт игры: ${date(state.start)}.</p>`}</section>${inboxReminderSettings()}<section><h3>Корректировка ресурсов</h3>${NAMES.map((n,i)=>`<div class="formrow"><label for="bal${i}" style="color:${COLORS[i]}">${ico(SYMBOLS[i])} ${n}</label><input id="bal${i}" type="number" step="1" value="${state.balance[i]}"></div>`).join('')}<div class="formrow"><label for="bal-xp" style="color:var(--xp)">${ico('xp')} Опыт</label><input id="bal-xp" type="number" min="0" step="1" value="${state.xp}"></div><div class="formrow"><label for="reason">Комментарий (необязательно)</label><input id="reason" type="text" style="width:min(100%,300px)" placeholder="Например, зарплата"></div><button data-action="balance" class="primary">Сохранить баланс</button></section>${state.pending.length?`<section><h3>Операции, требующие уточнения</h3>${state.pending.map(x=>`<div class="task"><div class="taskname">${E(x.t?.content||x.id)}</div><p class="sub">${E(x.reason)} · ${date(x.time)}</p><button data-skip="${E(x.eid)}">Пропустить запись вручную</button></div>`).join('')}<p class="notice">После уточнения категории или исправления метки в Todoist операция будет обработана автоматически при следующей синхронизации. Пропуск сохраняется в журнале; баланс можно исправить вручную.</p></section>`:''}${goalsUI()}<section><details><summary>Экономические коэффициенты и синхронизация</summary><div class="settinggrid">${SETTINGS.map(([k,n])=>`<div class="formrow"><label for="cfg-${k}">${n}</label><input id="cfg-${k}" type="number" step="1" min="${k==='interval'?30:0}" value="${state.cfg[k]}"></div>`).join('')}</div><button data-action="config" class="primary">Сохранить параметры</button><p class="notice">Новые коэффициенты действуют только на будущие операции. Минимальный интервал синхронизации — 30 секунд. Ключи начисляются и списываются по обозначениям в описаниях задач.</p></details></section><section><h3>Резервная копия</h3><div class="actions"><button data-action="export">Сохранить копию (JSON)</button><button data-action="import">Восстановить из копии</button></div><p class="notice">Сохранение производится автоматически. Перенос или переименование HTML-файла может изменить область локального хранения браузера — перед этим сохрани копию. Данные в копии содержат названия и описания задач; храни её приватно.</p></section><section><h3>Демонстрация</h3><button data-action="demo">${demo?'Выйти из демонстрации':'Посмотреть демонстрационные данные'}</button><p class="notice">Демонстрация изолирована от настоящей игры и не меняет Todoist.</p></section></div>`;}
-function render(){renderResources();renderTabs();renderStatus();$('content').innerHTML=mode==='time'?renderTime():mode==='battle'?renderBattle():mode==='weekly'?renderWeekly():mode==='hunt'||mode==='growth'?renderChoices(mode):mode==='rest'?renderRest():mode==='journal'?renderJournal():mode==='report'?renderReport():renderSettings();}
+function render(){if(workCheckActive&&workCheckAt(state.timeTrack)===null)clearWorkCheck();renderResources();renderTabs();renderStatus();$('content').innerHTML=mode==='time'?renderTime():mode==='battle'?renderBattle():mode==='weekly'?renderWeekly():mode==='hunt'||mode==='growth'?renderChoices(mode):mode==='rest'?renderRest():mode==='journal'?renderJournal():mode==='report'?renderReport():renderSettings();}
 function refresh(){renderResources();renderStatus();if(mode==='time'){const list=$('time-projects');if(list)list.innerHTML=timeProjectOptions().map(x=>`<option value="${E(x.name)}"></option>`).join('');const recent=$('time-recent-entries');if(recent)recent.innerHTML=timeEntries();updateTimeLive(true);return;}if(mode==='growth'&&$('growth-list')){const tmp=document.createElement('template');tmp.innerHTML=renderGrowth();$('growth-list').innerHTML=tmp.content.querySelector('#growth-list').innerHTML;const old=$('content').querySelector('[data-history="growth"]'),fresh=tmp.content.querySelector('[data-history="growth"]');if(old&&fresh)old.replaceWith(fresh);return;}if(mode==='hunt'&&$('hunt-list')){const tmp=document.createElement('template');tmp.innerHTML=renderChoices('hunt');$('hunt-list').innerHTML=tmp.content.querySelector('#hunt-list').innerHTML;const h=$('content').querySelector('[data-history="hunt"]'),n=tmp.content.querySelector('[data-history="hunt"]');if(h&&n)h.replaceWith(n);return;}if(mode==='report'){if(!$('content').contains(document.activeElement))$('content').innerHTML=renderReport();return;}if(mode!=='settings')$('content').innerHTML=mode==='battle'?renderBattle():mode==='weekly'?renderWeekly():mode==='hunt'||mode==='growth'?renderChoices(mode):mode==='rest'?renderRest():renderJournal();}
 function switchMode(m){if(m===mode)return;if(busy&&(m==='rest'||mode==='rest')){toast('Синхронизация завершается.');return;}if(mode==='rest'&&state.restStart){if(!transact(s=>{const t=Date.now();addJournal(s,{id:uuid(),time:t,name:'Период покоя',kind:'rest',delta:[0,0,0],ms:Math.max(0,t-s.restStart)});s.restStart=null;}))return;}if(m==='rest'&&!state.restStart){if(!transact(s=>{s.restStart=Date.now();}))return;}mode=m;render();}
 async function request(path,params={}){const url=new URL(API+path);for(const [k,v] of Object.entries(params))if(v!==null&&v!==undefined)url.searchParams.set(k,String(v));const r=await fetch(url,{headers:{Authorization:'Bearer '+token,Accept:'application/json'},cache:'no-store',signal:AbortSignal.timeout(25000)});if(!r.ok){const e=new Error('Todoist HTTP '+r.status+(r.status===401?' — проверь API-токен':r.status===429?' — слишком частые запросы':''));e.status=r.status;throw e;}return await r.json();}
@@ -1189,7 +1219,99 @@ function closeReminder(dialog,now=Date.now()){
 function inboxStop(now=Date.now()){closeReminder(inboxDialog,now);}
 function reminderBusy(now=Date.now()){return now<reminderNextAt||['eveningReminder','morningReminder','inboxReminder','meetingReminder','controlReminder','kitDialog','timeStopDialog'].some(id=>$(id).open);}
 function reminderVisible(){return ['eveningReminder','morningReminder','inboxReminder','meetingReminder','controlReminder'].some(id=>$(id).open);}
+const workCheckIcon='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><circle cx="32" cy="32" r="31" fill="#ff941f"/><path d="M32 14V35" stroke="#24190f" stroke-width="9" stroke-linecap="round"/><circle cx="32" cy="48" r="5" fill="#24190f"/></svg>');
+const WORK_STRETCH=2*HOUR,WORK_GRACE=15*60000;
+let workCheckActive=false;
+function linkedCountdown(t){
+ const r=t.running,c=t.countdown;
+ return c&&r&&r.countdownTaskId===c.taskId&&(!c.sessionId||c.sessionId===r.countdownSessionId)?c:null;
+}
+function returnFromTimerHide(t,now){
+ const c=t.countdown;
+ if(!Number.isFinite(c?.hiddenUntil))return;
+ // Hiding interrupts the warning period, but the timer still records the hidden minute.
+ if(linkedCountdown(t))t.running.workCheckFrom=Math.min(now,c.hiddenUntil);
+ c.hiddenUntil=null;
+}
+function workCheckAt(t){
+ const r=t.running;
+ if(!r||r.end!=null||r.pausedAt!=null)return null;
+ const lastPause=Array.isArray(r.pauses)?r.pauses.at(-1)?.end:null;
+ const lastReturn=linkedCountdown(t)?.hiddenUntil;
+ const from=Math.max(r.start,...[lastPause,r.workCheckFrom,lastReturn].filter(Number.isFinite));
+ return from+WORK_STRETCH;
+}
+function clearWorkCheck(){
+ if(!workCheckActive)return;
+ workCheckActive=false;
+ $('workCheck').hidden=true;
+ $('workCheckError').hidden=true;
+ reminderBlinkTick();
+}
+function displayWorkCheck(cutoff,now){
+ const panel=$('workCheck');
+ // Keep the action reachable even when a modal dialog makes the page inert.
+ const host=document.activeElement?.closest?.('dialog[open]')||Array.from(document.querySelectorAll('dialog[open]')).pop()||document.body;
+ if(panel.parentElement!==host){
+  if(host===document.body)host.append(panel);
+  else host.prepend(panel);
+ }
+ $('workCheckRemaining').textContent=clock(Math.ceil(Math.max(0,cutoff+WORK_GRACE-now)/1000)*1000).slice(-5);
+ $('workCheckCutoff').textContent=new Date(cutoff).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});
+ panel.hidden=false;
+ if(!workCheckActive){workCheckActive=true;reminderBlinkTick();}
+}
+function workCheckError(){
+ $('workCheckError').textContent=err||'Не удалось сохранить время. Проверь локальное хранилище.';
+ $('workCheckError').hidden=false;
+ renderStatus();
+}
+function autoStopWork(cutoff){
+ const next=copy(state),t=next.timeTrack,r=t.running,c=linkedCountdown(t);
+ if(mode==='time'&&$('time-running-description'))r.description=$('time-running-description').value.trim();
+ const rows=c?countdownTimeRows(c,r,cutoff):timeSlices(r,cutoff);
+ for(const row of rows)if(!t.entries.some(e=>e.id===row.id))t.entries.push(row);
+ t.running=null;
+ if(c)t.countdown=null;
+ // Sync merges the current timeTrack before writing its own changes.
+ if(!persist(next))return false;
+ clearWorkCheck();
+ if(c){$('countdownConfirmDialog').close();$('countdownDialog').close();}
+ updateQuickTime();updateBrowserTitle();
+ if(mode==='time'){
+  // Keep the manual time form and its current inputs intact.
+  $('time-tracker').innerHTML=renderTimeTracker(null);
+  refresh();updateTimeAnalyticsPanel();
+ }else if(mode==='battle')render();
+ toast('Таймер остановлен. Сохранено до '+new Date(cutoff).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})+'.');
+ return true;
+}
+function workCheckTick(now=Date.now()){
+ const cutoff=workCheckAt(state.timeTrack);
+ if(cutoff===null||now<cutoff){clearWorkCheck();return false;}
+ if(now>=cutoff+WORK_GRACE){
+  if(autoStopWork(cutoff))return true;
+  displayWorkCheck(cutoff,now);workCheckError();return false;
+ }
+ displayWorkCheck(cutoff,now);
+ return false;
+}
+function confirmWork(){
+ const now=Date.now(),cutoff=workCheckAt(state.timeTrack);
+ if(cutoff===null||now<cutoff||now>=cutoff+WORK_GRACE){workCheckTick(now);return;}
+ const next=copy(state);
+ next.timeTrack.running.workCheckFrom=now;
+ if(persist(next))clearWorkCheck();
+ else workCheckError();
+}
+$('workCheckContinue').addEventListener('click',confirmWork);
 function reminderBlinkTick(){
+ if(workCheckActive){
+  if(inboxBlink!==null){clearInterval(inboxBlink);inboxBlink=null;}
+  inboxFlash=false;
+  if(inboxFavicon.getAttribute('href')!==workCheckIcon)inboxFavicon.setAttribute('href',workCheckIcon);
+  return;
+ }
  if(!reminderVisible()||demo){if(inboxBlink!==null){clearInterval(inboxBlink);inboxBlink=null;}inboxFlash=false;if(inboxFavicon.getAttribute('href')!==inboxNormalIcon)inboxFavicon.setAttribute('href',inboxNormalIcon);return;}
  if(inboxBlink===null){inboxFlash=true;inboxFavicon.setAttribute('href',inboxAlertIcon);inboxBlink=setInterval(()=>{if(!reminderVisible()||demo){reminderBlinkTick();return;}inboxFlash=!inboxFlash;inboxFavicon.setAttribute('href',inboxFlash?inboxAlertIcon:inboxNormalIcon);},900);}
 }
@@ -1499,8 +1621,10 @@ function remindersTick(now=Date.now()){
  finally{reminderTickRunning=false;}
 }
 setInterval(()=>remindersTick(),1000);
-window.addEventListener('focus',()=>remindersTick());
-document.addEventListener('visibilitychange',()=>remindersTick());
+function checkOnReturn(){countdownTick();remindersTick();}
+window.addEventListener('focus',checkOnReturn);
+document.addEventListener('visibilitychange',checkOnReturn);
+window.addEventListener('pageshow',checkOnReturn);
 $('kitDialog').addEventListener('close',()=>remindersTick());
 
 settleAtBoundary();setInterval(settleAtBoundary,60000);mode='battle';render();schedule();countdownTick();remindersTick();if(token)sync();
