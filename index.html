@@ -153,6 +153,63 @@ dialog>#workCheck{position:sticky;top:0;z-index:4;margin:0 0 16px;flex-wrap:wrap
 #workCheckContinue{background:#ffb766;border-color:#ffb766;font-weight:650;font-size:14px;color:#221c16;padding:10px 13px}
 #workCheckContinue:hover{background:#ffc888}
 @media(max-width:480px){#workCheck{flex-wrap:wrap;gap:10px}#workCheckContinue{width:100%}}
+/* Keep the two home headers level, including while editing routines. */
+.battle-layout{--home-title-size:18.5px;--home-title-margin:9.3375px}
+.home-chart-head,.routine-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.home-chart-head h2,.routine-head h2{color:var(--text);font-size:var(--home-title-size);margin:var(--home-title-margin) 0}
+.home-chart-head{margin-bottom:5.5px}
+.routine-head{margin-bottom:-2.5px} /* 5.5px after the 8px grid gap */
+@media(min-width:681px) and (max-width:825px){
+ .routine-head{gap:4px}
+ .routine-head button[data-routine]{padding:7px 6px;font-size:12px}
+ .routine-head button .ico{display:none}
+}
+@media(min-width:681px) and (max-width:730px){.routine-head h2,.home-chart-head h2{letter-spacing:-.65px}}
+.routine-head button,.routine-add{display:inline-flex;align-items:center;justify-content:center;gap:8px;font-size:14px;font-weight:600}
+.routine-head button{padding:7px 12px;border-color:#63716c;background:transparent;flex:none}
+.routine-head .ico svg,.routine-tools .ico svg{width:18px;height:18px}
+.routine-head .ico,.routine-add{color:var(--ammo)}
+button.routine-ok{background:var(--key);border:1px solid var(--key);color:#171d22;font-weight:650}
+button.routine-ok:hover:not(:disabled){background:#dfbd8b}
+.routine-list{display:grid;min-width:0;gap:8px}
+.routine-list:empty{display:none}
+.routine-row{min-width:0}
+.routine-row>.daily-item{padding:8px 10px 8px 4px;gap:9px}
+.routine-row .daily-label{min-width:0}
+.routine-row button{border:0;background:transparent;padding:0;display:flex;align-items:center;justify-content:center;flex:none}
+.routine-row button:hover:not(:disabled){background:#ffffff0d}
+.routine-row .routine-grip{width:34px;min-height:40px;touch-action:none;cursor:grab;color:#9daab1;user-select:none;align-self:stretch}
+.routine-row .routine-grip:hover,.routine-row .routine-grip:focus-visible{color:var(--ammo)}
+.routine-row .routine-del{color:#e59a88;width:36px;height:38px}
+.routine-row .routine-del:hover:not(:disabled){background:#613f3c;color:#ffbaa8}
+.routine-row .routine-expand{gap:12px;flex:1;min-width:0;text-align:left;justify-content:flex-start;padding:7px 4px 7px 0}
+.routine-expand[aria-expanded=true] .daily-chevron{transform:rotate(180deg)}
+.routine-row .daily-chevron{color:var(--muted);font-size:20px;line-height:1}
+.routine-row small{color:var(--ammo);display:block;font-weight:400;font-size:12px}
+.routine-add{width:100%;border:1px dashed #778572;background:transparent;min-height:48px}
+.routine-children{display:grid;gap:7px;margin:7px 0 0 20px}
+.routine-children .daily-item{min-height:45px;padding-block:2px;background:#22282e;font-size:14px}
+.routine-children .ico svg{width:19px;height:19px}
+.routine-children .routine-add{min-height:38px;font-size:13px}
+.routine-moving{position:relative;z-index:3;pointer-events:none;opacity:.97}
+.routine-moving>.daily-item{border-color:var(--ammo);background:#343e43;box-shadow:0 6px 20px #0006}
+body.routine-dragging,body.routine-dragging *{user-select:none;cursor:grabbing!important}
+#routineDialog{width:min(410px,calc(100% - 24px));padding:22px;border-color:#566350;text-align:left}
+#routineDialog::backdrop{background:#080b0dc9}
+#routineDialog form{display:grid;gap:15px}
+#routineDialog label,#routineDialog legend{font-size:14px;color:var(--muted)}
+#routineName{display:block;width:100%;margin-top:5px;color:var(--text);font-size:16px}
+#routineDialog fieldset{border:0;padding:0;margin:0;min-width:0}
+#routineIcons{display:grid;grid-template-columns:repeat(6,1fr);gap:7px;margin-top:6px}
+#routineIcons label{position:relative;cursor:pointer}
+#routineIcons input{position:absolute;opacity:0;width:1px;height:1px}
+#routineIcons .ico{width:100%;height:43px;border-radius:9px;color:var(--ammo);background:#1b2227;border:1px solid #444e55}
+#routineIcons input:checked+.ico{background:#414d40;border-color:var(--ammo);color:#d8e6c8}
+#routineIcons input:focus-visible+.ico{outline:2px solid var(--gold);outline-offset:2px}
+#routineIcons label:hover .ico{border-color:var(--ammo)}
+.routine-buttons{display:flex;gap:9px;margin-top:3px}
+.routine-buttons button{flex:1}
+@media(max-width:480px){.battle-layout{--home-title-size:13px;--home-title-margin:7.055px}.routine-head button{padding:5px 9px}.routine-row>.daily-item{padding:5px 6px 5px 2px;gap:5px}.routine-children{margin-left:11px}.routine-row .routine-grip{width:31px}.routine-row .daily-icon svg{width:21px;height:21px}#routineDialog{padding:16px}#routineIcons{gap:5px}}
 </style></head><body><main class="shell"><div class="head"><div><div class="eyebrow">ЛИЧНАЯ СТРАТЕГИЯ</div><h1>Игровая система</h1></div><div class="headtools"><button type="button" class="kitbtn" id="kitBtn" aria-label="Аптечка" title="Аптечка"></button><button type="button" class="kitbtn quicktime" id="quickTimeBtn" aria-label="Запустить таймер" title="Запустить таймер"></button><button type="button" class="kitbtn" id="eveningBtn" title="Завершение дня" aria-label="Завершение дня" aria-haspopup="dialog" aria-controls="eveningReminder"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><defs>
     <linearGradient id="day-night-colors" gradientUnits="userSpaceOnUse" x1="12" y1="2.5" x2="12" y2="21.5">
       <stop offset="50%" stop-color="#F5BC54"/>
@@ -281,6 +338,14 @@ dialog>#workCheck{position:sticky;top:0;z-index:4;margin:0 0 16px;flex-wrap:wrap
  <div class="countdown-dialog-actions"><button type="button" id="countdownConfirmComplete" class="primary">Подтвердить выполнение</button><button type="button" id="countdownConfirmCancel">Вернуться к таймеру</button></div>
  <p class="countdown-footnote">Подтверждение доступно только нажатием левой кнопки мыши.</p>
 </dialog>
+<dialog id="routineDialog" class="countdown-dialog" aria-labelledby="routineTitle">
+ <form id="routineForm">
+  <h2 id="routineTitle">Новая рутина</h2>
+  <label>Название<input id="routineName" type="text" required maxlength="120" placeholder="Например, прочитать 10 страниц" autocomplete="off" autofocus></label>
+  <fieldset><legend>Значок</legend><div id="routineIcons"></div></fieldset>
+  <div class="routine-buttons"><button type="button" id="routineCancel">Отмена</button><button type="submit" class="routine-ok">Добавить</button></div>
+ </form>
+</dialog>
 <div id="workCheck" role="region" aria-label="Проверка таймера" hidden>
  <div>
   <strong role="alert">Два часа без перерыва</strong>
@@ -322,6 +387,30 @@ const DAILY_GROUPS=[
 {id:'incoming',name:'Все входящие',icon:'dailyInbox',children:['in-dion','in-outlook','in-personal','in-telegram']},
 {id:'review',name:'Дневные сверки',icon:'dailyReview',children:['review-outlook','review-reactive','review-inbox','review-week'],review:true}
 ];
+const routineIcons={dailyPriorities:'Список',star:'Звезда',research:'Книга',dailySport:'Тренировка',dailyHome:'Дом',dailyFood:'Кухня',dailyCrm:'Контакты',calendarCheck:'Календарь',dailyInbox:'Входящие',quickClock:'Часы',compass:'Компас',eva:'Общение'};
+const routineGroups=DAILY_GROUPS.map(g=>({...g,children:g.children.map(id=>DAILY_TASKS.find(t=>t.id===id))}));
+const defaultRoutines=['priorities','review','incoming','crm','sport','home','food'].map(id=>routineGroups.find(g=>g.id===id)||DAILY_TASKS.find(t=>t.id===id));
+function routineList(s){return s.routines??defaultRoutines;}
+function routineTasks(list){return list.flatMap(item=>item.children||[item]);}
+function readRoutines(list){
+ const ids=new Set();
+ function read(items,group){
+  if(!Array.isArray(items))throw Error('Неверный список рутин.');
+  return items.map(item=>{
+   const id=item?.id;
+   if(typeof id!=='string'||ids.has(id))throw Error('Неверный идентификатор рутины.');
+   ids.add(id);
+   const original=(group?group.children:defaultRoutines).find(r=>r.id===id);
+   if(original?.children)return {...original,children:read(item.children,original)};
+   if(original)return {...original};
+   if(!/^routine-[a-zA-Z0-9.-]+$/.test(id)||typeof item.name!=='string'||!item.name.trim()||item.name.length>120||!Object.prototype.hasOwnProperty.call(routineIcons,item.icon))throw Error('Неверные данные рутины.');
+   return {id,name:item.name.trim(),icon:item.icon,...(group?{group:group.id,review:!!group.review}:{})};
+  });
+ }
+ return read(list,null);
+}
+let routineDraft=null,routineDrag=null;
+const routineExpanded=new Set();
 function localDay(t=Date.now()){const d=new Date(t);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;}
 // The routine cycle runs from 04:00 to 04:00. Closing early opens the next list only once.
 function routineCycle(t=Date.now()){
@@ -343,8 +432,9 @@ const day=evening.status==='pending'?cycle:shiftDay(cycle,1);
 // Keep the visible checkmarks of an older save first opened between midnight and 04:00.
 const legacy=!s.daily?.evening&&s.daily?.day===localDay(t)&&cycle!==localDay(t);
 const old=(s.daily?.day===day||legacy)&&Array.isArray(s.daily?.done)?s.daily.done:[];
-const done=DAILY_TASKS.filter(x=>old.includes(x.id)||(x.review&&old.includes('review'))).map(x=>x.id);
-for(const group of DAILY_GROUPS)if(group.children.every(id=>done.includes(id)))done.push(group.id);
+const list=routineList(s);
+const done=routineTasks(list).filter(x=>old.includes(x.id)||(!s.routines&&x.review&&old.includes('review'))).map(x=>x.id);
+for(const group of list)if(group.children?.length&&group.children.every(child=>done.includes(child.id)))done.push(group.id);
 return {day,done,evening};
 }
 let dailyDayShown='';
@@ -724,7 +814,7 @@ async function reportAction(a){try{
 
 function fresh(){return initXP({version:1,start:dayStart(),daily:dailyFor({}),economy:2,expenses:{},weekGoals:{},weekAwards:{},weeklyTasks:[],weeklyWeek:null,growthRequests:{},cursor:0,owner:'744453',cfg:{...DEFAULT},balance:[0,0,0],journal:[],seen:{},nonrec:{},lastRec:{},undo:{},pending:[],categories:{},projects:{},cache:{},active:[],taskIndex:[],hunts:[],restStart:null,lastSync:0});}
 let state,token='',storageOK=true,storedRaw=null,mode='battle',busy=false,status='',err='',toastTimer,autoTimer,journalLimit=60,demo=false,demoPrevious=null;const historyOpen={hunt:false,growth:false};
-function validate(s){if(!s||s.version!==1||!Number.isFinite(s.start)||!Array.isArray(s.balance)||s.balance.length!==3||!s.balance.every(Number.isSafeInteger)||!Array.isArray(s.journal)||!Array.isArray(s.pending)||!Array.isArray(s.active)||!['seen','nonrec','lastRec','undo','categories','projects','cache','cfg'].every(k=>s[k]&&typeof s[k]==='object'&&!Array.isArray(s[k])))throw Error('Неверный формат сохранения.');if(!Array.isArray(s.hunts))s.hunts=[];if(!Array.isArray(s.taskIndex))s.taskIndex=Array.isArray(s.active)?copy(s.active):[];if(!Array.isArray(s.weeklyTasks))s.weeklyTasks=[];if(s.weeklyWeek!==null&&s.weeklyWeek!==undefined&&!validDay(s.weeklyWeek))s.weeklyWeek=null;s.weeklyTasks=s.weeklyTasks.filter(x=>x&&x.id!=null&&typeof x.content==='string').map(x=>({id:String(x.id),content:x.content,project:String(x.project||''),done:!!x.done,completedAt:x.completedAt||null}));if(!s.growthRequests||typeof s.growthRequests!=='object'||Array.isArray(s.growthRequests))s.growthRequests={};s.daily=dailyFor(s);if(s.economy!==2){s.cfg={...s.cfg,p1:4,p2:3,p3:2,p4:1};s.economy=2;}for(const k of ['expenses','weekGoals','weekAwards'])if(!s[k]||typeof s[k]!=='object'||Array.isArray(s[k]))s[k]={};for(const [d,v] of Object.entries(s.expenses))if(!validDay(d)||!v||!Number.isSafeInteger(v.total)||!Number.isSafeInteger(v.excluded)||v.total<0||v.excluded<0||v.excluded>v.total)throw Error('Неверные данные расходов.');for(const [d,v] of Object.entries(s.weekGoals))if(!validDay(d)||weekOf(d)!==d||!v||!Number.isSafeInteger(v.total)||!Number.isSafeInteger(v.done)||v.total<0||v.done<0||v.done>v.total)throw Error('Неверные данные недельных целей.');for(const [k,v] of Object.entries(s.weekAwards))if(!v||!Number.isSafeInteger(v.face)||v.face<0||![0,v.face].includes(v.credited))throw Error('Неверная запись недельного бонуса.');if(new Date(s.start).toDateString()===new Date(dayStart()).toDateString()&&s.start>dayStart())s.start=dayStart();for(const k of Object.keys(DEFAULT)){const v=s.cfg[k]??DEFAULT[k];if(!Number.isSafeInteger(v)||v<0||(['interval','incomeKey','expenseKey'].includes(k)&&v<1))throw Error('Неверный коэффициент: '+k);s.cfg[k]=v;}if(s.cfg.interval<30)s.cfg.interval=30;if(!s.journal.every(j=>j&&Number.isFinite(j.time)&&Array.isArray(j.delta)&&j.delta.length===3&&j.delta.every(Number.isSafeInteger)))throw Error('Неверные записи журнала.');s.hunts=s.hunts.filter(h=>h&&typeof h.name==='string'&&Number.isSafeInteger(Number(h.ammo))&&Number(h.ammo)>=0&&Number.isSafeInteger(Number(h.keys||0))&&Number(h.keys||0)>=0).map(h=>({id:String(h.id||uuid()),name:h.name.trim(),ammo:Number(h.ammo),keys:Number(h.keys||0),note:String(h.note||'')}));s.restStart=null;return initXP(s);}
+function validate(s){if(!s||s.version!==1||!Number.isFinite(s.start)||!Array.isArray(s.balance)||s.balance.length!==3||!s.balance.every(Number.isSafeInteger)||!Array.isArray(s.journal)||!Array.isArray(s.pending)||!Array.isArray(s.active)||!['seen','nonrec','lastRec','undo','categories','projects','cache','cfg'].every(k=>s[k]&&typeof s[k]==='object'&&!Array.isArray(s[k])))throw Error('Неверный формат сохранения.');if(!Array.isArray(s.hunts))s.hunts=[];if(!Array.isArray(s.taskIndex))s.taskIndex=Array.isArray(s.active)?copy(s.active):[];if(!Array.isArray(s.weeklyTasks))s.weeklyTasks=[];if(s.weeklyWeek!==null&&s.weeklyWeek!==undefined&&!validDay(s.weeklyWeek))s.weeklyWeek=null;s.weeklyTasks=s.weeklyTasks.filter(x=>x&&x.id!=null&&typeof x.content==='string').map(x=>({id:String(x.id),content:x.content,project:String(x.project||''),done:!!x.done,completedAt:x.completedAt||null}));if(!s.growthRequests||typeof s.growthRequests!=='object'||Array.isArray(s.growthRequests))s.growthRequests={};if(s.routines!==undefined)s.routines=readRoutines(s.routines);s.daily=dailyFor(s);if(s.economy!==2){s.cfg={...s.cfg,p1:4,p2:3,p3:2,p4:1};s.economy=2;}for(const k of ['expenses','weekGoals','weekAwards'])if(!s[k]||typeof s[k]!=='object'||Array.isArray(s[k]))s[k]={};for(const [d,v] of Object.entries(s.expenses))if(!validDay(d)||!v||!Number.isSafeInteger(v.total)||!Number.isSafeInteger(v.excluded)||v.total<0||v.excluded<0||v.excluded>v.total)throw Error('Неверные данные расходов.');for(const [d,v] of Object.entries(s.weekGoals))if(!validDay(d)||weekOf(d)!==d||!v||!Number.isSafeInteger(v.total)||!Number.isSafeInteger(v.done)||v.total<0||v.done<0||v.done>v.total)throw Error('Неверные данные недельных целей.');for(const [k,v] of Object.entries(s.weekAwards))if(!v||!Number.isSafeInteger(v.face)||v.face<0||![0,v.face].includes(v.credited))throw Error('Неверная запись недельного бонуса.');if(new Date(s.start).toDateString()===new Date(dayStart()).toDateString()&&s.start>dayStart())s.start=dayStart();for(const k of Object.keys(DEFAULT)){const v=s.cfg[k]??DEFAULT[k];if(!Number.isSafeInteger(v)||v<0||(['interval','incomeKey','expenseKey'].includes(k)&&v<1))throw Error('Неверный коэффициент: '+k);s.cfg[k]=v;}if(s.cfg.interval<30)s.cfg.interval=30;if(!s.journal.every(j=>j&&Number.isFinite(j.time)&&Array.isArray(j.delta)&&j.delta.length===3&&j.delta.every(Number.isSafeInteger)))throw Error('Неверные записи журнала.');s.hunts=s.hunts.filter(h=>h&&typeof h.name==='string'&&Number.isSafeInteger(Number(h.ammo))&&Number(h.ammo)>=0&&Number.isSafeInteger(Number(h.keys||0))&&Number(h.keys||0)>=0).map(h=>({id:String(h.id||uuid()),name:h.name.trim(),ammo:Number(h.ammo),keys:Number(h.keys||0),note:String(h.note||'')}));s.restStart=null;return initXP(s);}
 try{storedRaw=localStorage.getItem(STORE);state=storedRaw?validate(JSON.parse(storedRaw)):fresh();token=localStorage.getItem(TOKEN)||'';}catch(e){storageOK=false;state=fresh();err='Не удалось прочитать локальное сохранение. Игровые данные не будут перезаписаны: '+e.message;}
 function persist(next=state){trimTimeEntries(next);if(demo){state=next;return true;}if(!storageOK){err='Локальное сохранение недоступно. Экспортируй резервную копию перед выходом.';return false;}try{if(localStorage.getItem(STORE)!==storedRaw)throw Error('Сохранение изменилось в другой вкладке. Закрой её и обнови страницу.');const raw=JSON.stringify(next);localStorage.setItem(STORE,raw);storedRaw=raw;state=next;return true;}catch(e){err='Не удалось сохранить данные: '+e.message;return false;}}
 if(storageOK&&(!storedRaw||JSON.parse(storedRaw).daily?.evening?.cycle!==state.daily.evening.cycle||!JSON.parse(storedRaw).xpVersion||JSON.parse(storedRaw).thriftStartWeek!==state.thriftStartWeek||!JSON.parse(storedRaw).timeTrack||!Array.isArray(JSON.parse(storedRaw).growthList)||!Number.isFinite(JSON.parse(storedRaw).growthStart)||JSON.stringify(JSON.parse(storedRaw).timeTrack.entries)!==JSON.stringify(state.timeTrack.entries)))persist();
@@ -1085,33 +1175,178 @@ async function completeCountdownTask(){
  }catch(e){$('countdownConfirmError').textContent=e.message;}
  finally{busy=false;renderStatus();$('countdownConfirmComplete').disabled=false;if(token)sync();}
 }
+function routineHeader(edit){
+ return `<div class="routine-head"><h2>Ежедневные рутины</h2><button type="button" data-routine="${edit?'save':'edit'}" ${edit?'class="routine-ok"':''}>${edit?'Готово':ico('timeEdit')+'Изменить'}</button></div>`;
+}
+function routineAddButton(parent){
+ return `<button type="button" class="routine-add" data-routine="add" data-parent="${E(parent)}"><span aria-hidden="true">＋</span> ${parent?'Добавить пункт':'Добавить рутину'}</button>`;
+}
+function routineBlock(list,parent,done){
+ const grip='<span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true" style="fill:currentColor;stroke:none">'+[5,12,19].map(y=>`<circle cx="8" cy="${y}" r="1.8"/><circle cx="16" cy="${y}" r="1.8"/>`).join('')+'</svg></span>';
+ return `<div class="routine-list" data-parent="${E(parent)}">`+list.map(item=>{
+  const id=E(item.id),name=E(item.name),expanded=routineExpanded.has(item.id);
+  const label=`<span class="daily-icon">${ico(item.icon||'dailyPriorities')}</span><span class="daily-label">${name}${done.includes(item.id)?'<small>Выполнено</small>':''}</span>`;
+  const content=item.children?`<button type="button" class="routine-expand" data-routine="expand" data-id="${id}" aria-expanded="${expanded}">${label}<span class="daily-chevron" aria-hidden="true">⌄</span></button>`:
+   label+`<button type="button" class="routine-del" data-routine="remove" data-id="${id}" data-parent="${E(parent)}" aria-label="Удалить «${name}»" title="Удалить">${ico('trash')}</button>`;
+  const inside=item.children&&expanded?`<div class="routine-children">${routineBlock(item.children,item.id,done)}${routineAddButton(item.id)}</div>`:'';
+  return `<div class="routine-row" data-id="${id}"><div class="daily-item"><button type="button" class="routine-grip" data-grip="${id}" aria-label="Переместить «${name}» стрелками вверх и вниз" title="Перетащи или используй ↑ и ↓">${grip}</button>${content}</div>${inside}</div>`;
+ }).join('')+'</div>';
+}
+function routineEditor(daily){
+ return routineHeader(true)+routineBlock(routineDraft,'',daily.done)+routineAddButton('');
+}
+function routineItems(parent){return parent?routineDraft.find(x=>x.id===parent).children:routineDraft;}
+function repaintRoutines(){
+ if(mode==='battle')$('content').innerHTML=renderBattle();
+}
+function resetRoutineEdit(){
+ if(routineDrag)endRoutineDrag(false);
+ routineDraft=null;routineExpanded.clear();
+}
+function handleRoutine(b){
+ const {routine,id,parent}=b.dataset;
+ if(routine==='edit'){
+  routineDraft=copy(routineList(state));routineExpanded.clear();repaintRoutines();return;
+ }
+ if(!routineDraft)return;
+ if(routine==='save'){
+  const next=copy(state);
+  next.routines=readRoutines(routineDraft);
+  next.daily=dailyFor(next);
+  if(!persist(next)){renderStatus();toast(err);return;}
+  resetRoutineEdit();repaintRoutines();toast('Рутины сохранены.');return;
+ }
+ if(routine==='expand'){
+  if(routineExpanded.has(id))routineExpanded.delete(id);else routineExpanded.add(id);
+  repaintRoutines();return;
+ }
+ if(routine==='remove'){
+  const list=routineItems(parent),pos=list.findIndex(t=>t.id===id&&!t.children);
+  if(pos>=0&&confirm('Удалить «'+list[pos].name+'» из списка '+(parent?'пунктов':'ежедневных рутин')+'?')){
+   list.splice(pos,1);repaintRoutines();
+  }
+  return;
+ }
+ if(routine==='add'){
+  const form=$('routineForm');
+  form.dataset.parent=parent;
+  $('routineTitle').textContent=parent?'Новый пункт · '+routineDraft.find(t=>t.id===parent).name:'Новая рутина';
+  $('routineName').value='';$('routineName').setCustomValidity('');
+  $('routineIcons').innerHTML=Object.entries(routineIcons).map(([key,title],i)=>`<label title="${title}"><input type="radio" name="routineIcon" value="${key}" aria-label="${title}" ${i===0?'checked':''}>${ico(key)}</label>`).join('');
+  $('routineDialog').showModal();$('routineName').focus();
+ }
+}
+$('routineCancel').addEventListener('click',()=>$('routineDialog').close());
+$('routineName').addEventListener('input',()=>$('routineName').setCustomValidity(''));
+$('routineForm').addEventListener('submit',e=>{
+ e.preventDefault();
+ if(!routineDraft)return;
+ const input=$('routineName'),name=input.value.trim(),parent=e.target.dataset.parent,list=routineItems(parent);
+ const error=!name?'Введи название.':list.some(x=>x.name.toLowerCase()===name.toLowerCase())?'Это название уже есть в списке.':'';
+ input.setCustomValidity(error);
+ if(error){input.reportValidity();return;}
+ const id='routine-'+uuid(),icon=e.target.elements.routineIcon.value;
+ list.push({id,name,icon});
+ $('routineDialog').close();repaintRoutines();
+ document.querySelector('[data-grip="'+id+'"]')?.focus();
+});
+function moveRoutine(list,id,to){
+ const from=list.findIndex(t=>t.id===id);
+ if(from<0||to<0||to>=list.length||from===to)return false;
+ list.splice(to,0,list.splice(from,1)[0]);return true;
+}
+document.addEventListener('keydown',e=>{
+ if(!routineDraft)return;
+ if(e.key==='Escape'&&routineDrag){e.preventDefault();endRoutineDrag(false);return;}
+ const grip=e.target.closest?.('[data-grip]');
+ if(!grip||!['ArrowUp','ArrowDown'].includes(e.key))return;
+ e.preventDefault();
+ const id=grip.dataset.grip,list=routineItems(grip.closest('.routine-list').dataset.parent);
+ const index=list.findIndex(t=>t.id===id);
+ if(moveRoutine(list,id,index+(e.key==='ArrowUp'?-1:1))){
+  repaintRoutines();document.querySelector('[data-grip="'+id+'"]')?.focus();
+ }
+});
+// Keep pointer capture on the list while its children move. Only grips disable touch scrolling.
+document.addEventListener('pointerdown',e=>{
+ if(!routineDraft||routineDrag||e.button!==0||e.isPrimary===false)return;
+ const grip=e.target.closest?.('[data-grip]');
+ if(!grip)return;
+ const row=grip.closest('.routine-row'),box=row.parentElement;
+ if(box.children.length<2)return;
+ e.preventDefault();
+ box.setPointerCapture(e.pointerId);
+ routineDrag={row,box,pointer:e.pointerId,y:e.clientY,start:e.clientY,dy:e.clientY-row.getBoundingClientRect().top};
+});
+function paintRoutineDrag(){
+ const d=routineDrag;if(!d)return;
+ const {row,box,y}=d;
+ if(!box.isConnected){endRoutineDrag(false);return;}
+ const speed=y<58?-Math.min(16,(58-y)/3):y>innerHeight-58?Math.min(16,(y-innerHeight+58)/3):0;
+ if(speed)window.scrollBy(0,speed);
+ const before=Array.from(box.children).find(el=>{
+  if(el===row)return false;
+  const r=el.getBoundingClientRect();return y<r.top+r.height/2;
+ })||null;
+ if(before!==row.nextElementSibling)box.insertBefore(row,before);
+ row.style.transform='';
+ const rect=row.getBoundingClientRect();
+ row.style.transform='translateY('+(y-d.dy-rect.top)+'px)';
+ if(speed)d.frame=requestAnimationFrame(paintRoutineDrag);
+}
+document.addEventListener('pointermove',e=>{
+ const d=routineDrag;if(!d||e.pointerId!==d.pointer)return;
+ d.y=e.clientY;
+ if(!d.moving){
+  if(Math.abs(d.y-d.start)<4)return;
+  d.moving=true;d.row.classList.add('routine-moving');document.body.classList.add('routine-dragging');
+ }
+ if(d.frame)cancelAnimationFrame(d.frame);
+ paintRoutineDrag();
+});
+function endRoutineDrag(commit){
+ const d=routineDrag;if(!d)return;
+ routineDrag=null;
+ if(d.frame)cancelAnimationFrame(d.frame);
+ document.body.classList.remove('routine-dragging');
+ if(d.box.hasPointerCapture(d.pointer))d.box.releasePointerCapture(d.pointer);
+ if(!d.moving)return;
+ d.row.classList.remove('routine-moving');d.row.style.transform='';
+ if(!d.box.isConnected)return;
+ if(commit)moveRoutine(routineItems(d.box.dataset.parent),d.row.dataset.id,Array.from(d.box.children).indexOf(d.row));
+ else repaintRoutines();
+}
+for(const type of ['pointerup','pointercancel','lostpointercapture'])document.addEventListener(type,e=>{
+ if(routineDrag?.pointer===e.pointerId)endRoutineDrag(type==='pointerup');
+});
+window.addEventListener('blur',()=>{if(routineDrag)endRoutineDrag(false);});
 function renderBattle(){
+if(routineDrag)endRoutineDrag(true);
 const arr=state.journal.filter(j=>j.kind==='battle'&&!completionCancelled(state,completionGroup(j))&&j.time>=Date.now()-72*HOUR).sort((a,b)=>b.time-a.time).slice(0,3);
 const daily=dailyFor(state);dailyDayShown=daily.day;
 const left=arr.length?arr.map(j=>`<article class="task"><div class="taskname">${j.medal?'🏅 ':''}${E(j.name)}</div><div class="sub">${projectMarkup(j.project)} · p${E(j.priority)} · ${date(j.time)}</div>${j.milestone?`<div class="milestone">Веха · +${j.milestone} дополнительно</div>`:''}<div class="taskrow">${j.delta.some(Boolean)?costs(j.delta,true):'<span class="sub">Без начисления очков</span>'}${state.journal.find(x=>x.completionId===j.id&&x.xpDelta>0)?`<span class="xp-value">+${E(state.journal.find(x=>x.completionId===j.id&&x.xpDelta>0).xpDelta)} XP</span>`:''}<span class="good small">✓ Выполнено</span>${rollbackButton(j)}</div></article>`).join(''):'<div class="empty">Пока нет завершённых задач.</div>';
 const card=t=>`<button type="button" class="daily-item" data-daily="${E(t.id)}" aria-label="Отметить выполненным: ${E(t.name)}"><span class="daily-icon">${ico(t.icon)}</span><span class="daily-label">${E(t.name)}</span><span class="daily-check" aria-hidden="true">${ico('dailyCheck')}</span></button>`;
 const renderGroup=group=>{
- if(group.review&&![...group.children].some(id=>{const task=DAILY_TASKS.find(x=>x.id===id);return task&&showDailyTask(task,daily.day);}))return '';
- const tasks=group.children.map(id=>DAILY_TASKS.find(x=>x.id===id)).filter(t=>t&&showDailyTask(t,daily.day));
+ const tasks=group.children.filter(t=>showDailyTask(t,daily.day));
  const remaining=tasks.filter(t=>!daily.done.includes(t.id));
  if(!remaining.length)return '';
  const completed=tasks.length-remaining.length;
- return `<details class="daily-group" data-daily-group="${E(group.id)}" ${dailyGroupOpen[group.id]===false?'':'open'}><summary class="daily-item daily-parent"><span class="daily-icon">${ico(group.icon)}</span><span class="daily-label">${E(group.name)}</span><span class="daily-progress">${completed}/${tasks.length}</span><span class="daily-chevron" aria-hidden="true">⌄</span></summary>${remaining.map(t=>`<button type="button" class="daily-item daily-subitem" data-daily="${E(t.id)}" aria-label="Отметить выполненным: ${E(t.name)}"><span class="daily-label">${E(t.name)}</span><span class="daily-check" aria-hidden="true">${ico('dailyCheck')}</span></button>`).join('')}</details>`;
+ return `<details class="daily-group" data-daily-group="${E(group.id)}" ${dailyGroupOpen[group.id]===false?'':'open'}><summary class="daily-item daily-parent"><span class="daily-icon">${ico(group.icon)}</span><span class="daily-label">${E(group.name)}</span><span class="daily-progress">${completed}/${tasks.length}</span><span class="daily-chevron" aria-hidden="true">⌄</span></summary>${remaining.map(t=>`<button type="button" class="daily-item daily-subitem" data-daily="${E(t.id)}" aria-label="Отметить выполненным: ${E(t.name)}">${t.id.startsWith('routine-')?'<span class="daily-icon">'+ico(t.icon)+'</span>':''}<span class="daily-label">${E(t.name)}</span><span class="daily-check" aria-hidden="true">${ico('dailyCheck')}</span></button>`).join('')}</details>`;
 };
-const priorityTask=DAILY_TASKS.find(t=>t.id==='priorities');
-const priorityCard=priorityTask&&showDailyTask(priorityTask,daily.day)&&!daily.done.includes(priorityTask.id)?card(priorityTask):'';
-const ordinaryOrder=['crm','sport','home','food'];
-const ordinary=ordinaryOrder.map(id=>DAILY_TASKS.find(t=>t.id===id)).filter(t=>t&&showDailyTask(t,daily.day)&&!daily.done.includes(t.id)).map(card).join('');
-const right=priorityCard+renderGroup(DAILY_GROUPS[1])+renderGroup(DAILY_GROUPS[0])+ordinary;
-return `${thriftUI()}<div class="battle-layout"><div class="battle-left"><section class="time-panel"><h3>Время по проектам</h3><div id="home-time-chart">${timeChart()}</div>${state.timeTrack.running?`<div class="time-active-note">${state.timeTrack.running.pausedAt!=null?'На паузе':state.timeTrack.running.end!=null?'Остановлен':'Таймер'} · <span id="home-time-running">${clock(timeElapsed(state.timeTrack.running))}</span></div>${timerPauseButton(state.timeTrack.running)}`:''}</section><div class="sectionhead time-section-gap" style="--heading:var(--battle)"><h2>Выполненные задачи</h2></div>${left}</div><div class="battle-daily" aria-label="Ежедневные дела">${right}</div></div>`;
+const right=routineDraft?routineEditor(daily):routineHeader(false)+routineList(state).map(t=>
+ t.children?renderGroup(t):showDailyTask(t,daily.day)&&!daily.done.includes(t.id)?card(t):''
+).join('');
+return `${thriftUI()}<div class="battle-layout"><div class="battle-left"><div class="home-chart-head"><h2>Время по проектам</h2></div><section class="time-panel"><div id="home-time-chart">${timeChart()}</div>${state.timeTrack.running?`<div class="time-active-note">${state.timeTrack.running.pausedAt!=null?'На паузе':state.timeTrack.running.end!=null?'Остановлен':'Таймер'} · <span id="home-time-running">${clock(timeElapsed(state.timeTrack.running))}</span></div>${timerPauseButton(state.timeTrack.running)}`:''}</section><div class="sectionhead time-section-gap" style="--heading:var(--battle)"><h2>Выполненные задачи</h2></div>${left}</div><div class="battle-daily" aria-label="Ежедневные дела">${right}</div></div>`;
 }
 function completeDaily(id){
  const daily=dailyFor(state);
- const task=DAILY_TASKS.find(t=>t.id===id&&showDailyTask(t,daily.day));if(!task||daily.done.includes(id))return;
+ if(routineDraft)return;
+ const list=routineList(state);
+ const task=routineTasks(list).find(t=>t.id===id&&showDailyTask(t,daily.day));if(!task||daily.done.includes(id))return;
  const next=copy(state);next.daily=daily;
  next.daily.done.push(id);
- const group=DAILY_GROUPS.find(g=>g.children.includes(id));let completedGroup='';
- if(group&&group.children.every(child=>next.daily.done.includes(child))){if(!next.daily.done.includes(group.id))next.daily.done.push(group.id);completedGroup=group.name;}
+ const group=list.find(g=>g.id===task.group&&g.children);let completedGroup='';
+ if(group&&group.children.every(child=>next.daily.done.includes(child.id))){if(!next.daily.done.includes(group.id))next.daily.done.push(group.id);completedGroup=group.name;}
  if(persist(next)){if(mode==='battle')$('content').innerHTML=renderBattle();if(completedGroup)toast(`${completedGroup}: все пункты выполнены.`);}else renderStatus();
 }
 function availableSpend(delta,s=state){return !s.pending.length&&!Object.keys(s.growthRequests||{}).length&&s.balance.every((v,i)=>v>=0&&v+delta[i]>=0);}
@@ -1142,7 +1377,7 @@ if(s.weeklyWeek!==currentWeek){
  const seenClosed=new Set(closed.map(t=>`${t.id}:${t.completed_at||''}`));
  for(const t of allWeekClosed){const k=`${t.id}:${t.completed_at||''}`;if(!seenClosed.has(k)){closed.push(t);seenClosed.add(k);}}
 }
-events=events.filter(e=>['completed','uncompleted'].includes(e.event_type)&&(!s.owner||e.initiator_id==null||String(e.initiator_id)===s.owner)).sort((a,b)=>Date.parse(a.event_date)-Date.parse(b.event_date));for(const e of events){if(s.seen[keyEvent(e)])continue;const id=String(e.object_id);if(e.event_type==='uncompleted'){applyEvent(s,e,null);continue;}let t=eventTask(e,oldCache[id],activeMap.get(id),closed);if(!metaEnough(t,s)){try{t=merge(t,normalize(await request('/tasks/'+encodeURIComponent(id))),t);}catch(ex){if(ex.status!==404&&ex.status!==403)throw ex;}}if(t?.id)s.cache[id]=merge(s.cache[id],t);applyEvent(s,e,t);}for(const t of activeNorm)s.cache[t.id]=merge(s.cache[t.id],t);for(const x of s.pending){if((x.reason==='Не хватает данных Todoist'&&!metaEnough(merge(x.t,s.cache[x.id]),s))||x.reason==='Конфликт меток 🎯 и 🚀'){try{s.cache[x.id]=merge(s.cache[x.id],normalize(await request('/tasks/'+encodeURIComponent(x.id))));}catch(ex){if(ex.status!==404&&ex.status!==403)throw ex;}}}resolvePending(s);await resolveXPCounts(s,activeNorm,closed,until);syncWeeklyGoals(s,activeNorm,closed,events,weekOf(localDay()));for(const [id,q] of Object.entries(s.growthRequests||{})){const matched=events.find(e=>e.event_type==='completed'&&String(e.object_id)===id&&Date.parse(e.event_date)>=q.at-2000&&s.seen[keyEvent(e)]&&!s.pending.some(x=>x.eid===keyEvent(e)));if(matched)delete s.growthRequests[id];}s.timeTrack=copy(state.timeTrack);syncMeetingSchedule(s,activeNorm,closed,events,until);s.cursor=until;s.lastSync=Date.now();s.daily=copy(state.daily);settleWeeks(s);if(!persist(s))throw Error(err);status='Обновлено: '+date(s.lastSync);if(mode==='settings'&&!$('content').contains(document.activeElement))render();}catch(e){err=e.name==='TypeError'?'Нет соединения с Todoist. Проверь интернет, VPN и доступ браузера к API. Данные сохранены без изменений.':e.message;console.error('Sync:',e.message);}finally{busy=false;refresh();}}
+events=events.filter(e=>['completed','uncompleted'].includes(e.event_type)&&(!s.owner||e.initiator_id==null||String(e.initiator_id)===s.owner)).sort((a,b)=>Date.parse(a.event_date)-Date.parse(b.event_date));for(const e of events){if(s.seen[keyEvent(e)])continue;const id=String(e.object_id);if(e.event_type==='uncompleted'){applyEvent(s,e,null);continue;}let t=eventTask(e,oldCache[id],activeMap.get(id),closed);if(!metaEnough(t,s)){try{t=merge(t,normalize(await request('/tasks/'+encodeURIComponent(id))),t);}catch(ex){if(ex.status!==404&&ex.status!==403)throw ex;}}if(t?.id)s.cache[id]=merge(s.cache[id],t);applyEvent(s,e,t);}for(const t of activeNorm)s.cache[t.id]=merge(s.cache[t.id],t);for(const x of s.pending){if((x.reason==='Не хватает данных Todoist'&&!metaEnough(merge(x.t,s.cache[x.id]),s))||x.reason==='Конфликт меток 🎯 и 🚀'){try{s.cache[x.id]=merge(s.cache[x.id],normalize(await request('/tasks/'+encodeURIComponent(x.id))));}catch(ex){if(ex.status!==404&&ex.status!==403)throw ex;}}}resolvePending(s);await resolveXPCounts(s,activeNorm,closed,until);syncWeeklyGoals(s,activeNorm,closed,events,weekOf(localDay()));for(const [id,q] of Object.entries(s.growthRequests||{})){const matched=events.find(e=>e.event_type==='completed'&&String(e.object_id)===id&&Date.parse(e.event_date)>=q.at-2000&&s.seen[keyEvent(e)]&&!s.pending.some(x=>x.eid===keyEvent(e)));if(matched)delete s.growthRequests[id];}s.timeTrack=copy(state.timeTrack);syncMeetingSchedule(s,activeNorm,closed,events,until);s.cursor=until;s.lastSync=Date.now();s.daily=copy(state.daily);if(state.routines)s.routines=copy(state.routines);settleWeeks(s);if(!persist(s))throw Error(err);status='Обновлено: '+date(s.lastSync);if(mode==='settings'&&!$('content').contains(document.activeElement))render();}catch(e){err=e.name==='TypeError'?'Нет соединения с Todoist. Проверь интернет, VPN и доступ браузера к API. Данные сохранены без изменений.':e.message;console.error('Sync:',e.message);}finally{busy=false;refresh();}}
 function schedule(){clearInterval(autoTimer);if(token&&!demo)autoTimer=setInterval(sync,state.cfg.interval*1000);}
 function num(id){const e=$(id);if(!e||!e.value.trim()||!Number.isSafeInteger(Number(e.value)))throw Error('Нужны целые числа.');return Number(e.value);}
 function timeNum(id){const e=$(id);if(!e||e.validity?.badInput)throw Error('Нужны целые числа.');return e.value.trim()===''?0:num(id);}
@@ -1160,9 +1395,9 @@ function saveBalance(){
   addJournal(s,{id:uuid(),time:Date.now(),name:note||'Ручная корректировка ресурсов',kind:'manual',delta,...(xpDelta?{xpDelta}:{})});
  })){render();toast('Баланс сохранён.');}
 }
-function action(a){try{if(a==='addgrowthmanual'){addGrowthManual();return;}if(a==='addgrowthlink'){addGrowthLink();return;}if(a.startsWith('time-')){timeAction(a);return;}if(a.startsWith('xp-')||a.startsWith('report-')){reportAction(a);return;}if(a==='sync'){sync();return;}if(a==='export'){exportData();return;}if(a==='more'){journalLimit+=60;render();return;}if(busy){toast('Синхронизация завершается.');return;}if(a==='releasegrowth'){if(!confirm('Сними ожидание только если проверил Todoist и убедился, что выполнение не произошло. Если задача уже закрыта, дождись синхронизации. Продолжить?'))return;if(transact(s=>{s.growthRequests={};})){render();toast('Ожидание снято.');}return;}if(a==='connect'){const v=$('token').value.trim()||token,owner=$('owner').value.trim();if(!v)throw Error('Вставь API-токен.');if(!/^\d+$/.test(owner))throw Error('Укажи числовой ID пользователя.');if(owner!==state.owner&&state.journal.some(j=>j.taskId))throw Error('Нельзя менять владельца после начала учёта. Используй отдельную копию игры.');if(!transact(s=>{s.owner=owner;}))return;localStorage.setItem(TOKEN,v);token=v;err='';schedule();render();sync();return;}if(a==='disconnect'){localStorage.removeItem(TOKEN);token='';err='';schedule();render();return;}if(a==='balance'){saveBalance();return;}if(a==='addhunt'){const name=$('hunt-name').value.trim(),ammo=Number($('hunt-ammo').value),keys=Number($('hunt-keys').value),note=$('hunt-note').value.trim();if(!name)throw Error('Укажи название задачи охоты.');if(!Number.isSafeInteger(ammo)||ammo<0||!Number.isSafeInteger(keys)||keys<0)throw Error('Патроны и ключи задаются целыми неотрицательными числами.');if(transact(s=>{s.hunts.push({id:uuid(),name,ammo,keys,note});})){render();toast('Задача охоты добавлена.');}return;}if(a==='config'){const cfg={};for(const [k] of SETTINGS){const v=num('cfg-'+k);if(v<0||(k==='interval'&&v<30)||(['incomeKey','expenseKey'].includes(k)&&v<1))throw Error('Проверь коэффициенты и интервал.');cfg[k]=v;}if(transact(s=>{s.cfg={...s.cfg,...cfg};settleWeeks(s);})){schedule();render();toast('Параметры сохранены.');}return;}if(a==='import'){if(demo)throw Error('Выйди из демонстрации.');$('importFile').click();return;}if(a==='demo'){if(!demo){demoPrevious=state;demo=true;state=demoData();}else{state=demoPrevious;demoPrevious=null;demo=false;}err='';mode='battle';timeDay=null;timeEditId=null;reportSelection='current';schedule();render();return;}}catch(e){toast(e.message);}}
+function action(a){try{if(a==='addgrowthmanual'){addGrowthManual();return;}if(a==='addgrowthlink'){addGrowthLink();return;}if(a.startsWith('time-')){timeAction(a);return;}if(a.startsWith('xp-')||a.startsWith('report-')){reportAction(a);return;}if(a==='sync'){sync();return;}if(a==='export'){exportData();return;}if(a==='more'){journalLimit+=60;render();return;}if(busy){toast('Синхронизация завершается.');return;}if(a==='releasegrowth'){if(!confirm('Сними ожидание только если проверил Todoist и убедился, что выполнение не произошло. Если задача уже закрыта, дождись синхронизации. Продолжить?'))return;if(transact(s=>{s.growthRequests={};})){render();toast('Ожидание снято.');}return;}if(a==='connect'){const v=$('token').value.trim()||token,owner=$('owner').value.trim();if(!v)throw Error('Вставь API-токен.');if(!/^\d+$/.test(owner))throw Error('Укажи числовой ID пользователя.');if(owner!==state.owner&&state.journal.some(j=>j.taskId))throw Error('Нельзя менять владельца после начала учёта. Используй отдельную копию игры.');if(!transact(s=>{s.owner=owner;}))return;localStorage.setItem(TOKEN,v);token=v;err='';schedule();render();sync();return;}if(a==='disconnect'){localStorage.removeItem(TOKEN);token='';err='';schedule();render();return;}if(a==='balance'){saveBalance();return;}if(a==='addhunt'){const name=$('hunt-name').value.trim(),ammo=Number($('hunt-ammo').value),keys=Number($('hunt-keys').value),note=$('hunt-note').value.trim();if(!name)throw Error('Укажи название задачи охоты.');if(!Number.isSafeInteger(ammo)||ammo<0||!Number.isSafeInteger(keys)||keys<0)throw Error('Патроны и ключи задаются целыми неотрицательными числами.');if(transact(s=>{s.hunts.push({id:uuid(),name,ammo,keys,note});})){render();toast('Задача охоты добавлена.');}return;}if(a==='config'){const cfg={};for(const [k] of SETTINGS){const v=num('cfg-'+k);if(v<0||(k==='interval'&&v<30)||(['incomeKey','expenseKey'].includes(k)&&v<1))throw Error('Проверь коэффициенты и интервал.');cfg[k]=v;}if(transact(s=>{s.cfg={...s.cfg,...cfg};settleWeeks(s);})){schedule();render();toast('Параметры сохранены.');}return;}if(a==='import'){if(demo)throw Error('Выйди из демонстрации.');$('importFile').click();return;}if(a==='demo'){resetRoutineEdit();if(!demo){demoPrevious=state;demo=true;state=demoData();}else{state=demoPrevious;demoPrevious=null;demo=false;}err='';mode='battle';timeDay=null;timeEditId=null;reportSelection='current';schedule();render();return;}}catch(e){toast(e.message);}}
 document.addEventListener('toggle',e=>{const d=e.target.closest?.('details[data-daily-group]');if(d)dailyGroupOpen[d.dataset.dailyGroup]=d.open;},true);
-document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.countdownTask){startCountdown(b.dataset.countdownTask);return;}if(b.dataset.action==='countdown-open'){openCountdown();return;}if(b.dataset.action==='countdown-pause'){countdownPauseResume();return;}if(b.dataset.action==='countdown-hide'){hideCountdown();return;}if(b.dataset.action==='countdown-save-time'){saveCountdownTime();return;}if(b.dataset.action==='countdown-delete'){deleteCountdown();return;}if(b.dataset.action==='countdown-complete'){openCountdownConfirm();return;}if(b.dataset.timeEdit){editTime(b.dataset.timeEdit);return;}if(b.dataset.timeDelete){deleteTime(b.dataset.timeDelete);return;}if(b.dataset.thriftWeek){answerThrift(b.dataset.thriftWeek,b.dataset.thriftAnswer==='yes');return;}if(b.dataset.rollback){deleteCompletion(b.dataset.rollback);return;}else if(b.dataset.xpResolve){resolveXPManual(b.dataset.xpResolve);return;}else if(b.dataset.xpSkip){skipXP(b.dataset.xpSkip);return;}else if(b.dataset.finishhunt){finishHunt(b.dataset.finishhunt);}else if(b.dataset.finishmanualgrowth){finishManualGrowth(b.dataset.finishmanualgrowth);}else if(b.dataset.delgrowth){removeGrowth(b.dataset.delgrowth);}else if(b.dataset.finishgrowth){finishGrowth(b.dataset.finishgrowth);}else if(b.dataset.daily)completeDaily(b.dataset.daily);else if(b.dataset.mode)switchMode(b.dataset.mode);else if(b.dataset.action)action(b.dataset.action);else if(b.dataset.delhunt&&confirm('Удалить эту охотничью задачу?')){if(transact(s=>{s.hunts=s.hunts.filter(h=>h.id!==b.dataset.delhunt);})){render();toast('Задача охоты удалена.');}}else if(b.dataset.skip&&confirm('Пропустить эту операцию? Она не изменит баланс.')){if(transact(s=>{const x=s.pending.find(x=>x.eid===b.dataset.skip);if(!x)return;s.pending=s.pending.filter(y=>y!==x);if(x.t?.due?.is_recurring!==true)s.nonrec[x.id]=true;addJournal(s,{id:uuid(),time:Date.now(),kind:'skip',name:'Пропущено: '+(x.t?.content||x.id),delta:[0,0,0]});})){render();}}});
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.routine){handleRoutine(b);return;}if(b.dataset.countdownTask){startCountdown(b.dataset.countdownTask);return;}if(b.dataset.action==='countdown-open'){openCountdown();return;}if(b.dataset.action==='countdown-pause'){countdownPauseResume();return;}if(b.dataset.action==='countdown-hide'){hideCountdown();return;}if(b.dataset.action==='countdown-save-time'){saveCountdownTime();return;}if(b.dataset.action==='countdown-delete'){deleteCountdown();return;}if(b.dataset.action==='countdown-complete'){openCountdownConfirm();return;}if(b.dataset.timeEdit){editTime(b.dataset.timeEdit);return;}if(b.dataset.timeDelete){deleteTime(b.dataset.timeDelete);return;}if(b.dataset.thriftWeek){answerThrift(b.dataset.thriftWeek,b.dataset.thriftAnswer==='yes');return;}if(b.dataset.rollback){deleteCompletion(b.dataset.rollback);return;}else if(b.dataset.xpResolve){resolveXPManual(b.dataset.xpResolve);return;}else if(b.dataset.xpSkip){skipXP(b.dataset.xpSkip);return;}else if(b.dataset.finishhunt){finishHunt(b.dataset.finishhunt);}else if(b.dataset.finishmanualgrowth){finishManualGrowth(b.dataset.finishmanualgrowth);}else if(b.dataset.delgrowth){removeGrowth(b.dataset.delgrowth);}else if(b.dataset.finishgrowth){finishGrowth(b.dataset.finishgrowth);}else if(b.dataset.daily)completeDaily(b.dataset.daily);else if(b.dataset.mode)switchMode(b.dataset.mode);else if(b.dataset.action)action(b.dataset.action);else if(b.dataset.delhunt&&confirm('Удалить эту охотничью задачу?')){if(transact(s=>{s.hunts=s.hunts.filter(h=>h.id!==b.dataset.delhunt);})){render();toast('Задача охоты удалена.');}}else if(b.dataset.skip&&confirm('Пропустить эту операцию? Она не изменит баланс.')){if(transact(s=>{const x=s.pending.find(x=>x.eid===b.dataset.skip);if(!x)return;s.pending=s.pending.filter(y=>y!==x);if(x.t?.due?.is_recurring!==true)s.nonrec[x.id]=true;addJournal(s,{id:uuid(),time:Date.now(),kind:'skip',name:'Пропущено: '+(x.t?.content||x.id),delta:[0,0,0]});})){render();}}});
 document.addEventListener('toggle',e=>{const m=e.target.dataset?.history;if(m&&e.target.isConnected)historyOpen[m]=e.target.open;},true);
 document.addEventListener('keydown',e=>{if(e.target.id==='time-running-project'&&e.key==='Enter'){e.preventDefault();timeAction('time-set-project');}});
 function isManualTimeField(id){return id==='time-manual-start'||id==='time-manual-end';}
@@ -1172,10 +1407,10 @@ document.addEventListener('change',e=>{if(isManualTimeField(e.target.id)){
  if(time.complete)e.target.value=time.formatted;
  updateTimeEntryMode();return;
 }if(e.target.id==='time-analytics-period'){timeAnalyticsPeriod=e.target.value;if(timeAnalyticsPeriod==='custom'){const today=localDay();if(!validDay(timeAnalyticsFrom))timeAnalyticsFrom=shiftDay(today,-6);if(!validDay(timeAnalyticsTo))timeAnalyticsTo=today;}render();return;}if(e.target.id==='time-running-description'){saveRunningDescription(e.target.value);return;}if(e.target.id==='time-date'){if(validDay(e.target.value)&&e.target.value>=timeEarliestDay()&&e.target.value<=localDay()){timeDay=e.target.value;timeEditId=null;render();}return;}if(e.target.id==='report-select'){reportSelection=e.target.value;render();return;}if(e.target.id==='goal-date'&&validDay(e.target.value)&&e.target.value<=localDay()){goalDate=e.target.value;render();return;}if(e.target.dataset.cat!==undefined){const id=e.target.dataset.cat,v=e.target.value;if(transact(s=>{if(v==='')delete s.categories[id];else s.categories[id]=Number(v);resolvePending(s);})){render();toast('Категория сохранена.');}}});
-$('importFile').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{if(busy||demo)throw Error('Сейчас восстановление недоступно.');const p=JSON.parse(await f.text());if(p.schema!=='personal-game-backup')throw Error('Это не резервная копия игры.');const restored=validate(p.state);settleWeeks(restored);if(!confirm('Заменить текущий баланс, настройки и журнал данными резервной копии?'))return;if(persist(restored)){reportSelection='current';mode='battle';timeDay=null;timeEditId=null;render();schedule();toast('Копия восстановлена.');if(token)sync();}}catch(ex){toast(ex.message);}});
+$('importFile').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{if(busy||demo)throw Error('Сейчас восстановление недоступно.');const p=JSON.parse(await f.text());if(p.schema!=='personal-game-backup')throw Error('Это не резервная копия игры.');const restored=validate(p.state);settleWeeks(restored);if(!confirm('Заменить текущий баланс, настройки и журнал данными резервной копии?'))return;if(persist(restored)){resetRoutineEdit();reportSelection='current';mode='battle';timeDay=null;timeEditId=null;render();schedule();toast('Копия восстановлена.');if(token)sync();}}catch(ex){toast(ex.message);}});
 window.addEventListener('storage',e=>{if(e.key===STORE&&!demo&&e.newValue!==storedRaw){err='Другая вкладка изменила сохранение. Обнови эту страницу перед продолжением.';storageOK=false;renderStatus();}});
 setInterval(()=>{if(mode==='rest'&&$('clock'))$('clock').textContent=clock(state.restStart?Date.now()-state.restStart:0);},250);
-let lastWeeklyThriftDue=thriftDue(state);setInterval(()=>{if(busy)return;if(mode==='battle')$('content').innerHTML=renderBattle();const due=thriftDue(state);if(mode==='weekly'&&due!==lastWeeklyThriftDue)$('content').innerHTML=renderWeekly();lastWeeklyThriftDue=due;},60000);
+let lastWeeklyThriftDue=thriftDue(state);setInterval(()=>{if(busy||routineDrag)return;if(mode==='battle')$('content').innerHTML=renderBattle();const due=thriftDue(state);if(mode==='weekly'&&due!==lastWeeklyThriftDue)$('content').innerHTML=renderWeekly();lastWeeklyThriftDue=due;},60000);
 
 $('kitBtn').innerHTML=ico('kit');$('kitIcon').innerHTML=ico('kit');$('kitFocus').innerHTML=ico('focus');$('kitSimple').innerHTML=ico('simple');$('kitRest').innerHTML=ico('rest');$('kitEva').innerHTML=ico('eva');$('kitResearch').innerHTML=ico('research');const kitDialog=$('kitDialog');$('kitBtn').addEventListener('click',()=>{if(!kitDialog.open)kitDialog.showModal();});$('kitX').addEventListener('click',()=>kitDialog.close());$('kitClose').addEventListener('click',()=>kitDialog.close());kitDialog.addEventListener('click',e=>{if(e.target===kitDialog){const r=kitDialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)kitDialog.close();}});$('headIcon').innerHTML=ico('compass');$('quickTimeBtn').innerHTML=ico('quickClock');$('timeStopIcon').innerHTML=ico('quickClock');$('quickTimeBtn').addEventListener('click',()=>{try{const r=state.timeTrack.running,c=state.timeTrack.countdown;if(r?.countdownTaskId&&c?.taskId===r.countdownTaskId&&(!c.sessionId||r.countdownSessionId===c.sessionId)){openCountdown();}else if(r)openTimeStop();else startTime();}catch(e){toast(e.message);}});$('timeStopSave').addEventListener('click',finishTimeStop);$('timeStopResume').addEventListener('click',resumeTimeStop);$('timeStopDelete').addEventListener('click',discardTimeStop);$('timeStopDialog').addEventListener('cancel',e=>e.preventDefault());$('countdownDialog').addEventListener('cancel',e=>e.preventDefault());$('countdownDialog').addEventListener('close',()=>{$('countdownSaveError').textContent='';});$('countdownPickerClose').addEventListener('click',()=>$('countdownPickerDialog').close());$('countdownConfirmCancel').addEventListener('click',()=>$('countdownConfirmDialog').close());$('countdownConfirmComplete').addEventListener('click',e=>{if(!e.isTrusted||e.detail===0||e.pointerType!=='mouse'){toast('Подтвердить выполнение можно только мышью.');return;}completeCountdownTask();});$('time-stop-project').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();finishTimeStop();}});function expireTimeRecords(now=Date.now()){
  if(busy||!storageOK)return;
@@ -1217,7 +1452,7 @@ function closeReminder(dialog,now=Date.now()){
  dialog.close();
 }
 function inboxStop(now=Date.now()){closeReminder(inboxDialog,now);}
-function reminderBusy(now=Date.now()){return now<reminderNextAt||['eveningReminder','morningReminder','inboxReminder','meetingReminder','controlReminder','kitDialog','timeStopDialog'].some(id=>$(id).open);}
+function reminderBusy(now=Date.now()){return now<reminderNextAt||['eveningReminder','morningReminder','inboxReminder','meetingReminder','controlReminder','kitDialog','timeStopDialog','routineDialog'].some(id=>$(id).open);}
 function reminderVisible(){return ['eveningReminder','morningReminder','inboxReminder','meetingReminder','controlReminder'].some(id=>$(id).open);}
 const workCheckIcon='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><circle cx="32" cy="32" r="31" fill="#ff941f"/><path d="M32 14V35" stroke="#24190f" stroke-width="9" stroke-linecap="round"/><circle cx="32" cy="48" r="5" fill="#24190f"/></svg>');
 const WORK_STRETCH=2*HOUR,WORK_GRACE=15*60000;
