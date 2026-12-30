@@ -224,10 +224,7 @@ body.routine-dragging,body.routine-dragging *{user-select:none;cursor:grabbing!i
 .hunt-row.unavailable{opacity:1}
 .hunt-row.unavailable .hunt-body>:not(.hunt-title),.hunt-row.unavailable .taskname{opacity:.52}
 #huntEditDialog{width:min(440px,calc(100% - 24px));border-color:#586750}
-#growth-rows .hunt-row{padding-left:15px}
-#growth-rows .taskname{flex:1}
-#growth-rows .hunt-grip{width:32px;min-height:36px;margin:-7px -4px}
-@media(max-width:600px){#growth-rows .hunt-row{padding-left:12px}}
+#growth-rows .hunt-grip:disabled{opacity:1;touch-action:auto}
 #growth-rows .hunt-row.routine-moving{outline-color:var(--growth)}
 #growth-rows .hunt-edit{color:#7acac5}
 #huntEditDialog.growth-edit{border-color:var(--growth)}
@@ -1531,8 +1528,9 @@ function growthCard(g,sortable){
  const reason=p.error||(state.pending.length||Object.keys(state.growthRequests).length?'Ожидает синхронизации или уточнения':
   g.source==='todoist'&&!token&&!demo?'Todoist не подключён':'Недостаточно ресурсов');
  return {ok,html:`<article data-growth-id="${id}" class="task hunt-row ${ok?'':'unavailable'}">
+  <button type="button" class="hunt-grip" ${sortable?'':'disabled'} title="${sortable?'Перетащи или используй ↑ и ↓':'Для сортировки нужны хотя бы две задачи'}" aria-label="Переместить «${name}» стрелками вверх и вниз">${dragGripIcon}</button>
   <div class="hunt-body">
-   <div class="hunt-title"><div class="taskname">${name}</div>${sortable?`<button type="button" class="hunt-grip" title="Перетащи или используй ↑ и ↓" aria-label="Переместить «${name}» стрелками вверх и вниз">${dragGripIcon}</button>`:''}<button type="button" class="hunt-edit" data-editgrowth="${id}" title="Изменить задачу" aria-label="Изменить задачу «${name}»" ${growthLocked(g)?'disabled':''}>${ico('timeEdit')}</button></div>
+   <div class="hunt-title"><div class="taskname">${name}</div><button type="button" class="hunt-edit" data-editgrowth="${id}" title="Изменить задачу" aria-label="Изменить задачу «${name}»" ${growthLocked(g)?'disabled':''}>${ico('timeEdit')}</button></div>
    ${sub?`<div class="sub">${sub}</div>`:''}
    <div class="taskrow">${p.delta?costs(p.delta.map(v=>-v)):'<span class="muted small">Стоимость не определена</span>'}<span class="${ok?'good':'muted'} small">${ok?'Доступно':E(reason)}</span></div>
    <div class="actions"><button class="primary" ${g.source==='manual'?`data-finishmanualgrowth="${id}"`:`data-finishgrowth="${E(g.taskId)}"`} ${ok?'':'disabled'}>Выполнить</button><button data-delgrowth="${id}">Удалить</button></div>
