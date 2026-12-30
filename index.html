@@ -210,6 +210,12 @@ body.routine-dragging,body.routine-dragging *{user-select:none;cursor:grabbing!i
 .routine-buttons{display:flex;gap:9px;margin-top:3px}
 .routine-buttons button{flex:1}
 @media(max-width:480px){.battle-layout{--home-title-size:13px;--home-title-margin:7.055px}.routine-head button{padding:5px 9px}.routine-row>.daily-item{padding:5px 6px 5px 2px;gap:5px}.routine-children{margin-left:11px}.routine-row .routine-grip{width:31px}.routine-row .daily-icon svg{width:21px;height:21px}#routineDialog{padding:16px}#routineIcons{gap:5px}}
+.hunt-row{display:flex;align-items:flex-start;gap:6px;padding-left:4px}
+.hunt-body{min-width:0;flex:1;overflow-wrap:anywhere}
+.hunt-grip{display:flex;align-items:center;justify-content:center;flex:none;width:36px;min-height:44px;padding:0;border:0;background:transparent;color:#aab4bc;touch-action:none;user-select:none;cursor:grab;margin-top:-10px}
+.hunt-grip:hover:not(:disabled),.hunt-grip:focus-visible{color:var(--hunt);background:#ffffff0d}
+.hunt-row.routine-moving{outline:1px solid var(--hunt);background:#323d3c;box-shadow:0 6px 22px #0007}
+@media(max-width:600px){.hunt-row{gap:3px;padding-left:1px}.hunt-grip{width:33px}}
 </style></head><body><main class="shell"><div class="head"><div><div class="eyebrow">ЛИЧНАЯ СТРАТЕГИЯ</div><h1>Игровая система</h1></div><div class="headtools"><button type="button" class="kitbtn" id="kitBtn" aria-label="Аптечка" title="Аптечка"></button><button type="button" class="kitbtn quicktime" id="quickTimeBtn" aria-label="Запустить таймер" title="Запустить таймер"></button><button type="button" class="kitbtn" id="eveningBtn" title="Завершение дня" aria-label="Завершение дня" aria-haspopup="dialog" aria-controls="eveningReminder"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><defs>
     <linearGradient id="day-night-colors" gradientUnits="userSpaceOnUse" x1="12" y1="2.5" x2="12" y2="21.5">
       <stop offset="50%" stop-color="#F5BC54"/>
@@ -409,7 +415,7 @@ function readRoutines(list){
  }
  return read(list,null);
 }
-let routineDraft=null,routineDrag=null;
+let routineDraft=null,listDrag=null;
 const routineExpanded=new Set();
 function localDay(t=Date.now()){const d=new Date(t);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;}
 // The routine cycle runs from 04:00 to 04:00. Closing early opens the next list only once.
@@ -1181,15 +1187,15 @@ function routineHeader(edit){
 function routineAddButton(parent){
  return `<button type="button" class="routine-add" data-routine="add" data-parent="${E(parent)}"><span aria-hidden="true">＋</span> ${parent?'Добавить пункт':'Добавить рутину'}</button>`;
 }
+const dragGripIcon='<span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true" style="fill:currentColor;stroke:none">'+[5,12,19].map(y=>`<circle cx="8" cy="${y}" r="1.8"/><circle cx="16" cy="${y}" r="1.8"/>`).join('')+'</svg></span>';
 function routineBlock(list,parent,done){
- const grip='<span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true" style="fill:currentColor;stroke:none">'+[5,12,19].map(y=>`<circle cx="8" cy="${y}" r="1.8"/><circle cx="16" cy="${y}" r="1.8"/>`).join('')+'</svg></span>';
  return `<div class="routine-list" data-parent="${E(parent)}">`+list.map(item=>{
   const id=E(item.id),name=E(item.name),expanded=routineExpanded.has(item.id);
   const label=`<span class="daily-icon">${ico(item.icon||'dailyPriorities')}</span><span class="daily-label">${name}${done.includes(item.id)?'<small>Выполнено</small>':''}</span>`;
   const content=item.children?`<button type="button" class="routine-expand" data-routine="expand" data-id="${id}" aria-expanded="${expanded}">${label}<span class="daily-chevron" aria-hidden="true">⌄</span></button>`:
    label+`<button type="button" class="routine-del" data-routine="remove" data-id="${id}" data-parent="${E(parent)}" aria-label="Удалить «${name}»" title="Удалить">${ico('trash')}</button>`;
   const inside=item.children&&expanded?`<div class="routine-children">${routineBlock(item.children,item.id,done)}${routineAddButton(item.id)}</div>`:'';
-  return `<div class="routine-row" data-id="${id}"><div class="daily-item"><button type="button" class="routine-grip" data-grip="${id}" aria-label="Переместить «${name}» стрелками вверх и вниз" title="Перетащи или используй ↑ и ↓">${grip}</button>${content}</div>${inside}</div>`;
+  return `<div class="routine-row" data-id="${id}"><div class="daily-item"><button type="button" class="routine-grip" data-grip="${id}" aria-label="Переместить «${name}» стрелками вверх и вниз" title="Перетащи или используй ↑ и ↓">${dragGripIcon}</button>${content}</div>${inside}</div>`;
  }).join('')+'</div>';
 }
 function routineEditor(daily){
@@ -1200,7 +1206,7 @@ function repaintRoutines(){
  if(mode==='battle')$('content').innerHTML=renderBattle();
 }
 function resetRoutineEdit(){
- if(routineDrag)endRoutineDrag(false);
+ if(listDrag)endListDrag(false);
  routineDraft=null;routineExpanded.clear();
 }
 function handleRoutine(b){
@@ -1250,17 +1256,39 @@ $('routineForm').addEventListener('submit',e=>{
  $('routineDialog').close();repaintRoutines();
  document.querySelector('[data-grip="'+id+'"]')?.focus();
 });
+function saveHuntOrder(box){
+ // The visible order can differ from the stored order on the very first drag.
+ const ids=Array.from(box.children,el=>el.dataset.huntId);
+ const next=copy(state),byId=new Map(next.hunts.map(h=>[h.id,h]));
+ if(ids.length!==next.hunts.length||new Set(ids).size!==ids.length||ids.some(id=>!byId.has(id))){
+  toast('Список изменился. Повтори перестановку.');return false;
+ }
+ next.hunts=ids.map(id=>byId.get(id));
+ next.huntManualOrder=true;
+ if(!persist(next)){renderStatus();toast(err);return false;}
+ return true;
+}
 function moveRoutine(list,id,to){
  const from=list.findIndex(t=>t.id===id);
  if(from<0||to<0||to>=list.length||from===to)return false;
  list.splice(to,0,list.splice(from,1)[0]);return true;
 }
 document.addEventListener('keydown',e=>{
- if(!routineDraft)return;
- if(e.key==='Escape'&&routineDrag){e.preventDefault();endRoutineDrag(false);return;}
- const grip=e.target.closest?.('[data-grip]');
- if(!grip||!['ArrowUp','ArrowDown'].includes(e.key))return;
+ if(e.key==='Escape'&&listDrag){e.preventDefault();endListDrag(false);return;}
+ if(listDrag||!['ArrowUp','ArrowDown'].includes(e.key))return;
+ const grip=e.target.closest?.('[data-grip],.hunt-grip');
+ if(!grip)return;
  e.preventDefault();
+ if(grip.classList.contains('hunt-grip')){
+  const row=grip.closest('.hunt-row'),box=row.parentElement,up=e.key==='ArrowUp';
+  const neighbor=up?row.previousElementSibling:row.nextElementSibling;
+  if(!neighbor)return;
+  box.insertBefore(row,up?neighbor:neighbor.nextElementSibling);
+  if(!saveHuntOrder(box))refresh();
+  else grip.focus();
+  return;
+ }
+ if(!routineDraft)return;
  const id=grip.dataset.grip,list=routineItems(grip.closest('.routine-list').dataset.parent);
  const index=list.findIndex(t=>t.id===id);
  if(moveRoutine(list,id,index+(e.key==='ArrowUp'?-1:1))){
@@ -1269,59 +1297,70 @@ document.addEventListener('keydown',e=>{
 });
 // Keep pointer capture on the list while its children move. Only grips disable touch scrolling.
 document.addEventListener('pointerdown',e=>{
- if(!routineDraft||routineDrag||e.button!==0||e.isPrimary===false)return;
- const grip=e.target.closest?.('[data-grip]');
+ if(listDrag||e.button!==0||e.isPrimary===false)return;
+ const grip=e.target.closest?.('[data-grip],.hunt-grip');
  if(!grip)return;
- const row=grip.closest('.routine-row'),box=row.parentElement;
+ const hunt=grip.classList.contains('hunt-grip');
+ if(!hunt&&!routineDraft)return;
+ const row=grip.closest(hunt?'.hunt-row':'.routine-row'),box=row.parentElement;
  if(box.children.length<2)return;
  e.preventDefault();
  box.setPointerCapture(e.pointerId);
- routineDrag={row,box,pointer:e.pointerId,y:e.clientY,start:e.clientY,dy:e.clientY-row.getBoundingClientRect().top};
+ listDrag={row,box,hunt,originalNext:row.nextElementSibling,pointer:e.pointerId,y:e.clientY,start:e.clientY,dy:e.clientY-row.getBoundingClientRect().top};
 });
-function paintRoutineDrag(){
- const d=routineDrag;if(!d)return;
+function paintListDrag(){
+ const d=listDrag;if(!d)return;
  const {row,box,y}=d;
- if(!box.isConnected){endRoutineDrag(false);return;}
+ if(!box.isConnected){endListDrag(false);return;}
  const speed=y<58?-Math.min(16,(58-y)/3):y>innerHeight-58?Math.min(16,(y-innerHeight+58)/3):0;
  if(speed)window.scrollBy(0,speed);
+ // Swap tall cards once the leading edge crosses the next card's midpoint.
+ const top=y-d.dy,bottom=top+row.getBoundingClientRect().height;
+ let below=false;
  const before=Array.from(box.children).find(el=>{
-  if(el===row)return false;
-  const r=el.getBoundingClientRect();return y<r.top+r.height/2;
+  if(el===row){below=true;return false;}
+  const r=el.getBoundingClientRect();return (d.hunt?(below?bottom:top):y)<r.top+r.height/2;
  })||null;
  if(before!==row.nextElementSibling)box.insertBefore(row,before);
  row.style.transform='';
  const rect=row.getBoundingClientRect();
  row.style.transform='translateY('+(y-d.dy-rect.top)+'px)';
- if(speed)d.frame=requestAnimationFrame(paintRoutineDrag);
+ if(speed)d.frame=requestAnimationFrame(paintListDrag);
 }
 document.addEventListener('pointermove',e=>{
- const d=routineDrag;if(!d||e.pointerId!==d.pointer)return;
+ const d=listDrag;if(!d||e.pointerId!==d.pointer)return;
  d.y=e.clientY;
  if(!d.moving){
   if(Math.abs(d.y-d.start)<4)return;
   d.moving=true;d.row.classList.add('routine-moving');document.body.classList.add('routine-dragging');
  }
  if(d.frame)cancelAnimationFrame(d.frame);
- paintRoutineDrag();
+ paintListDrag();
 });
-function endRoutineDrag(commit){
- const d=routineDrag;if(!d)return;
- routineDrag=null;
+function endListDrag(commit){
+ const d=listDrag;if(!d)return;
+ listDrag=null;
  if(d.frame)cancelAnimationFrame(d.frame);
  document.body.classList.remove('routine-dragging');
  if(d.box.hasPointerCapture(d.pointer))d.box.releasePointerCapture(d.pointer);
- if(!d.moving)return;
+ if(!d.moving){if(d.needsRefresh)refresh();return;}
  d.row.classList.remove('routine-moving');d.row.style.transform='';
  if(!d.box.isConnected)return;
+ if(d.hunt){
+  if(!commit)d.box.insertBefore(d.row,d.originalNext);
+  else if(d.row.nextElementSibling!==d.originalNext&&!saveHuntOrder(d.box))d.needsRefresh=true;
+  if(d.needsRefresh)refresh();
+  return;
+ }
  if(commit)moveRoutine(routineItems(d.box.dataset.parent),d.row.dataset.id,Array.from(d.box.children).indexOf(d.row));
  else repaintRoutines();
 }
 for(const type of ['pointerup','pointercancel','lostpointercapture'])document.addEventListener(type,e=>{
- if(routineDrag?.pointer===e.pointerId)endRoutineDrag(type==='pointerup');
+ if(listDrag?.pointer===e.pointerId)endListDrag(type==='pointerup');
 });
-window.addEventListener('blur',()=>{if(routineDrag)endRoutineDrag(false);});
+window.addEventListener('blur',()=>{if(listDrag)endListDrag(false);});
 function renderBattle(){
-if(routineDrag)endRoutineDrag(true);
+if(listDrag)endListDrag(true);
 const arr=state.journal.filter(j=>j.kind==='battle'&&!completionCancelled(state,completionGroup(j))&&j.time>=Date.now()-72*HOUR).sort((a,b)=>b.time-a.time).slice(0,3);
 const daily=dailyFor(state);dailyDayShown=daily.day;
 const left=arr.length?arr.map(j=>`<article class="task"><div class="taskname">${j.medal?'🏅 ':''}${E(j.name)}</div><div class="sub">${projectMarkup(j.project)} · p${E(j.priority)} · ${date(j.time)}</div>${j.milestone?`<div class="milestone">Веха · +${j.milestone} дополнительно</div>`:''}<div class="taskrow">${j.delta.some(Boolean)?costs(j.delta,true):'<span class="sub">Без начисления очков</span>'}${state.journal.find(x=>x.completionId===j.id&&x.xpDelta>0)?`<span class="xp-value">+${E(state.journal.find(x=>x.completionId===j.id&&x.xpDelta>0).xpDelta)} XP</span>`:''}<span class="good small">✓ Выполнено</span>${rollbackButton(j)}</div></article>`).join(''):'<div class="empty">Пока нет завершённых задач.</div>';
@@ -1354,7 +1393,12 @@ function huntDelta(h,s=state){return [-s.cfg.hunt,-Number(h.ammo||0),-Number(h.k
 function yearHistory(m){const cutoff=new Date();cutoff.setMonth(cutoff.getMonth()-12);const arr=state.journal.filter(j=>j.kind===m&&!completionCancelled(state,completionGroup(j))&&j.time>=cutoff.getTime()&&j.time<=Date.now()).sort((a,b)=>b.time-a.time);return `<details class="task year-history" data-history="${m}" ${historyOpen[m]?'open':''}><summary>Выполненные задачи за год · ${arr.length}</summary>${arr.length?arr.map(j=>`<div class="journalrow"><div><div class="taskname">${E(j.name)}</div><div class="sub">${date(j.time)}${j.project?' · '+projectMarkup(j.project):''}${j.note?' · '+E(j.note):''}</div></div><div>${costs(j.delta,true)}${rollbackButton(j)}</div></div>`).join(''):'<p class="notice">Пока нет выполненных задач за этот период.</p>'}<p class="notice">История из игрового журнала за последние 12 месяцев, начиная с запуска игры.</p></details>`;}
 function finishHunt(id){try{if(transact(s=>{const h=s.hunts.find(x=>x.id===id);if(!h)throw Error('Эта задача уже выполнена или удалена.');const delta=huntDelta(h,s);if(!availableSpend(delta,s))throw Error('Недостаточно ресурсов или ожидается синхронизация.');addJournal(s,{id:uuid(),time:Date.now(),kind:'hunt',name:h.name,note:h.note,delta,localHuntId:h.id});s.hunts=s.hunts.filter(x=>x.id!==id);})){refresh();toast('Охота завершена. Ресурсы списаны.');}}catch(e){toast(e.message);}}
 async function finishGrowth(id){if(busy)return toast('Синхронизация завершается.');const t=state.active.find(x=>x.id===id);if(!t||type(t,state)!=='growth')return toast('Задача больше не доступна.');const p=pricing(t,state);if(p.error||!availableSpend(p.delta))return toast('Недостаточно ресурсов или ожидается синхронизация.');if(demo){if(transact(s=>{addJournal(s,{id:uuid(),time:Date.now(),kind:'growth',name:t.content,project:projectName(t,s),delta:p.delta});markGrowthDone(s,t,Date.now());s.active=s.active.filter(x=>x.id!==id);})){refresh();toast('Задача выполнена в демонстрации.');}return;}if(!token||!storageOK)return toast('Подключи Todoist в настройках.');if(!confirm('Отметить задачу «'+t.content+'» выполненной в Todoist?'))return;busy=true;renderStatus();let requested=false;try{const raw=await request('/tasks/'+encodeURIComponent(id));const current=normalize(raw);if(raw.checked||raw.is_completed||raw.is_deleted||type(current,state)!=='growth')throw Error('Задача изменилась в Todoist. Обнови список.');if(current.responsible_uid&&String(current.responsible_uid)!==state.owner)throw Error('Задача назначена другому пользователю.');if(JSON.stringify(current.due??null)!==JSON.stringify(t.due??null))throw Error('Дата задачи изменилась. Обнови список перед выполнением.');const price=pricing(current,state);if(price.error||!availableSpend(price.delta)||JSON.stringify(price.delta)!==JSON.stringify(p.delta))throw Error('Стоимость или доступность изменилась. Обнови список.');const next=copy(state);next.growthRequests[id]={at:Date.now(),name:t.content};if(!persist(next))throw Error(err);requested=true;const r=await fetch(API+'/tasks/'+encodeURIComponent(id)+'/close',{method:'POST',headers:{Authorization:'Bearer '+token,Accept:'application/json'},cache:'no-store',signal:AbortSignal.timeout(25000)});if(!r.ok){const e=new Error('Todoist HTTP '+r.status);e.status=r.status;throw e;}toast('Выполнено в Todoist. Ожидаю подтверждения для списания.');}catch(e){if(requested&&[400,401,403,429].includes(e.status)){const next=copy(state);delete next.growthRequests[id];persist(next);}toast(requested?'Запрос завершился с ошибкой. Проверь Todoist и обнови игру перед повтором.':e.message);}finally{busy=false;refresh();if(token)sync();}}
-function renderChoices(m){if(m==='hunt'){const arr=state.hunts||[];const sorted=arr.map(h=>{const delta=[-state.cfg.hunt,-Number(h.ammo||0),-Number(h.keys||0)],missing=delta.map((v,i)=>Math.max(0,-v-state.balance[i]));return {h,delta,missing,ok:availableSpend(delta)};}).sort((a,b)=>Number(b.ok)-Number(a.ok));return `<div id="hunt-list"><div class="sectionhead" style="--heading:var(--hunt)"><h2>Охота</h2><span class="sub">${arr.length} задач</span></div>`+(sorted.length?sorted.map(({h,delta,missing,ok})=>`<article class="task ${ok?'':'unavailable'}"><div class="taskname">${E(h.name)}</div><div class="sub">Ручная охота${h.note?` · ${E(h.note)}`:''}</div><div class="taskrow">${costs(delta.map(v=>-v))}<span class="${ok?'good':'muted'} small">${ok?'Доступно':E((state.pending.length||Object.keys(state.growthRequests).length)?'Ожидается синхронизация':state.balance.some(v=>v<0)?'Баланс требует пополнения':'Не хватает: '+missing.map((v,i)=>v?NAMES[i]+' '+v:'').filter(Boolean).join(', '))}</span></div><div class="actions"><button class="primary" data-finishhunt="${E(h.id)}" ${ok?'':'disabled'}>Выполнить</button><button data-delhunt="${E(h.id)}">Удалить</button></div></article>`).join(''):'<div class="empty">Пока нет охотничьих задач.</div>')+`</div><details class="task hunt-add" id="hunt-add"><summary>Добавить охотничью задачу</summary><div class="hunt-fields"><div class="formrow"><label for="hunt-name">Название</label><input id="hunt-name" type="text" style="width:min(100%,320px)" placeholder="Например, вечер с хорошим вином"></div><div class="formrow"><label for="hunt-ammo">Патроны</label><input id="hunt-ammo" type="number" min="0" step="1" value="1"></div><div class="formrow"><label for="hunt-keys">Ключи</label><input id="hunt-keys" type="number" min="0" step="1" value="0"></div><div class="formrow"><label for="hunt-note">Комментарий (необязательно)</label><input id="hunt-note" type="text" style="width:min(100%,320px)" placeholder="Например, кофе и прогулка"></div><div class="actions"><button data-action="addhunt" class="primary">Добавить задачу охоты</button></div><p class="notice">Стоимость в очках фиксирована: ${state.cfg.hunt}. Патроны и ключи указываешь ты сам.</p></div></details><p class="notice">При выполнении охоты ресурсы списываются, а задача переносится в историю.</p>${yearHistory('hunt')}`;}return renderGrowth();}
+function renderChoices(m){if(m==='hunt'){const arr=state.hunts||[];const sorted=arr.map(h=>{const delta=huntDelta(h),missing=delta.map((v,i)=>Math.max(0,-v-state.balance[i]));return {h,delta,missing,ok:availableSpend(delta)};});
+ // Preserve the familiar availability sort until the first manual reorder.
+ if(state.huntManualOrder!==true)sorted.sort((a,b)=>Number(b.ok)-Number(a.ok));
+ return `<div id="hunt-list"><div class="sectionhead" style="--heading:var(--hunt);margin-bottom:2px"><h2>Охота</h2><span class="sub">${arr.length} задач</span></div><p class="statusline" id="hunt-rate">1 час на реализацию = 1 патрон, но не более 5 патронов за задачу.</p>`+(sorted.length?'<div id="hunt-rows">'+sorted.map(({h,delta,missing,ok})=>`<article data-hunt-id="${E(h.id)}" class="task hunt-row ${ok?'':'unavailable'}">
+ ${arr.length>1?`<button type="button" class="hunt-grip" title="Перетащи или используй ↑ и ↓" aria-label="Переместить «${E(h.name)}» стрелками вверх и вниз">${dragGripIcon}</button>`:''}
+ <div class="hunt-body"><div class="taskname">${E(h.name)}</div><div class="sub">Ручная охота${h.note?` · ${E(h.note)}`:''}</div><div class="taskrow">${costs(delta.map(v=>-v))}<span class="${ok?'good':'muted'} small">${ok?'Доступно':E((state.pending.length||Object.keys(state.growthRequests).length)?'Ожидается синхронизация':state.balance.some(v=>v<0)?'Баланс требует пополнения':'Не хватает: '+missing.map((v,i)=>v?NAMES[i]+' '+v:'').filter(Boolean).join(', '))}</span></div><div class="actions"><button class="primary" data-finishhunt="${E(h.id)}" ${ok?'':'disabled'}>Выполнить</button><button data-delhunt="${E(h.id)}">Удалить</button></div></div></article>`).join('')+'</div>':'<div class="empty">Пока нет охотничьих задач.</div>')+`</div><details class="task hunt-add" id="hunt-add"><summary>Добавить охотничью задачу</summary><div class="hunt-fields"><div class="formrow"><label for="hunt-name">Название</label><input id="hunt-name" type="text" style="width:min(100%,320px)" placeholder="Например, вечер с хорошим вином"></div><div class="formrow"><label for="hunt-ammo">Патроны</label><input id="hunt-ammo" type="number" min="0" step="1" value="1"></div><div class="formrow"><label for="hunt-keys">Ключи</label><input id="hunt-keys" type="number" min="0" step="1" value="0"></div><div class="formrow"><label for="hunt-note">Комментарий (необязательно)</label><input id="hunt-note" type="text" style="width:min(100%,320px)" placeholder="Например, кофе и прогулка"></div><div class="actions"><button data-action="addhunt" class="primary">Добавить задачу охоты</button></div><p class="notice">Стоимость в очках фиксирована: ${state.cfg.hunt}. Патроны и ключи указываешь ты сам.</p></div></details><p class="notice">При выполнении охоты ресурсы списываются, а задача переносится в историю.</p>${yearHistory('hunt')}`;}return renderGrowth();}
 function renderGrowth(){const arr=activeGrowth();const rows=arr.map(g=>{const t=g.source==='todoist'?growthTarget(g):null;const p=g.source==='manual'?{delta:manualGrowthPrice(g,state)}:t?pricing(t,state):{error:'Задача недоступна в Todoist'};const ok=!p.error&&availableSpend(p.delta)&&(g.source==='manual'||!!token||demo);return {g,t,p,ok};}).sort((a,b)=>Number(b.ok)-Number(a.ok));return `<div id="growth-list"><div class="sectionhead" style="--heading:var(--growth)"><h2>Развитие</h2><span class="sub">${arr.length} задач</span></div>${rows.length?rows.map(({g,t,p,ok})=>`<article class="task ${ok?'':'unavailable'}"><div class="taskname">${E(t?.content||g.name)}</div><div class="sub">${g.source==='manual'?(g.targetKind==='project'?'Проект Todoist':g.targetKind==='section'?'Раздел Todoist':'Ручная задача')+(g.note?' · '+E(g.note):'')+growthLinkMarkup(g):'Todoist'+(t?' · '+projectMarkup(projectName(t,state)):'')+growthLinkMarkup(g)}</div><div class="taskrow">${p.delta?costs(p.delta.map(v=>-v)):'<span class="muted small">Стоимость не определена</span>'}<span class="${ok?'good':'muted'} small">${ok?'Доступно':E(p.error||(state.pending.length||Object.keys(state.growthRequests).length?'Ожидает синхронизации или уточнения':'Недостаточно ресурсов или Todoist не подключён'))}</span></div><div class="actions"><button class="primary" ${g.source==='manual'?`data-finishmanualgrowth="${E(g.id)}"`:`data-finishgrowth="${E(g.taskId)}"`} ${ok?'':'disabled'}>Выполнить</button><button data-delgrowth="${E(g.id)}">Удалить</button></div></article>`).join(''):'<div class="empty">Пока нет задач развития.</div>'}</div><details class="task hunt-add" id="growth-add"><summary>Добавить задачу развития</summary><div class="hunt-fields"><div class="formrow"><label for="growth-name">Название</label><input id="growth-name" type="text" style="width:min(100%,320px)" placeholder="Название ручной задачи"></div><div class="formrow"><label for="growth-keys">Ключи</label><input id="growth-keys" type="number" min="0" step="1" value="0"></div><div class="formrow"><label for="growth-note">Комментарий (необязательно)</label><input id="growth-note" type="text" style="width:min(100%,320px)"></div><div class="actions"><button data-action="addgrowthmanual" class="primary">Добавить вручную</button></div><div class="formrow"><label for="growth-link">Ссылка Todoist</label><input id="growth-link" type="url" style="width:min(100%,420px)" placeholder="Ссылка на проект, раздел или задачу"></div><div class="formrow"><label for="growth-link-keys">Ключи (для проекта или раздела)</label><input id="growth-link-keys" type="number" min="0" step="1" value="0"></div><div class="actions"><button data-action="addgrowthlink" class="primary">Добавить по ссылке</button></div><p class="notice">Стоимость: ${state.cfg.growth} очков и указанное количество ключей. Для задачи Todoist ключи берутся из описания; для проекта или раздела укажи их в поле рядом со ссылкой. Метка 🚀 не требуется.</p></div></details><p class="notice">В список попадают только добавленные тобой задачи. Ручные задачи, проекты и разделы отмечаются выполненными в игре. Проекты и разделы не закрывают свои задачи в Todoist. Связанные отдельные задачи закрываются в Todoist, а списание подтверждается синхронизацией. Если такая задача закрыта в Todoist отдельно, игра также учтёт выполнение.</p>${yearHistory('growth')}`;}
 
 function clock(ms){const sec=Math.max(0,Math.floor(ms/1000));return [Math.floor(sec/3600),Math.floor(sec%3600/60),sec%60].map(v=>String(v).padStart(2,'0')).join(':');}
@@ -1365,7 +1409,7 @@ function huntEditorUI(){const list=(state.hunts||[]).map(h=>`<div class="task"><
 function goalsUI(){const w=weekOf(localDay()),g=state.weekGoals[w],a=state.weekAwards['goals:'+w];return `<section><h3>Недельные цели</h3><p class="notice">Список и выполнение автоматически синхронизируются с Todoist по метке «Неделя». Отмечай задачи выполненными в Todoist — игра обновит их статус при синхронизации.</p><div class="sub">${shortDay(w)} — ${shortDay(shiftDay(w,6))}</div>${g?`<p class="notice">На этой неделе: ${g.done} из ${g.total} целей выполнено.</p>`:'<p class="notice">Ожидается первая синхронизация Todoist.</p>'}<p class="${a?.credited?'good':'muted'}">${a?.credited?'За выполнение всех недельных целей начислено +'+a.credited+' очков.':g?.total===0?'Если целей нет, недельный бонус не начисляется.':'Бонус +'+state.cfg.weeklyGoals+' начисляется после завершения недели, если все цели выполнены и хотя бы одна цель была установлена.'}</p></section>`;}
 function renderSettings(){return `<div class="settings"><div class="sectionhead"><h2>Настройки</h2></div><section><h3>Todoist</h3>${demo?'<p class="notice">Демонстрационный режим. Подключение отключено.</p>':`<label class="sub" for="token">API-токен</label><input id="token" type="password" autocomplete="off" placeholder="${token?'Токен сохранён · введи новый для замены':'Вставь API-токен Todoist'}"><div class="formrow"><label for="owner">ID пользователя (для общих проектов)</label><input id="owner" type="text" inputmode="numeric" value="${E(state.owner)}" style="width:155px"></div><div class="actions"><button class="primary" data-action="connect">${token?'Сохранить / подключить':'Подключить'}</button>${token?'<button data-action="disconnect">Отключить</button>':''}</div><p class="notice">Токен хранится только локально в браузере, не включается в резервные копии. Запросы отправляются напрямую в Todoist. <a href="https://app.todoist.com/app/settings/integrations/developer" target="_blank" rel="noopener noreferrer">Где получить токен</a>. Старт игры: ${date(state.start)}.</p>`}</section>${inboxReminderSettings()}<section><h3>Корректировка ресурсов</h3>${NAMES.map((n,i)=>`<div class="formrow"><label for="bal${i}" style="color:${COLORS[i]}">${ico(SYMBOLS[i])} ${n}</label><input id="bal${i}" type="number" step="1" value="${state.balance[i]}"></div>`).join('')}<div class="formrow"><label for="bal-xp" style="color:var(--xp)">${ico('xp')} Опыт</label><input id="bal-xp" type="number" min="0" step="1" value="${state.xp}"></div><div class="formrow"><label for="reason">Комментарий (необязательно)</label><input id="reason" type="text" style="width:min(100%,300px)" placeholder="Например, зарплата"></div><button data-action="balance" class="primary">Сохранить баланс</button></section>${state.pending.length?`<section><h3>Операции, требующие уточнения</h3>${state.pending.map(x=>`<div class="task"><div class="taskname">${E(x.t?.content||x.id)}</div><p class="sub">${E(x.reason)} · ${date(x.time)}</p><button data-skip="${E(x.eid)}">Пропустить запись вручную</button></div>`).join('')}<p class="notice">После уточнения категории или исправления метки в Todoist операция будет обработана автоматически при следующей синхронизации. Пропуск сохраняется в журнале; баланс можно исправить вручную.</p></section>`:''}${goalsUI()}<section><details><summary>Экономические коэффициенты и синхронизация</summary><div class="settinggrid">${SETTINGS.map(([k,n])=>`<div class="formrow"><label for="cfg-${k}">${n}</label><input id="cfg-${k}" type="number" step="1" min="${k==='interval'?30:0}" value="${state.cfg[k]}"></div>`).join('')}</div><button data-action="config" class="primary">Сохранить параметры</button><p class="notice">Новые коэффициенты действуют только на будущие операции. Минимальный интервал синхронизации — 30 секунд. Ключи начисляются и списываются по обозначениям в описаниях задач.</p></details></section><section><h3>Резервная копия</h3><div class="actions"><button data-action="export">Сохранить копию (JSON)</button><button data-action="import">Восстановить из копии</button></div><p class="notice">Сохранение производится автоматически. Перенос или переименование HTML-файла может изменить область локального хранения браузера — перед этим сохрани копию. Данные в копии содержат названия и описания задач; храни её приватно.</p></section><section><h3>Демонстрация</h3><button data-action="demo">${demo?'Выйти из демонстрации':'Посмотреть демонстрационные данные'}</button><p class="notice">Демонстрация изолирована от настоящей игры и не меняет Todoist.</p></section></div>`;}
 function render(){if(workCheckActive&&workCheckAt(state.timeTrack)===null)clearWorkCheck();renderResources();renderTabs();renderStatus();$('content').innerHTML=mode==='time'?renderTime():mode==='battle'?renderBattle():mode==='weekly'?renderWeekly():mode==='hunt'||mode==='growth'?renderChoices(mode):mode==='rest'?renderRest():mode==='journal'?renderJournal():mode==='report'?renderReport():renderSettings();}
-function refresh(){renderResources();renderStatus();if(mode==='time'){const list=$('time-projects');if(list)list.innerHTML=timeProjectOptions().map(x=>`<option value="${E(x.name)}"></option>`).join('');const recent=$('time-recent-entries');if(recent)recent.innerHTML=timeEntries();updateTimeLive(true);return;}if(mode==='growth'&&$('growth-list')){const tmp=document.createElement('template');tmp.innerHTML=renderGrowth();$('growth-list').innerHTML=tmp.content.querySelector('#growth-list').innerHTML;const old=$('content').querySelector('[data-history="growth"]'),fresh=tmp.content.querySelector('[data-history="growth"]');if(old&&fresh)old.replaceWith(fresh);return;}if(mode==='hunt'&&$('hunt-list')){const tmp=document.createElement('template');tmp.innerHTML=renderChoices('hunt');$('hunt-list').innerHTML=tmp.content.querySelector('#hunt-list').innerHTML;const h=$('content').querySelector('[data-history="hunt"]'),n=tmp.content.querySelector('[data-history="hunt"]');if(h&&n)h.replaceWith(n);return;}if(mode==='report'){if(!$('content').contains(document.activeElement))$('content').innerHTML=renderReport();return;}if(mode!=='settings')$('content').innerHTML=mode==='battle'?renderBattle():mode==='weekly'?renderWeekly():mode==='hunt'||mode==='growth'?renderChoices(mode):mode==='rest'?renderRest():renderJournal();}
+function refresh(){renderResources();renderStatus();if(mode==='time'){const list=$('time-projects');if(list)list.innerHTML=timeProjectOptions().map(x=>`<option value="${E(x.name)}"></option>`).join('');const recent=$('time-recent-entries');if(recent)recent.innerHTML=timeEntries();updateTimeLive(true);return;}if(mode==='growth'&&$('growth-list')){const tmp=document.createElement('template');tmp.innerHTML=renderGrowth();$('growth-list').innerHTML=tmp.content.querySelector('#growth-list').innerHTML;const old=$('content').querySelector('[data-history="growth"]'),fresh=tmp.content.querySelector('[data-history="growth"]');if(old&&fresh)old.replaceWith(fresh);return;}if(mode==='hunt'&&$('hunt-list')){if(listDrag?.hunt){listDrag.needsRefresh=true;return;}const tmp=document.createElement('template');tmp.innerHTML=renderChoices('hunt');$('hunt-list').innerHTML=tmp.content.querySelector('#hunt-list').innerHTML;const h=$('content').querySelector('[data-history="hunt"]'),n=tmp.content.querySelector('[data-history="hunt"]');if(h&&n)h.replaceWith(n);return;}if(mode==='report'){if(!$('content').contains(document.activeElement))$('content').innerHTML=renderReport();return;}if(mode!=='settings')$('content').innerHTML=mode==='battle'?renderBattle():mode==='weekly'?renderWeekly():mode==='hunt'||mode==='growth'?renderChoices(mode):mode==='rest'?renderRest():renderJournal();}
 function switchMode(m){if(m===mode)return;if(busy&&(m==='rest'||mode==='rest')){toast('Синхронизация завершается.');return;}if(mode==='rest'&&state.restStart){if(!transact(s=>{const t=Date.now();addJournal(s,{id:uuid(),time:t,name:'Период покоя',kind:'rest',delta:[0,0,0],ms:Math.max(0,t-s.restStart)});s.restStart=null;}))return;}if(m==='rest'&&!state.restStart){if(!transact(s=>{s.restStart=Date.now();}))return;}mode=m;render();}
 async function request(path,params={}){const url=new URL(API+path);for(const [k,v] of Object.entries(params))if(v!==null&&v!==undefined)url.searchParams.set(k,String(v));const r=await fetch(url,{headers:{Authorization:'Bearer '+token,Accept:'application/json'},cache:'no-store',signal:AbortSignal.timeout(25000)});if(!r.ok){const e=new Error('Todoist HTTP '+r.status+(r.status===401?' — проверь API-токен':r.status===429?' — слишком частые запросы':''));e.status=r.status;throw e;}return await r.json();}
 async function pages(path,params={},field='results'){let cursor=null,all=[],seen=new Set();do{const r=await request(path,{...params,limit:100,cursor});const arr=r[field]??r.results??r.items;if(!Array.isArray(arr))throw Error('Неожиданный формат ответа Todoist: '+path);all.push(...arr);cursor=r.next_cursor||null;if(cursor&&seen.has(cursor))throw Error('Повтор курсора Todoist');if(cursor)seen.add(cursor);}while(cursor);return all;}
@@ -1377,7 +1421,7 @@ if(s.weeklyWeek!==currentWeek){
  const seenClosed=new Set(closed.map(t=>`${t.id}:${t.completed_at||''}`));
  for(const t of allWeekClosed){const k=`${t.id}:${t.completed_at||''}`;if(!seenClosed.has(k)){closed.push(t);seenClosed.add(k);}}
 }
-events=events.filter(e=>['completed','uncompleted'].includes(e.event_type)&&(!s.owner||e.initiator_id==null||String(e.initiator_id)===s.owner)).sort((a,b)=>Date.parse(a.event_date)-Date.parse(b.event_date));for(const e of events){if(s.seen[keyEvent(e)])continue;const id=String(e.object_id);if(e.event_type==='uncompleted'){applyEvent(s,e,null);continue;}let t=eventTask(e,oldCache[id],activeMap.get(id),closed);if(!metaEnough(t,s)){try{t=merge(t,normalize(await request('/tasks/'+encodeURIComponent(id))),t);}catch(ex){if(ex.status!==404&&ex.status!==403)throw ex;}}if(t?.id)s.cache[id]=merge(s.cache[id],t);applyEvent(s,e,t);}for(const t of activeNorm)s.cache[t.id]=merge(s.cache[t.id],t);for(const x of s.pending){if((x.reason==='Не хватает данных Todoist'&&!metaEnough(merge(x.t,s.cache[x.id]),s))||x.reason==='Конфликт меток 🎯 и 🚀'){try{s.cache[x.id]=merge(s.cache[x.id],normalize(await request('/tasks/'+encodeURIComponent(x.id))));}catch(ex){if(ex.status!==404&&ex.status!==403)throw ex;}}}resolvePending(s);await resolveXPCounts(s,activeNorm,closed,until);syncWeeklyGoals(s,activeNorm,closed,events,weekOf(localDay()));for(const [id,q] of Object.entries(s.growthRequests||{})){const matched=events.find(e=>e.event_type==='completed'&&String(e.object_id)===id&&Date.parse(e.event_date)>=q.at-2000&&s.seen[keyEvent(e)]&&!s.pending.some(x=>x.eid===keyEvent(e)));if(matched)delete s.growthRequests[id];}s.timeTrack=copy(state.timeTrack);syncMeetingSchedule(s,activeNorm,closed,events,until);s.cursor=until;s.lastSync=Date.now();s.daily=copy(state.daily);if(state.routines)s.routines=copy(state.routines);settleWeeks(s);if(!persist(s))throw Error(err);status='Обновлено: '+date(s.lastSync);if(mode==='settings'&&!$('content').contains(document.activeElement))render();}catch(e){err=e.name==='TypeError'?'Нет соединения с Todoist. Проверь интернет, VPN и доступ браузера к API. Данные сохранены без изменений.':e.message;console.error('Sync:',e.message);}finally{busy=false;refresh();}}
+events=events.filter(e=>['completed','uncompleted'].includes(e.event_type)&&(!s.owner||e.initiator_id==null||String(e.initiator_id)===s.owner)).sort((a,b)=>Date.parse(a.event_date)-Date.parse(b.event_date));for(const e of events){if(s.seen[keyEvent(e)])continue;const id=String(e.object_id);if(e.event_type==='uncompleted'){applyEvent(s,e,null);continue;}let t=eventTask(e,oldCache[id],activeMap.get(id),closed);if(!metaEnough(t,s)){try{t=merge(t,normalize(await request('/tasks/'+encodeURIComponent(id))),t);}catch(ex){if(ex.status!==404&&ex.status!==403)throw ex;}}if(t?.id)s.cache[id]=merge(s.cache[id],t);applyEvent(s,e,t);}for(const t of activeNorm)s.cache[t.id]=merge(s.cache[t.id],t);for(const x of s.pending){if((x.reason==='Не хватает данных Todoist'&&!metaEnough(merge(x.t,s.cache[x.id]),s))||x.reason==='Конфликт меток 🎯 и 🚀'){try{s.cache[x.id]=merge(s.cache[x.id],normalize(await request('/tasks/'+encodeURIComponent(x.id))));}catch(ex){if(ex.status!==404&&ex.status!==403)throw ex;}}}resolvePending(s);await resolveXPCounts(s,activeNorm,closed,until);syncWeeklyGoals(s,activeNorm,closed,events,weekOf(localDay()));for(const [id,q] of Object.entries(s.growthRequests||{})){const matched=events.find(e=>e.event_type==='completed'&&String(e.object_id)===id&&Date.parse(e.event_date)>=q.at-2000&&s.seen[keyEvent(e)]&&!s.pending.some(x=>x.eid===keyEvent(e)));if(matched)delete s.growthRequests[id];}s.timeTrack=copy(state.timeTrack);syncMeetingSchedule(s,activeNorm,closed,events,until);s.cursor=until;s.lastSync=Date.now();s.daily=copy(state.daily);if(state.huntManualOrder===true){s.hunts=copy(state.hunts);s.huntManualOrder=true;}if(state.routines)s.routines=copy(state.routines);settleWeeks(s);if(!persist(s))throw Error(err);status='Обновлено: '+date(s.lastSync);if(mode==='settings'&&!$('content').contains(document.activeElement))render();}catch(e){err=e.name==='TypeError'?'Нет соединения с Todoist. Проверь интернет, VPN и доступ браузера к API. Данные сохранены без изменений.':e.message;console.error('Sync:',e.message);}finally{busy=false;refresh();}}
 function schedule(){clearInterval(autoTimer);if(token&&!demo)autoTimer=setInterval(sync,state.cfg.interval*1000);}
 function num(id){const e=$(id);if(!e||!e.value.trim()||!Number.isSafeInteger(Number(e.value)))throw Error('Нужны целые числа.');return Number(e.value);}
 function timeNum(id){const e=$(id);if(!e||e.validity?.badInput)throw Error('Нужны целые числа.');return e.value.trim()===''?0:num(id);}
@@ -1410,7 +1454,7 @@ document.addEventListener('change',e=>{if(isManualTimeField(e.target.id)){
 $('importFile').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{if(busy||demo)throw Error('Сейчас восстановление недоступно.');const p=JSON.parse(await f.text());if(p.schema!=='personal-game-backup')throw Error('Это не резервная копия игры.');const restored=validate(p.state);settleWeeks(restored);if(!confirm('Заменить текущий баланс, настройки и журнал данными резервной копии?'))return;if(persist(restored)){resetRoutineEdit();reportSelection='current';mode='battle';timeDay=null;timeEditId=null;render();schedule();toast('Копия восстановлена.');if(token)sync();}}catch(ex){toast(ex.message);}});
 window.addEventListener('storage',e=>{if(e.key===STORE&&!demo&&e.newValue!==storedRaw){err='Другая вкладка изменила сохранение. Обнови эту страницу перед продолжением.';storageOK=false;renderStatus();}});
 setInterval(()=>{if(mode==='rest'&&$('clock'))$('clock').textContent=clock(state.restStart?Date.now()-state.restStart:0);},250);
-let lastWeeklyThriftDue=thriftDue(state);setInterval(()=>{if(busy||routineDrag)return;if(mode==='battle')$('content').innerHTML=renderBattle();const due=thriftDue(state);if(mode==='weekly'&&due!==lastWeeklyThriftDue)$('content').innerHTML=renderWeekly();lastWeeklyThriftDue=due;},60000);
+let lastWeeklyThriftDue=thriftDue(state);setInterval(()=>{if(busy||listDrag)return;if(mode==='battle')$('content').innerHTML=renderBattle();const due=thriftDue(state);if(mode==='weekly'&&due!==lastWeeklyThriftDue)$('content').innerHTML=renderWeekly();lastWeeklyThriftDue=due;},60000);
 
 $('kitBtn').innerHTML=ico('kit');$('kitIcon').innerHTML=ico('kit');$('kitFocus').innerHTML=ico('focus');$('kitSimple').innerHTML=ico('simple');$('kitRest').innerHTML=ico('rest');$('kitEva').innerHTML=ico('eva');$('kitResearch').innerHTML=ico('research');const kitDialog=$('kitDialog');$('kitBtn').addEventListener('click',()=>{if(!kitDialog.open)kitDialog.showModal();});$('kitX').addEventListener('click',()=>kitDialog.close());$('kitClose').addEventListener('click',()=>kitDialog.close());kitDialog.addEventListener('click',e=>{if(e.target===kitDialog){const r=kitDialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)kitDialog.close();}});$('headIcon').innerHTML=ico('compass');$('quickTimeBtn').innerHTML=ico('quickClock');$('timeStopIcon').innerHTML=ico('quickClock');$('quickTimeBtn').addEventListener('click',()=>{try{const r=state.timeTrack.running,c=state.timeTrack.countdown;if(r?.countdownTaskId&&c?.taskId===r.countdownTaskId&&(!c.sessionId||r.countdownSessionId===c.sessionId)){openCountdown();}else if(r)openTimeStop();else startTime();}catch(e){toast(e.message);}});$('timeStopSave').addEventListener('click',finishTimeStop);$('timeStopResume').addEventListener('click',resumeTimeStop);$('timeStopDelete').addEventListener('click',discardTimeStop);$('timeStopDialog').addEventListener('cancel',e=>e.preventDefault());$('countdownDialog').addEventListener('cancel',e=>e.preventDefault());$('countdownDialog').addEventListener('close',()=>{$('countdownSaveError').textContent='';});$('countdownPickerClose').addEventListener('click',()=>$('countdownPickerDialog').close());$('countdownConfirmCancel').addEventListener('click',()=>$('countdownConfirmDialog').close());$('countdownConfirmComplete').addEventListener('click',e=>{if(!e.isTrusted||e.detail===0||e.pointerType!=='mouse'){toast('Подтвердить выполнение можно только мышью.');return;}completeCountdownTask();});$('time-stop-project').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();finishTimeStop();}});function expireTimeRecords(now=Date.now()){
  if(busy||!storageOK)return;
