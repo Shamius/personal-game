@@ -253,6 +253,58 @@ body.routine-dragging,body.routine-dragging *{user-select:none;cursor:grabbing!i
 #huntEditError{font-size:14px;overflow-wrap:anywhere}
 #huntEditForm .actions{margin:0}
 #huntEditForm button{flex:1;padding-inline:8px}
+#growth-add nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:4px;border:1px solid #39434a;border-radius:11px;background:#1a2126;margin:18px 0 19px}
+#growth-add nav button{display:flex;justify-content:center;align-items:center;background:transparent;color:#bec6cd;padding:8px 4px;line-height:1.55;border:1px solid transparent;border-radius:7px;font-size:14px;font-weight:550}
+#growth-add nav svg{margin-right:8px;width:17px;height:17px}
+#growth-add nav button[aria-pressed=true]{color:#a1e2db;border-color:#497c7c;background:#273e42}
+#growth-add input,#growth-add select{border:1px solid var(--line);border-radius:8px;background:#1b2227;display:block;padding:9px 12px;width:100%;height:44px}
+#growth-add input::placeholder{color:#87929c}
+#growth-add :focus-visible{outline:2px solid #7acac5;outline-offset:2px}
+#growth-add select{appearance:none;-webkit-appearance:none;padding-right:34px;text-overflow:ellipsis}
+#growth-add label{display:block;color:#cad0d5;font-size:14px;margin-bottom:6px}
+#growth-add label span{color:#9ba6af;font-size:13px}
+#growth-add .pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+#growth-add .pair.single{grid-template-columns:1fr}
+#growth-add .grid{display:grid;gap:15px}
+#growth-add .note{grid-template-columns:minmax(0,1fr) 112px}
+#growth-add .select{position:relative}
+#growth-add .select svg{position:absolute;top:14px;right:13px;pointer-events:none;color:var(--muted);height:16px}
+#growth-add #growth-project{padding-left:34px}
+#growth-add #growth-dot{position:absolute;left:13px;top:16px;background:#808b94;width:12px;height:12px;border-radius:4px;pointer-events:none}
+#growth-add hr{margin:20px 0 16px;border:0;border-top:1px solid #3e474f}
+#growth-add .action{margin-top:19px}
+#growth-add .action .primary{flex:none}
+#growth-add .action p{margin:0 0 0 17px;color:var(--muted);font-size:13px;max-width:320px}
+
+#growth-add{padding:21px 23px 22px}
+#growth-add summary{font-size:17px;font-weight:650}
+#growth-add nav button{min-width:0}
+#growth-add nav button:hover:not(:disabled){background:#374049}
+#growth-add nav svg,#growth-add .select svg{stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#growth-add .select svg{width:19px}
+#growth-add .grid>*{min-width:0}
+#growth-add .action,#growth-add .price{display:flex;align-items:center}
+#growth-add .price{color:var(--muted);font-size:14px;flex-wrap:wrap;gap:8px 18px}
+#growth-add .costs{font-size:15px}
+#growth-add [hidden],#growth-add:not([data-method="todo"]) .for-todo,#growth-add:not([data-method="manual"]) .for-manual,#growth-add:not([data-method="link"]) .for-link,#growth-add[data-method="link"] .for-name{display:none!important}
+#growth-load,#growth-error,#growth-retry{margin-top:9px;font-size:14px}
+#growth-load{color:var(--muted)}
+#growth-error{color:#f4c2b0;overflow-wrap:anywhere}
+#growth-error a{color:#7acac5}
+@media(max-width:680px){
+ #growth-add{padding:16px 13px}
+ #growth-add summary{font-size:16px}
+ #growth-add nav button{font-size:13px;line-height:1.25;min-height:74px;padding:6px 1px;flex-direction:column;justify-content:flex-start}
+ #growth-add nav svg{margin:0 0 5px;width:18px;height:18px}
+ #growth-add nav .end{display:block;white-space:nowrap}
+ #growth-add .pair{grid-template-columns:1fr}
+ #growth-add .note{grid-template-columns:minmax(0,1fr) 78px;gap:9px}
+ #growth-add label span{display:none}
+ #growth-add .action{display:block}
+ #growth-add .action p{margin:9px 0 0}
+ #growth-add .action button{width:100%}
+}
+@media(max-width:390px){#growth-add .note{grid-template-columns:1fr}}
 </style></head><body><main class="shell"><div class="head"><div><div class="eyebrow">ЛИЧНАЯ СТРАТЕГИЯ</div><h1>Игровая система</h1></div><div class="headtools"><button type="button" class="kitbtn" id="kitBtn" aria-label="Аптечка" title="Аптечка"></button><button type="button" class="kitbtn quicktime" id="quickTimeBtn" aria-label="Запустить таймер" title="Запустить таймер"></button><button type="button" class="kitbtn" id="eveningBtn" title="Завершение дня" aria-label="Завершение дня" aria-haspopup="dialog" aria-controls="eveningReminder"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><defs>
     <linearGradient id="day-night-colors" gradientUnits="userSpaceOnUse" x1="12" y1="2.5" x2="12" y2="21.5">
       <stop offset="50%" stop-color="#F5BC54"/>
@@ -958,6 +1010,179 @@ function growthLocked(g,s=state){
 function manualGrowthPrice(g,s){return growthDelta(s,g.keys);}
 function finishManualGrowth(id){try{if(transact(s=>{const g=activeGrowth(s).find(x=>x.id===id&&x.source==='manual');if(!g)throw Error('Задача больше не доступна.');const delta=manualGrowthPrice(g,s);if(!availableSpend(delta,s))throw Error('Недостаточно ресурсов или ожидается синхронизация.');const now=Date.now();addJournal(s,{id:'growth-local:'+g.id,time:now,kind:'growth',name:g.name,project:'Развитие',delta,note:g.note||''});g.doneAt=now;})){render();toast('Задача развития выполнена. Ресурсы списаны.');}}catch(e){toast(e.message);}}
 function removeGrowth(id){try{if(!confirm('Убрать задачу из развития? Todoist не изменится.'))return;if(transact(s=>{const g=activeGrowth(s).find(x=>x.id===id);if(!g)return;if(g.taskId&&(s.growthRequests[g.taskId]||s.pending.some(x=>x.id===g.taskId)))throw Error('Сначала разреши ожидающую операцию.');g.removedAt=Date.now();})){render();toast('Задача убрана из развития.');}}catch(e){toast(e.message);}}
+function growthAddUI(){
+ const direct=!!token&&!demo;
+ const tab=kind=>String(kind===(direct?'todo':'manual'));
+ return `<details class="task hunt-add" id="growth-add" data-method="${direct?'todo':'manual'}">
+ <summary>Добавить задачу развития</summary>
+ <nav aria-label="Способ добавления">
+<button type="button" data-growth-method="manual" aria-pressed="${tab('manual')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m16 3 5 5M4 20l4-1L21 6l-3-3L5 16z"/></svg>Вручную</button>
+<button type="button" data-growth-method="todo" aria-pressed="${tab('todo')}"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="1" width="22" height="22" rx="5" fill="#e55b50" stroke="none"/><path d="m3 6 5 2.8 12-6M3 11l5 2.8 12-6M3 16l5 2.8 12-6" stroke="white" stroke-width="1.7"/></svg><span>Создать <span class="end">в Todoist</span></span></button>
+<button type="button" data-growth-method="link" aria-pressed="${tab('link')}"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="1" width="22" height="22" rx="5" fill="#65788d" stroke="none"/><path d="m3 6 5 2.8 12-6M3 11l5 2.8 12-6M3 16l5 2.8 12-6" stroke="white" stroke-width="1.7"/></svg><span>По ссылке <span class="end">из Todoist</span></span></button>
+</nav>
+ <div class="grid">
+  <div class="for-name"><label for="growth-name">Название задачи</label><input id="growth-name" type="text" placeholder="Название задачи"></div>
+  <div class="for-todo">
+   <div class="pair single" id="growth-place">
+    <div><label for="growth-project">Проект Todoist</label><div class="select"><select id="growth-project" disabled><option value="">Выбери проект</option></select><i id="growth-dot"></i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg></div></div>
+    <div id="growth-section-box" hidden><label for="growth-section">Раздел</label><div class="select"><select id="growth-section" disabled></select><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg></div></div>
+   </div>
+   <div id="growth-load" role="status" hidden></div>
+   <button id="growth-retry" type="button" hidden>Повторить загрузку</button>
+  </div>
+  <div class="pair note for-name">
+   <div><label for="growth-note">Комментарий <span>(необязательно)</span></label><input id="growth-note" type="text" placeholder="Комментарий для игры"></div>
+   <div><label for="growth-keys">Ключи</label><input id="growth-keys" type="number" step="1" min="0" value="0"></div>
+  </div>
+  <div class="for-link grid">
+   <div><label for="growth-link">Ссылка Todoist</label><input id="growth-link" type="url" placeholder="Ссылка на проект, раздел или задачу"></div>
+   <div><label for="growth-link-keys">Ключи для проекта или раздела</label><input id="growth-link-keys" type="number" min="0" step="1" value="0"></div>
+  </div>
+ </div>
+ <hr>
+ <div class="for-name price">При выполнении спишется <div id="growth-cost">${costs([state.cfg.growth,GROWTH_AMMO,0],false,true)}</div></div>
+ <div class="action for-manual"><button type="button" class="primary" data-action="addgrowthmanual">Добавить вручную</button><p>Задача появится только в «Развитии».</p></div>
+ <div class="action for-todo"><button type="button" class="primary" id="growth-create" disabled>Создать задачу</button><p>В «Развитии» появится карточка со ссылкой «Открыть в Todoist».</p></div>
+ <div class="action for-link"><button type="button" class="primary" data-action="addgrowthlink">Добавить по ссылке</button><p>Для задачи игра берёт ключи из описания в Todoist, пока ты не изменишь их в карточке.</p></div>
+ <div class="for-todo" role="alert" id="growth-error" hidden></div>
+ </details>`;
+}
+function growthStatus(text,retry=false){
+ const el=$('growth-load');
+ el.textContent=text;el.hidden=!text;
+ $('growth-retry').hidden=!retry;
+}
+function growthSetMethod(kind){
+ const box=$('growth-add');
+ if(!box||box.dataset.sending)return;
+ box.dataset.method=kind;
+ for(const b of box.querySelectorAll('[data-growth-method]'))b.setAttribute('aria-pressed',String(b.dataset.growthMethod===kind));
+ if(kind==='todo'&&box.open&&!box.dataset.loaded)loadGrowthOptions();
+}
+// Load active projects on demand. A late response cannot change a different project's sections.
+async function loadGrowthOptions(sections=false){
+ const box=$('growth-add'),project=$('growth-project'),section=$('growth-section');
+ if(!box||box.dataset.sending)return;
+ const generation=box.loadGeneration=(box.loadGeneration||0)+1;
+ const current=()=>box.isConnected&&generation===box.loadGeneration;
+ $('growth-create').disabled=true;
+ $('growth-error').hidden=true;
+ section.disabled=true;section.textContent='';
+ $('growth-section-box').hidden=true;$('growth-place').classList.add('single');
+ delete box.dataset.ready;
+ if(!token||demo){growthStatus('Для создания задач подключи Todoist в настройках игры.');return;}
+ try{
+  if(!sections){
+   box.dataset.loaded='loading';project.disabled=true;
+   growthStatus('Загружаю проекты…');
+   const projects=await pages('/projects');
+   if(!current())return;
+   const byId=Object.create(null);
+   for(const p of projects)if(p.id&&p.name&&!p.is_deleted&&!p.is_archived)byId[String(p.id)]=p;
+   const items=timeProjectOptions({projects:byId},{includeAll:true});
+   project.textContent='';project.add(new Option('Выбери проект',''));
+   for(const p of items){
+    const option=new Option(p.name,p.project);
+    option.dataset.color=p.color;project.add(option);
+   }
+   if(!items.length){delete box.dataset.loaded;growthStatus('В Todoist нет доступных проектов.',true);return;}
+   box.dataset.loaded='yes';project.disabled=false;growthStatus('');return;
+  }
+  const id=project.value;
+  $('growth-dot').style.background=project.selectedOptions[0]?.dataset.color||'#808b94';
+  if(!id){growthStatus('');return;}
+  growthStatus('Загружаю разделы…');
+  const list=await pages('/sections',{project_id:id});
+  if(!current()||project.value!==id)return;
+  section.add(new Option('Без раздела',''));
+  for(const item of list){
+   if(item.id&&item.name&&!item.is_deleted&&!item.is_archived&&(!item.project_id||String(item.project_id)===id))section.add(new Option(item.name,String(item.id)));
+  }
+  const empty=section.options.length===1;
+  $('growth-section-box').hidden=empty;section.disabled=empty;
+  $('growth-place').classList.toggle('single',empty);
+  box.dataset.ready=id;growthStatus('');$('growth-create').disabled=false;
+ }catch(e){
+  if(!current())return;
+  if(!sections)delete box.dataset.loaded;
+  growthStatus(e.status===401?'Проверь токен Todoist в настройках.':'Не удалось загрузить '+(sections?'разделы':'проекты')+' Todoist.',true);
+ }
+}
+function attachGrowthTask(t,link,extras={}){
+ const next=copy(state);
+ next.growthList.push({id:uuid(),taskId:t.id,source:'todoist',link,name:t.content,addedAt:Date.now(),keys:keys(t),...extras});
+ next.cache[t.id]=merge(next.cache[t.id],t);
+ next.active=next.active.filter(x=>x.id!==t.id);next.active.push(t);
+ if(!persist(next))throw Error(err);
+}
+async function createGrowthTodoist(){
+ const box=$('growth-add');
+ if(!box||box.dataset.method!=='todo'||box.dataset.sending)return;
+ const error=$('growth-error'),btn=$('growth-create'),project=$('growth-project'),section=$('growth-section');
+ const fail=msg=>{error.textContent=msg;error.hidden=false;};
+ if(busy)return fail('Дождись завершения синхронизации.');
+ if(!token||demo)return fail('Для создания задачи подключи Todoist в настройках.');
+ try{
+  if(!storageOK||localStorage.getItem(STORE)!==storedRaw)return fail('Сначала обнови игру. Локальное сохранение недоступно или изменилось.');
+ }catch{return fail('Локальное сохранение недоступно. Задача не отправлена.');}
+ const name=$('growth-name').value.trim(),note=$('growth-note').value.trim(),k=$('growth-keys').valueAsNumber;
+ if(!name){$('growth-name').focus();return fail('Укажи название задачи.');}
+ if(/(^|\s)@🎯(?:\uFE0F)?(\s|$)/u.test(name))return fail('Убери метку охоты из названия задачи развития.');
+ if(!Number.isSafeInteger(k)||k<0){$('growth-keys').focus();return fail('Укажи целое число ключей от нуля.');}
+ if(!project.value||box.dataset.ready!==project.value)return fail('Выбери проект и дождись загрузки разделов.');
+ const data={content:name,project_id:project.value};
+ if(!section.disabled&&section.value)data.section_id=section.value;
+ const controls=Array.from(box.querySelectorAll('button:enabled,input:enabled,select:enabled'));
+ for(const el of controls)el.disabled=true;
+ box.dataset.sending='yes';busy=true;btn.textContent='Создаю…';error.hidden=true;
+ let link='',confirmed=false;
+ try{
+  const response=await fetch(API+'/tasks',{method:'POST',headers:{Authorization:'Bearer '+token,Accept:'application/json','Content-Type':'application/json'},body:JSON.stringify(data),signal:AbortSignal.timeout(25000)});
+  if(!response.ok){
+   if(response.status>=500||response.status===408)throw Error();
+   return fail(response.status===401?'Проверь токен Todoist в настройках.':response.status===403?'Нет доступа на запись в этот проект.':response.status===429?'Слишком много запросов. Попробуй позже.':'Todoist отклонил запрос. Проверь название, проект и раздел. Код '+response.status+'.');
+  }
+  confirmed=true;
+  const raw=await response.json(),t=normalize(raw);
+  if(!t?.id||!/^[a-zA-Z0-9]{5,64}$/.test(t.id))throw Error();
+  link='https://app.todoist.com/app/task/'+encodeURIComponent(t.id);
+  if(!t.content)t.content=name;
+  if(labels(t).includes('🎯'))throw Error('Сначала убери метку охоты в Todoist.');
+  attachGrowthTask(t,link,{note,keys:k,localKeys:k});
+  if(box.isConnected)render();
+  toast('Задача создана в Todoist и добавлена в «Развитие».');
+ }catch(e){
+  const msg=confirmed?'Задача создана в Todoist, но не добавлена в игру. '+(link&&e.message?e.message+' ':'')+'Добавь её по ссылке, не создавая заново.':'Нет подтверждения от Todoist. Перед повтором проверь, появилась ли задача в проекте.';
+  if(box.isConnected){
+   fail(msg);
+   if(link){$('growth-link').value=link;const a=document.createElement('a');a.textContent='Открыть в Todoist';a.href=link;a.target='_blank';a.rel='noopener noreferrer';error.append(' ',a);}
+  }else toast(msg);
+ }finally{
+  busy=false;delete box.dataset.sending;
+  for(const el of controls)el.disabled=false;
+  btn.textContent='Создать задачу';
+  if(confirmed)btn.disabled=true;
+  refresh();
+ }
+}
+document.addEventListener('toggle',e=>{
+ if(e.target.id==='growth-add'&&e.target.open&&e.target.isConnected)growthSetMethod(e.target.dataset.method);
+},true);
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');
+ if(!b||b.disabled)return;
+ if(b.dataset.growthMethod)growthSetMethod(b.dataset.growthMethod);
+ if(b.id==='growth-retry')loadGrowthOptions(!!$('growth-project').value);
+ if(b.id==='growth-create')createGrowthTodoist();
+});
+document.addEventListener('change',e=>{if(e.target.id==='growth-project')loadGrowthOptions(true);});
+document.addEventListener('input',e=>{
+ if(e.target.id==='growth-keys'){
+  const n=e.target.valueAsNumber;
+  $('growth-cost').innerHTML=costs([state.cfg.growth,GROWTH_AMMO,Number.isSafeInteger(n)&&n>=0?n:0],false,true);
+ }
+});
+
 async function addGrowthLink(){if(busy)return toast('Дождись завершения синхронизации.');if(!token||demo||!storageOK)return toast('Подключи Todoist в настройках.');let ref;try{ref=growthLink($('growth-link').value);}catch(e){return toast(e.message);}busy=true;renderStatus();try{
  const id=ref.id;
  if(ref.kind!=='task'){
@@ -969,7 +1194,7 @@ async function addGrowthLink(){if(busy)return toast('Дождись заверш
   const next=copy(state);next.growthList.push({id:uuid(),source:'manual',targetKind:ref.kind,targetId:id,link:ref.url,name,keys:k,note:'',addedAt:Date.now()});
   if(!persist(next))throw Error(err);render();toast('Проект или раздел добавлен в развитие.');return;
  }
- const raw=await request('/tasks/'+encodeURIComponent(id)),t=normalize(raw);if(!t?.id||!t.content||raw.checked||raw.is_completed||raw.is_deleted)throw Error('Задача уже закрыта или недоступна.');if(t.responsible_uid&&String(t.responsible_uid)!==state.owner)throw Error('Задача назначена другому пользователю.');if(labels(t).includes('🎯'))throw Error('Сначала убери метку охоты в Todoist.');if(t.due?.is_recurring!==true&&state.nonrec[t.id])throw Error('Эта задача уже была учтена в игре.');if(activeGrowth().some(g=>g.taskId===t.id))throw Error('Задача уже добавлена в развитие.');if(!Number.isSafeInteger(keys(t)))throw Error('Проверь количество ключей в описании задачи.');const next=copy(state);next.growthList.push({id:uuid(),taskId:t.id,source:'todoist',link:ref.url,name:t.content,addedAt:Date.now(),keys:keys(t)});next.cache[t.id]=merge(next.cache[t.id],t);next.active=next.active.filter(x=>x.id!==t.id);next.active.push(t);if(!persist(next))throw Error(err);render();toast('Задача Todoist добавлена в развитие.');}catch(e){toast(e.message);}finally{busy=false;refresh();}}
+ const raw=await request('/tasks/'+encodeURIComponent(id)),t=normalize(raw);if(!t?.id||!t.content||raw.checked||raw.is_completed||raw.is_deleted)throw Error('Задача уже закрыта или недоступна.');if(t.responsible_uid&&String(t.responsible_uid)!==state.owner)throw Error('Задача назначена другому пользователю.');if(labels(t).includes('🎯'))throw Error('Сначала убери метку охоты в Todoist.');if(t.due?.is_recurring!==true&&state.nonrec[t.id])throw Error('Эта задача уже была учтена в игре.');if(activeGrowth().some(g=>g.taskId===t.id))throw Error('Задача уже добавлена в развитие.');if(!Number.isSafeInteger(keys(t)))throw Error('Проверь количество ключей в описании задачи.');attachGrowthTask(t,ref.url);render();toast('Задача Todoist добавлена в развитие.');}catch(e){toast(e.message);}finally{busy=false;refresh();}}
 function addGrowthManual(){try{const name=$('growth-name').value.trim(),k=Number($('growth-keys').value),note=$('growth-note').value.trim();if(!name)throw Error('Укажи название задачи.');if(!Number.isSafeInteger(k)||k<0)throw Error('Ключи задаются целым неотрицательным числом.');if(transact(s=>s.growthList.push({id:uuid(),source:'manual',name,keys:k,note,addedAt:Date.now()}))){render();toast('Задача развития добавлена.');}}catch(e){toast(e.message);}}
 function projectChain(t,s){let id=String(t.project_id??''),arr=[],seen=new Set();while(id&&!seen.has(id)){seen.add(id);const p=s.projects[id];if(!p)break;arr.push(p.name);id=String(p.parent_id||'');}return arr;}
 function projectName(t,s){return projectChain(t,s).join(' / ')||'Проект не определён';}
@@ -1603,7 +1828,7 @@ function renderGrowth(){
  const rows=arr.map(g=>growthCard(g,arr.length>1));
  if(!order)rows.sort((a,b)=>Number(b.ok)-Number(a.ok));
  return `<div id="growth-list"><div class="sectionhead" style="--heading:var(--growth)"><h2>Развитие</h2><span class="sub">${growthCount(arr.length)}</span></div>
- ${rows.length?`<div id="growth-rows">${rows.map(r=>r.html).join('')}</div>`:'<div class="empty">Пока нет задач развития.</div>'}</div><details class="task hunt-add" id="growth-add"><summary>Добавить задачу развития</summary><div class="hunt-fields"><div class="formrow"><label for="growth-name">Название</label><input id="growth-name" type="text" style="width:min(100%,320px)" placeholder="Название ручной задачи"></div><div class="formrow"><label for="growth-keys">Ключи</label><input id="growth-keys" type="number" min="0" step="1" value="0"></div><div class="formrow"><label for="growth-note">Комментарий (необязательно)</label><input id="growth-note" type="text" style="width:min(100%,320px)"></div><div class="actions"><button data-action="addgrowthmanual" class="primary">Добавить вручную</button></div><div class="formrow"><label for="growth-link">Ссылка Todoist</label><input id="growth-link" type="url" style="width:min(100%,420px)" placeholder="Ссылка на проект, раздел или задачу"></div><div class="formrow"><label for="growth-link-keys">Ключи (для проекта или раздела)</label><input id="growth-link-keys" type="number" min="0" step="1" value="0"></div><div class="actions"><button data-action="addgrowthlink" class="primary">Добавить по ссылке</button></div><p class="notice">За выполнение списываются ${state.cfg.growth} очков, 1 патрон и указанное количество ключей. Для задачи Todoist игра берёт ключи из описания, пока ты не изменишь их в карточке. Для проекта или раздела укажи ключи рядом со ссылкой. Метка 🚀 не требуется.</p></div></details><p class="notice">В список попадают только добавленные тобой задачи. Ручные задачи, проекты и разделы отмечаются выполненными в игре. Проекты и разделы не закрывают свои задачи в Todoist. Связанные отдельные задачи закрываются в Todoist, а списание подтверждается синхронизацией. Если такая задача закрыта в Todoist отдельно, игра также учтёт выполнение.</p>${yearHistory('growth')}`;}
+ ${rows.length?`<div id="growth-rows">${rows.map(r=>r.html).join('')}</div>`:'<div class="empty">Пока нет задач развития.</div>'}</div>${growthAddUI()}<p class="notice">В список попадают только добавленные тобой задачи. Ручные задачи, проекты и разделы отмечаются выполненными в игре. Проекты и разделы не закрывают свои задачи в Todoist. Связанные отдельные задачи закрываются в Todoist, а списание подтверждается синхронизацией. Если такая задача закрыта в Todoist отдельно, игра также учтёт выполнение.</p>${yearHistory('growth')}`;}
 
 function clock(ms){const sec=Math.max(0,Math.floor(ms/1000));return [Math.floor(sec/3600),Math.floor(sec%3600/60),sec%60].map(v=>String(v).padStart(2,'0')).join(':');}
 function renderRest(){return `<div class="rest"><span style="color:var(--rest)">${ico('rest')}</span><h2 style="color:var(--rest)">Покой</h2><div class="clock" id="clock">${clock(state.restStart?Date.now()-state.restStart:0)}</div><p class="muted">Время принадлежит тебе.</p><p class="notice">Ресурсы не расходуются.</p></div>`;}
