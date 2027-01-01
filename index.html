@@ -813,7 +813,13 @@ async function copyRecentActivities(){
  field.value='';
  const rows=timeRecentSorted(state);
  if(!rows.length)return toast('За последние 24 часа нет записей для копирования.');
- const text=rows.map(e=>String(e.description||'').trim().replace(/\s+/g,' ')||'Без описания').join('\n');
+ const oneLine=value=>String(value||'').trim().replace(/\s+/g,' ');
+ const text=rows.map(e=>{
+  const saved=oneLine(e.name);
+  const project=oneLine(state.projects[e.project]?.name)||
+   (String(e.project).startsWith('custom:')?saved:saved.split(' / ').pop().trim())||'Проект не указан';
+  return project+' - '+(oneLine(e.description)||'Без описания');
+ }).join('\n');
  try{
   await navigator.clipboard.writeText(text);
   toast('Список скопирован');
