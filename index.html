@@ -1751,7 +1751,7 @@ const renderGroup=group=>{
 const right=routineDraft?routineEditor(daily):routineHeader(false)+routineList(state).map(t=>
  t.children?renderGroup(t):showDailyTask(t,daily.day)&&!daily.done.includes(t.id)?card(t):''
 ).join('');
-return `${thriftUI()}<div class="battle-layout"><div class="battle-left"><div class="home-chart-head"><h2>Время по проектам</h2></div><section class="time-panel"><div id="home-time-chart">${timeChart()}</div>${state.timeTrack.running?`<div class="time-active-note">${state.timeTrack.running.pausedAt!=null?'На паузе':state.timeTrack.running.end!=null?'Остановлен':'Таймер'} · <span id="home-time-running">${clock(timeElapsed(state.timeTrack.running))}</span></div>${timerPauseButton(state.timeTrack.running)}`:''}</section><div class="sectionhead time-section-gap" style="--heading:var(--battle)"><h2>Выполненные задачи</h2></div>${left}</div><div class="battle-daily" aria-label="Ежедневные дела">${right}</div></div>`;
+return `${thriftUI()}<div class="battle-layout"><div class="battle-left"><div class="home-chart-head"><h2>Время по проектам</h2></div><section class="time-panel"><div id="home-time-chart">${timeChart()}</div>${state.timeTrack.running?`<div class="time-active-note">${state.timeTrack.running.pausedAt!=null?'На паузе':state.timeTrack.running.end!=null?'Остановлен':'Таймер'} · <span id="home-time-running">${clock(timeElapsed(state.timeTrack.running))}</span></div>`:''}</section><div class="sectionhead time-section-gap" style="--heading:var(--battle)"><h2>Выполненные задачи</h2></div>${left}</div><div class="battle-daily" aria-label="Ежедневные дела">${right}</div></div>`;
 }
 function completeDaily(id){
  const daily=dailyFor(state);
