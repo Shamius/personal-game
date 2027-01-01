@@ -1328,7 +1328,7 @@ function keys(t){const matches=[...String(t.description||'').matchAll(/(?:^|[^\d
 function pricing(t,s,time=Date.now()){const c=s.cfg,m=type(t,s,time),g=m==='growth'?selectedGrowth(t,s,time):null,h=m==='hunt'?selectedHunt(t,s,time):null,k=h?h.keys:m==='growth'?growthKeys(g,t):keys(t);if(!Number.isSafeInteger(k))return {m,error:'Проверь количество ключей'};if(m==='conflict')return {m,error:'Задача связана сразу с «Охотой» и «Развитием»'};if(m==='hunt')return {m,delta:huntDelta(h,s),entry:{name:growthName(h,t),note:h.note||'',localHuntId:h.id}};if(m==='growth')return {m,delta:growthDelta(s,k),entry:{name:growthName(g,t),note:g?.note||''}};const p=projectChain(t,s).map(x=>String(x).trim().toLowerCase());const priority=5-Number(t.priority),eligible=p.some(x=>ELIGIBLE.has(x)),base=eligible?(c['p'+priority]??0):0,isMilestone=labels(t).some(x=>x.toLowerCase()==='веха');const milestone=isMilestone?(p.includes('esbi')?c.milestoneESBI:p.includes('sl')?c.milestoneSL:0):0;return {m,delta:[base+milestone,p.includes('esbi')&&priority>=1&&priority<=3?c.esbiAmmo:0,k],base,milestone,priority};}
 function completionGroup(j){return ['battle','growth','hunt','xp','xpSkip'].includes(j.kind)?String(j.completionId||j.id):null;}
 function completionCancelled(s,id){return s.journal.some(j=>j.kind==='rollback'&&j.reversesCompletion===String(id));}
-function canRollback(j,s=state){const id=completionGroup(j);return !!id&&!completionCancelled(s,id);}
+function canRollback(j,s=state){const id=completionGroup(j);return !!id&&!completionCancelled(s,id)&&s.growthRequests[j.taskId]?.chargeId!==id;}
 function rollbackButton(j,s=state){return canRollback(j,s)?`<button type="button" class="rollback-btn" data-rollback="${E(completionGroup(j))}" title="Удалить выполнение из игры и отменить его награды" aria-label="Отменить выполнение: ${E(j.name)}">${ico('trash')}<span>Удалить</span></button>`:'';}
 function rollbackCompletion(s,id,now=Date.now()){
  id=String(id);if(completionCancelled(s,id))return false;
@@ -1341,7 +1341,7 @@ function rollbackCompletion(s,id,now=Date.now()){
  s.xpPending=s.xpPending.filter(q=>String(q.eid)!==id);s.pending=s.pending.filter(q=>String(q.eid)!==id);s.xpSeen[id]=true;
  return true;
 }
-function deleteCompletion(id){try{if(busy)throw Error('Дождись завершения синхронизации.');if(completionCancelled(state,id))return;const first=state.journal.find(j=>completionGroup(j)===id);if(!first)return;if(!confirm('Удалить выполнение «'+first.name+'» из игры? Все начисления и списания по нему будут отменены. Todoist не изменится.'))return;if(transact(s=>rollbackCompletion(s,id))){reportSelection='current';render();toast('Выполнение удалено, ресурсы и XP скорректированы.');}}catch(e){toast(e.message);}}
+function deleteCompletion(id){try{if(busy)throw Error('Дождись завершения синхронизации.');if(completionCancelled(state,id))return;const first=state.journal.find(j=>completionGroup(j)===id);if(!first||!canRollback(first))return;if(!confirm('Удалить выполнение «'+first.name+'» из игры? Все начисления и списания по нему будут отменены. Todoist не изменится.'))return;if(transact(s=>rollbackCompletion(s,id))){reportSelection='current';render();toast('Выполнение удалено, ресурсы и XP скорректированы.');}}catch(e){toast(e.message);}}
 function addJournal(s,j){const next=s.balance.map((v,i)=>v+j.delta[i]),xp=s.xp+(j.xpDelta||0);if(!next.every(Number.isSafeInteger)||!Number.isSafeInteger(xp)||xp<0)throw Error('Недопустимое значение ресурса или XP.');s.balance=next;s.xp=xp;s.journal.push({...j,recordedAt:j.recordedAt||Date.now()});}
 function normalize(t){if(!t)return null;return {id:String(t.id??''),content:t.content,description:t.description,labels:t.labels,priority:t.priority,parent_id:t.parent_id===undefined?undefined:t.parent_id===null?null:String(t.parent_id),added_at:t.added_at??t.created_at,is_deleted:t.is_deleted,project_id:t.project_id!=null?String(t.project_id):undefined,duration:t.duration,due:t.due,responsible_uid:t.responsible_uid??t.assignee_id,completed_at:t.completed_at,completed_by_uid:t.completed_by_uid};}
 function merge(...items){const out={};for(const item of items)if(item)for(const [k,v] of Object.entries(item))if(v!==undefined)out[k]=v;return out;}
@@ -1399,17 +1399,17 @@ s.weekGoals[currentWeek]={total:s.weeklyTasks.length,done:s.weeklyTasks.filter(x
 }
 function keyEvent(e){return `${e.id??''}:${e.object_id}:${e.event_type}:${e.event_date}`;}
 function eventTask(e,old,active,closed){const x=e.extra_data||{},id=String(e.object_id);const snap=closed.filter(t=>String(t.id)===id&&Math.abs(Date.parse(t.completed_at)-Date.parse(e.event_date))<120000).sort((a,b)=>Math.abs(Date.parse(a.completed_at)-Date.parse(e.event_date))-Math.abs(Date.parse(b.completed_at)-Date.parse(e.event_date)))[0];const ex={id,content:x.content,description:x.description,labels:x.labels,priority:x.priority,project_id:e.parent_project_id?String(e.parent_project_id):undefined,duration:x.duration,due:x.due};if(typeof x.is_recurring==='boolean')ex.due=merge(active?.due,old?.due,snap?.due,{is_recurring:x.is_recurring});return merge(old,active,snap,ex);}
-function applyEvent(s,e,t){const eid=keyEvent(e),id=String(e.object_id),time=Date.parse(e.event_date);if(s.seen[eid]||completionCancelled(s,eid)||!Number.isFinite(time)||time<s.start)return;if(e.event_type==='uncompleted'){if(s.lastRec[id]&&s.lastRec[id]<=time)s.undo[id]=time;s.seen[eid]=true;return;}if(e.event_type!=='completed')return;if(s.nonrec[id]){s.seen[eid]=true;return;}
+function applyEvent(s,e,t){const eid=keyEvent(e),id=String(e.object_id),time=Date.parse(e.event_date);if(s.seen[eid]||completionCancelled(s,eid)||!Number.isFinite(time)||time<s.start)return;if(e.event_type==='uncompleted'){if(s.lastRec[id]&&s.lastRec[id]<=time)s.undo[id]=time;s.seen[eid]=true;return;}if(e.event_type!=='completed')return;if(consumeLinkedEvent(s,id,time,eid))return;if(s.nonrec[id]){s.seen[eid]=true;return;}
 const recurring=t?.due?.is_recurring===true;if(recurring&&s.undo[id]&&s.lastRec[id]&&s.undo[id]>=s.lastRec[id]&&time>=s.undo[id]){delete s.undo[id];s.seen[eid]=true;return;}
 if(!metaEnough(t,s)){s.pending.push({eid,id,time,t,e,reason:'Не хватает данных Todoist'});s.seen[eid]=true;return;}
 const p=pricing(t,s,time);if(p.error){s.pending.push({eid,id,time,t,e,reason:p.error});s.seen[eid]=true;if(!recurring)s.nonrec[id]=true;else s.lastRec[id]=time;return;}
 const shortage=p.delta.some((v,i)=>v<0&&s.balance[i]+v<0);addJournal(s,{id:eid,taskId:id,time,name:t.content,...p.entry,project:projectName(t,s),kind:p.m,delta:p.delta,medal:false,base:p.base,milestone:p.milestone,priority:5-Number(t.priority),category:p.cat,shortage,recurring});xpCompletion(s,t,eid,time);if(p.m==='growth')markGrowthDone(s,t,time);if(p.m==='hunt')s.hunts=s.hunts.filter(h=>h.id!==p.entry.localHuntId);s.seen[eid]=true;if(recurring)s.lastRec[id]=time;else s.nonrec[id]=true;}
 function resolvePending(s){const remaining=[];for(const x of s.pending.sort((a,b)=>a.time-b.time)){if(completionCancelled(s,x.eid))continue;let t=x.t;
-if(x.reason==='Не хватает данных Todoist')t=merge(t,s.cache[x.id],s.active.find(a=>a.id===x.id));if(!metaEnough(t,s)){remaining.push({...x,t,reason:'Не хватает данных Todoist'});continue;}const p=pricing(t,s,x.time);if(p.error){remaining.push({...x,t,reason:p.error});continue;}const recurring=t.due?.is_recurring===true;if(!recurring&&s.journal.some(j=>j.taskId===x.id)){continue;}const shortage=p.delta.some((v,i)=>v<0&&s.balance[i]+v<0);addJournal(s,{id:x.eid,taskId:x.id,time:x.time,name:t.content,...p.entry,project:projectName(t,s),kind:p.m,delta:p.delta,medal:false,base:p.base,milestone:p.milestone,priority:5-Number(t.priority),category:p.cat,shortage,recurring});xpCompletion(s,t,x.eid,x.time);if(p.m==='growth')markGrowthDone(s,t,x.time);if(p.m==='hunt')s.hunts=s.hunts.filter(h=>h.id!==p.entry.localHuntId);if(recurring)s.lastRec[x.id]=Math.max(s.lastRec[x.id]||0,x.time);else s.nonrec[x.id]=true;}s.pending=remaining;}
+if(x.reason==='Не хватает данных Todoist')t=merge(t,s.cache[x.id],s.active.find(a=>a.id===x.id));if(!metaEnough(t,s)){remaining.push({...x,t,reason:'Не хватает данных Todoist'});continue;}const p=pricing(t,s,x.time);if(p.error){remaining.push({...x,t,reason:p.error});continue;}const recurring=t.due?.is_recurring===true;if(!recurring&&s.journal.some(j=>j.taskId===x.id&&!j.refunded&&j.kind!=='rollback')){continue;}const shortage=p.delta.some((v,i)=>v<0&&s.balance[i]+v<0);addJournal(s,{id:x.eid,taskId:x.id,time:x.time,name:t.content,...p.entry,project:projectName(t,s),kind:p.m,delta:p.delta,medal:false,base:p.base,milestone:p.milestone,priority:5-Number(t.priority),category:p.cat,shortage,recurring});xpCompletion(s,t,x.eid,x.time);if(p.m==='growth')markGrowthDone(s,t,x.time);if(p.m==='hunt')s.hunts=s.hunts.filter(h=>h.id!==p.entry.localHuntId);if(recurring)s.lastRec[x.id]=Math.max(s.lastRec[x.id]||0,x.time);else s.nonrec[x.id]=true;}s.pending=remaining;}
 function costs(arr,signed=false,showZero=false){return `<div class="costs">${arr.map((v,i)=>v!==0||showZero?`<span class="cost" style="color:${COLORS[i]}" title="${NAMES[i]}">${ico(SYMBOLS[i])}${signed&&v>0?'+':''}${E(v)}</span>`:'').join('')}</div>`;}
 function renderResources(){ $('resources').innerHTML=NAMES.map((n,i)=>`<div class="resource" style="color:${COLORS[i]}">${ico(SYMBOLS[i])}<div class="amount ${state.balance[i]<0?'bad':''}">${E(state.balance[i])}</div><div class="muted">${n}</div></div>`).join('')+`<div class="resource" style="color:var(--xp)">${ico('xp')}<div class="amount">${E(state.xp.toLocaleString('ru-RU'))}</div><div class="muted">XP · Опыт</div></div>`;}
 function renderTabs(){updateQuickTime(); $('headIcon').classList.toggle('active',mode==='battle');$('headIcon').setAttribute('aria-pressed',String(mode==='battle')); $('tabs').innerHTML=MODES.map(([id,n,c])=>`<button data-mode="${id}" class="tab ${mode===id?'active':''}" style="--accent:${c}" aria-pressed="${mode===id}"><span style="color:${c}">${ico(id)}</span>${n}</button>`).join('');$('journalBtn').innerHTML=ico('journal')+' Журнал';$('reportBtn').innerHTML=ico('report')+' Отчёт';$('reportBtn').classList.toggle('active',mode==='report');$('settingsBtn').innerHTML=ico('settings')+' Настройки';$('journalBtn').classList.toggle('active',mode==='journal');$('settingsBtn').classList.toggle('active',mode==='settings');}
-function renderStatus(){ $('status').textContent=demo?'Демонстрация · данные изолированы':busy?'Синхронизация…':err?'Синхронизация требует внимания':!token?'Todoist не подключён':status||(state.lastSync?'Обновлено: '+date(state.lastSync):'Ожидает синхронизации');$('syncBtn').disabled=busy||!token||demo||!storageOK;$('warnings').innerHTML=(err?`<div class="banner">${E(err)}</div>`:'')+(!demo&&!token&&mode!=='settings'?'<div class="notice">Подключи Todoist в настройках. Игровые ресурсы начинаются с нуля.</div>':'')+(state.pending.length?`<div class="banner">Требуют уточнения: ${state.pending.length}. Охота и развитие временно недоступны до разрешения этих операций. <button data-mode="settings">Настройки</button></div>`:'')+(Object.keys(state.growthRequests||{}).length?`<div class="banner">Ожидается подтверждение выполнения в Todoist: ${Object.values(state.growthRequests).map(q=>E(q.name)).join(', ')}. Новые расходы временно недоступны. <button data-action="sync">Обновить</button> <button data-action="releasegrowth">Снять ожидание</button></div>`:'')+(state.xpPending.length?`<div class="banner">XP: ${state.xpPending.length} операций требуют проверки. <button data-mode="report">Отчёт</button></div>`:'')+(state.balance.some(v=>v<0)?'<div class="banner">Есть отрицательный баланс после выполнения в Todoist. Новые расходы недоступны, пока баланс не восстановлен.</div>':'');}
+function renderStatus(){ $('status').textContent=demo?'Демонстрация · данные изолированы':busy?'Синхронизация…':err?'Синхронизация требует внимания':!token?'Todoist не подключён':status||(state.lastSync?'Обновлено: '+date(state.lastSync):'Ожидает синхронизации');$('syncBtn').disabled=busy||!token||demo||!storageOK;$('warnings').innerHTML=(err?`<div class="banner">${E(err)}</div>`:'')+(!demo&&!token&&mode!=='settings'?'<div class="notice">Подключи Todoist в настройках. Игровые ресурсы начинаются с нуля.</div>':'')+(state.pending.length?`<div class="banner">Требуют уточнения: ${state.pending.length}. Охота и развитие временно недоступны до разрешения этих операций. <button data-mode="settings">Настройки</button></div>`:'')+(state.xpPending.length?`<div class="banner">XP: ${state.xpPending.length} операций требуют проверки. <button data-mode="report">Отчёт</button></div>`:'')+(state.balance.some(v=>v<0)?'<div class="banner">Есть отрицательный баланс после выполнения в Todoist. Новые расходы недоступны, пока баланс не восстановлен.</div>':'');}
 function renderWeekly(){
 const w=weekOf(localDay()),loaded=state.weeklyWeek===w,items=loaded?(state.weeklyTasks||[]):[],done=items.filter(t=>t.done).length,total=items.length;
 const pct=total?Math.round(done/total*100):0;
@@ -1709,14 +1709,14 @@ $('routineForm').addEventListener('submit',e=>{
 function saveTaskOrder(box){
  const growth=box.id==='growth-rows';
  const ids=Array.from(box.children,el=>growth?el.dataset.growthId:el.dataset.huntId);
- const next=copy(state),items=growth?activeGrowth(next):next.hunts;
+ const next=copy(state),items=visibleChoices(growth?activeGrowth(next):next.hunts,next);
  const byId=new Map(items.map(item=>[item.id,item]));
  if(ids.length!==items.length||new Set(ids).size!==ids.length||ids.some(id=>!byId.has(id))){
   toast('Список изменился. Повтори перестановку.');return false;
  }
  if(growth)next.growthOrder=ids;
  else{
-  next.hunts=ids.map(id=>byId.get(id));
+  let index=0;next.hunts=next.hunts.map(h=>byId.has(h.id)?byId.get(ids[index++]):h);
   next.huntManualOrder=true;
  }
  if(!persist(next)){renderStatus();toast(err);return false;}
@@ -1842,7 +1842,7 @@ function completeDaily(id){
  if(group&&group.children.every(child=>next.daily.done.includes(child.id))){if(!next.daily.done.includes(group.id))next.daily.done.push(group.id);completedGroup=group.name;}
  if(persist(next)){if(mode==='battle')$('content').innerHTML=renderBattle();if(completedGroup)toast(`${completedGroup}: все пункты выполнены.`);}else renderStatus();
 }
-function availableSpend(delta,s=state){return !s.pending.length&&!Object.keys(s.growthRequests||{}).length&&s.balance.every((v,i)=>v>=0&&v+delta[i]>=0);}
+function availableSpend(delta,s=state){return !s.pending.length&&s.balance.every((v,i)=>v>=0&&v+delta[i]>=0);}
 function huntDelta(h,s=state){return [-s.cfg.hunt,-Number(h.ammo||0),-Number(h.keys||0)];}
 function yearHistory(m){const cutoff=new Date();cutoff.setMonth(cutoff.getMonth()-12);const arr=state.journal.filter(j=>j.kind===m&&!completionCancelled(state,completionGroup(j))&&j.time>=cutoff.getTime()&&j.time<=Date.now()).sort((a,b)=>b.time-a.time);return `<details class="task year-history" data-history="${m}" ${historyOpen[m]?'open':''}><summary>Выполненные задачи за год · ${arr.length}</summary>${arr.length?arr.map(j=>`<div class="journalrow"><div><div class="taskname">${E(j.name)}</div><div class="sub">${date(j.time)}${j.project?' · '+projectMarkup(j.project):''}${j.note?' · '+E(j.note):''}</div></div><div>${costs(j.delta,true)}${rollbackButton(j)}</div></div>`).join(''):'<p class="notice">Пока нет выполненных задач за этот период.</p>'}<p class="notice">История из игрового журнала за последние 12 месяцев, начиная с запуска игры.</p></details>`;}
 function openTaskEdit(id,growth=false){
@@ -1927,14 +1927,153 @@ function finishHunt(id){
  if(selected?.source==='todoist')return finishLinkedTask(selected.taskId,'hunt');
  try{if(transact(s=>{const h=s.hunts.find(x=>x.id===id);if(!h)throw Error('Эта задача уже выполнена или удалена.');const delta=huntDelta(h,s);if(!availableSpend(delta,s))throw Error('Недостаточно ресурсов или ожидается синхронизация.');addJournal(s,{id:uuid(),time:Date.now(),kind:'hunt',name:h.name,note:h.note,delta,localHuntId:h.id});s.hunts=s.hunts.filter(x=>x.id!==id);})){refresh();toast('Охота завершена. Ресурсы списаны.');}}catch(e){toast(e.message);}}
 function finishGrowth(id){return finishLinkedTask(id,'growth');}
+// A charge and its recovery record are saved together before any network call.
+// Keep the original card in the model until settlement so a refund restores its position.
+const linkedSending=new Set();
+let syncAfterLinked=false;
+function visibleChoices(items,s=state){
+ return items.filter(g=>!g.taskId||!s.growthRequests[g.taskId]?.chargeId);
+}
+function refundLinked(s,id){
+ const q=s.growthRequests[id];
+ if(!q)return;
+ if(q.chargeId){
+  const charge=s.journal.find(j=>j.id===q.chargeId&&j.taskId===id&&j.kind===q.kind);
+  if(!charge||!rollbackCompletion(s,q.chargeId))throw Error('Не найдена операция для возврата.');
+  charge.refunded=true;
+  const refund=s.journal[s.journal.length-1];
+  refund.name='Возврат: '+q.name;
+  refund.note='Выполнение в Todoist не состоялось. Ресурсы возвращены.';
+ }
+ delete s.growthRequests[id];
+}
+function confirmLinked(s,id,time,eid=null){
+ const q=s.growthRequests[id],t=q.task,j=s.journal.find(x=>x.id===q.chargeId&&x.taskId===id);
+ if(!j)throw Error('Не найдена операция списания для задачи '+q.name);
+ const recurring=t.due?.is_recurring===true;
+ // Link XP and rollback to the original debit, not to a second expense.
+ xpCompletion(s,t,j.id,q.at);
+ if(q.kind==='hunt')s.hunts=s.hunts.filter(h=>h.id!==q.itemId);
+ else{const g=s.growthList.find(x=>x.id===q.itemId);if(g)g.doneAt=time;}
+ if(!recurring){
+  s.nonrec[id]=true;
+  s.active=s.active.filter(x=>x.id!==id);
+  s.taskIndex=s.taskIndex.filter(x=>x.id!==id);
+ }else{
+  s.lastRec[id]=time;
+  if(!eid)j.matchCompletion={from:q.at-2000,to:time+2000};
+ }
+ if(eid)s.seen[eid]=true;
+ delete s.growthRequests[id];
+}
+function consumeLinkedEvent(s,id,time,eid){
+ // A recurring task keeps its ID. Consume only one matching occurrence.
+ if(s.lastRec[id]){
+  const j=s.journal.find(x=>x.taskId===id&&x.matchCompletion&&time>=x.matchCompletion.from&&time<=x.matchCompletion.to);
+  if(j){delete j.matchCompletion;s.seen[eid]=true;s.lastRec[id]=Math.max(time,s.lastRec[id]);return true;}
+ }
+ const q=s.growthRequests[id];
+ if(!q?.chargeId||(q.task.due?.is_recurring&&time<q.at-2000))return false;
+ confirmLinked(s,id,time,eid);
+ return true;
+}
+async function reconcileLinked(s,active,closed){
+ let refunds=0;
+ for(const [id,q] of Object.entries(s.growthRequests)){
+  // Version 88 also saved requests without debiting the balance.
+  const legacy=!q.chargeId;
+  if(legacy&&(s.nonrec[id]||s.journal.some(j=>j.taskId===id&&['hunt','growth'].includes(j.kind)&&j.time>=q.at-2000))){
+   delete s.growthRequests[id];continue;
+  }
+  if(s.pending.some(x=>x.id===id))continue;
+  const task=q.task||s.cache[id], recurring=task?.due?.is_recurring===true;
+  let completed=closed.find(t=>t.id===id&&Number.isFinite(Date.parse(t.completed_at))&&(!recurring||Date.parse(t.completed_at)>=q.at-2000)&&(!t.completed_by_uid||!s.owner||String(t.completed_by_uid)===s.owner));
+  const open=active.get(id);
+  if(!completed&&!open){
+   // A missing task by itself is not evidence that the close request succeeded.
+   let raw;
+   try{raw=await request('/tasks/'+encodeURIComponent(id));}
+   catch(e){if(e.status!==404)continue;raw={is_deleted:true};}
+   if(!raw.is_deleted&&(raw.checked||raw.is_completed||raw.completed_at))completed=normalize(raw);
+   else if(!raw.is_deleted&&String(raw.id)!==id)continue;
+  }
+  if(completed){
+   const at=Date.parse(completed.completed_at)||q.at;
+   if(!legacy)confirmLinked(s,id,at);
+   else{
+    const t=merge(task,completed),ev={id:'linked-'+id+'-'+q.at,object_id:id,event_type:'completed',event_date:new Date(at).toISOString()};
+    applyEvent(s,ev,t);
+    if(recurring){
+     const j=s.journal.find(x=>x.id===keyEvent(ev));
+     if(j)j.matchCompletion={from:at-2000,to:at+2000};
+    }
+    delete s.growthRequests[id];
+   }
+  }else{
+   if(!legacy)refunds++;
+   refundLinked(s,id);
+  }
+ }
+ return refunds;
+}
 async function finishLinkedTask(id,kind){
  if(busy)return toast('Синхронизация завершается.');
  const hunt=kind==='hunt',item=hunt?selectedHunt({id},state):selectedGrowth({id},state);
- const t=item&&(hunt?huntTarget(item):growthTarget(item));
- if(!t||type(t,state)!==kind)return toast('Задача больше не доступна.');const p=pricing(t,state);if(p.error||!availableSpend(p.delta))return toast('Недостаточно ресурсов или ожидается синхронизация.');if(demo){if(hunt)return toast('Подключи Todoist в настройках.');if(transact(s=>{addJournal(s,{id:uuid(),time:Date.now(),kind:'growth',...p.entry,project:projectName(t,s),delta:p.delta});markGrowthDone(s,t,Date.now());s.active=s.active.filter(x=>x.id!==id);})){refresh();toast('Задача выполнена в демонстрации.');}return;}if(!token||!storageOK)return toast('Подключи Todoist в настройках.');if(!confirm('Отметить задачу «'+t.content+'» выполненной в Todoist?'))return;busy=true;renderStatus();let requested=false;try{const raw=await request('/tasks/'+encodeURIComponent(id));const current=normalize(raw);if(raw.checked||raw.is_completed||raw.is_deleted||current?.id!==id||type(current,state)!==kind)throw Error('Задача изменилась в Todoist. Обнови список.');if(current.responsible_uid&&String(current.responsible_uid)!==state.owner)throw Error('Задача назначена другому пользователю.');if(JSON.stringify(current.due??null)!==JSON.stringify(t.due??null))throw Error('Дата задачи изменилась. Обнови список перед выполнением.');const price=pricing(current,state);if(price.error||!availableSpend(price.delta)||JSON.stringify(price.delta)!==JSON.stringify(p.delta))throw Error('Стоимость или доступность изменилась. Обнови список.');const next=copy(state);next.growthRequests[id]={at:Date.now(),name:p.entry.name,kind};if(!persist(next))throw Error(err);requested=true;const r=await fetch(API+'/tasks/'+encodeURIComponent(id)+'/close',{method:'POST',headers:{Authorization:'Bearer '+token,Accept:'application/json'},cache:'no-store',signal:AbortSignal.timeout(25000)});if(!r.ok){const e=new Error('Todoist HTTP '+r.status);e.status=r.status;throw e;}toast('Выполнено в Todoist. Ожидаю подтверждения для списания.');}catch(e){if(requested&&[400,401,403,429].includes(e.status)){const next=copy(state);delete next.growthRequests[id];persist(next);}toast(requested?'Запрос завершился с ошибкой. Проверь Todoist и обнови игру перед повтором.':e.message);}finally{busy=false;refresh();if(token)sync();}}
-function renderChoices(m){if(m==='hunt'){const arr=state.hunts||[];const sorted=arr.map(h=>{const delta=huntDelta(h),missing=delta.map((v,i)=>Math.max(0,-v-state.balance[i]));const t=huntTarget(h),name=growthName(h,t),link=h.link?growthLinkMarkup(h):'';
+ if(!item||growthLocked(item)||linkedSending.has(id))return;
+ const t=hunt?huntTarget(item):growthTarget(item);
+ if(!t||type(t,state)!==kind)return toast('Задача больше не доступна.');
+ const p=pricing(t,state);
+ if(p.error||!availableSpend(p.delta))return toast('Недостаточно ресурсов или требуется уточнение операции.');
+ if(demo){
+  if(hunt)return toast('Подключи Todoist в настройках.');
+  if(transact(s=>{addJournal(s,{id:uuid(),time:Date.now(),kind:'growth',...p.entry,project:projectName(t,s),delta:p.delta});markGrowthDone(s,t,Date.now());s.active=s.active.filter(x=>x.id!==id);})){refresh();toast('Задача выполнена в демонстрации.');}
+  return;
+ }
+ if(!token||!storageOK)return toast('Подключи Todoist в настройках.');
+ if(!confirm('Отметить задачу «'+t.content+'» выполненной в Todoist?'))return;
+ const chargeId='linked:'+uuid(),at=Date.now(),session=token;
+ const own=()=>state.growthRequests[id]?.chargeId===chargeId;
+ let sent=false,accepted=false;
+ linkedSending.add(id);
+ try{
+  const next=copy(state);
+  addJournal(next,{id:chargeId,taskId:id,time:at,kind,...p.entry,project:projectName(t,next),delta:p.delta,priority:5-Number(t.priority),recurring:!!t.due?.is_recurring});
+  next.growthRequests[id]={at,kind,name:p.entry.name,chargeId,itemId:item.id,task:copy(t)};
+  if(!persist(next))throw Error(err);
+  refresh();
+  const raw=await request('/tasks/'+encodeURIComponent(id)),current=normalize(raw);
+  if(!own()||session!==token||demo)throw Error('Подключение изменилось.');
+  if(raw.checked||raw.is_completed||raw.completed_at||raw.is_deleted||current?.id!==id||type(current,state)!==kind)throw Error('Задача изменилась в Todoist. Обнови список.');
+  if(current.responsible_uid&&String(current.responsible_uid)!==state.owner)throw Error('Задача назначена другому пользователю.');
+  if(JSON.stringify(current.due??null)!==JSON.stringify(t.due??null))throw Error('Дата задачи изменилась. Обнови список.');
+  const price=pricing(current,state);
+  if(price.error||JSON.stringify(price.delta)!==JSON.stringify(p.delta))throw Error('Стоимость задачи изменилась. Обнови список.');
+  const signal=AbortSignal.timeout(25000);
+  sent=true;
+  const r=await fetch(API+'/tasks/'+encodeURIComponent(id)+'/close',{method:'POST',headers:{Authorization:'Bearer '+session,Accept:'application/json'},cache:'no-store',signal});
+  if(!r.ok){const e=new Error('Todoist HTTP '+r.status);e.status=r.status;throw e;}
+  accepted=true;
+  if(!own())return;
+  const done=copy(state);
+  confirmLinked(done,id,Date.now());
+  if(!persist(done))throw Error(err);
+  toast('Задача выполнена в Todoist. Ресурсы списаны.');
+ }catch(e){
+  if(!own()){toast(e.message);return;}
+  if(!sent||(!accepted&&e.status>=400&&e.status<500&&e.status!==408)){
+   const failed=copy(state);
+   refundLinked(failed,id);
+   toast(persist(failed)?e.message+' Ресурсы возвращены.':err);
+  }else toast('Игра проверит результат при следующей синхронизации.');
+ }finally{
+  linkedSending.delete(id);
+  refresh();
+  if(!linkedSending.size&&syncAfterLinked){syncAfterLinked=false;sync();}
+ }
+}
+function renderChoices(m){if(m==='hunt'){const arr=visibleChoices(state.hunts||[]);const sorted=arr.map(h=>{const delta=huntDelta(h),missing=delta.map((v,i)=>Math.max(0,-v-state.balance[i]));const t=huntTarget(h),name=growthName(h,t),link=h.link?growthLinkMarkup(h):'';
  const sub=[h.note?.trim()?E(h.note):'',link].filter(Boolean).join(' · ');
- const reason=h.taskId?(!token||demo?'Todoist не подключён':!t||type(t,state)!=='hunt'?'Задача недоступна в Todoist':''):'';
+ const reason=growthLocked(h)?'Проверка задачи':h.taskId?(!token||demo?'Todoist не подключён':!t||type(t,state)!=='hunt'?'Задача недоступна в Todoist':''):'';
  return {h,name,sub,reason,delta,missing,ok:!reason&&availableSpend(delta)};});
  // Preserve the familiar availability sort until the first manual reorder.
  if(state.huntManualOrder!==true)sorted.sort((a,b)=>Number(b.ok)-Number(a.ok));
@@ -1942,14 +2081,14 @@ function renderChoices(m){if(m==='hunt'){const arr=state.hunts||[];const sorted=
  ${choiceAddUI('hunt')}
  <div id="hunt-list">`+(sorted.length?'<div id="hunt-rows">'+sorted.map(({h,name,sub,reason,delta,missing,ok})=>`<article data-hunt-id="${E(h.id)}" class="task hunt-row ${ok?'':'unavailable'}">
  ${arr.length>1?`<button type="button" class="hunt-grip" title="Перетащи или используй ↑ и ↓" aria-label="Переместить «${E(name)}» стрелками вверх и вниз">${dragGripIcon}</button>`:''}
- <div class="hunt-body"><div class="hunt-title"><div class="taskname">${E(name)}</div><button type="button" class="hunt-edit" data-edithunt="${E(h.id)}" ${growthLocked(h)?'disabled':''} title="Изменить задачу" aria-label="Изменить задачу «${E(name)}»">${ico('timeEdit')}</button></div>${sub?`<div class="sub">${sub}</div>`:''}<div class="taskrow">${costs(delta.map(v=>-v))}<span class="${ok?'good':'muted'} small">${ok?'Доступно':reason||E((state.pending.length||Object.keys(state.growthRequests).length)?'Ожидается синхронизация':state.balance.some(v=>v<0)?'Баланс требует пополнения':'Не хватает: '+missing.map((v,i)=>v?NAMES[i]+' '+v:'').filter(Boolean).join(', '))}</span></div><div class="actions"><button class="primary" data-finishhunt="${E(h.id)}" ${ok?'':'disabled'}>Выполнить</button><button data-delhunt="${E(h.id)}" ${growthLocked(h)?'disabled':''}>Удалить</button></div></div></article>`).join('')+'</div>':'<div class="empty">Пока нет охотничьих задач.</div>')+`</div><p class="notice">Связанная задача закрывается в Todoist. После синхронизации игра списывает очки, патроны и ключи по цене из карточки. Вручную добавленные задачи, проекты и разделы отмечаются выполненными только в игре.</p>${yearHistory('hunt')}`;}return renderGrowth();}
+ <div class="hunt-body"><div class="hunt-title"><div class="taskname">${E(name)}</div><button type="button" class="hunt-edit" data-edithunt="${E(h.id)}" ${growthLocked(h)?'disabled':''} title="Изменить задачу" aria-label="Изменить задачу «${E(name)}»">${ico('timeEdit')}</button></div>${sub?`<div class="sub">${sub}</div>`:''}<div class="taskrow">${costs(delta.map(v=>-v))}<span class="${ok?'good':'muted'} small">${ok?'Доступно':reason||E(state.pending.length?'Требуется уточнение':state.balance.some(v=>v<0)?'Баланс требует пополнения':'Не хватает: '+missing.map((v,i)=>v?NAMES[i]+' '+v:'').filter(Boolean).join(', '))}</span></div><div class="actions"><button class="primary" data-finishhunt="${E(h.id)}" ${ok?'':'disabled'}>Выполнить</button><button data-delhunt="${E(h.id)}" ${growthLocked(h)?'disabled':''}>Удалить</button></div></div></article>`).join('')+'</div>':'<div class="empty">Пока нет охотничьих задач.</div>')+`</div><p class="notice">Связанная задача закрывается в Todoist. Игра сразу списывает ресурсы по цене из карточки. Если Todoist отклонит запрос, игра вернёт их. Вручную добавленные задачи, проекты и разделы отмечаются выполненными только в игре.</p>${yearHistory('hunt')}`;}return renderGrowth();}
 function growthCard(g,sortable){
  const t=g.source==='todoist'?growthTarget(g):null;
  const p=g.source==='manual'?{delta:manualGrowthPrice(g,state)}:t?pricing(t,state):{error:'Задача недоступна в Todoist'};
- const ok=!p.error&&availableSpend(p.delta)&&(g.source==='manual'||!!token||demo);
+ const ok=!growthLocked(g)&&!p.error&&availableSpend(p.delta)&&(g.source==='manual'||!!token||demo);
  const name=E(growthName(g,t)),id=E(g.id);
  const sub=[g.note?E(g.note):'',growthLinkMarkup(g)].filter(Boolean).join(' · ');
- const reason=p.error||(state.pending.length||Object.keys(state.growthRequests).length?'Ожидает синхронизации или уточнения':
+ const reason=(growthLocked(g)?'Проверка задачи':p.error)||(state.pending.length?'Требуется уточнение':
   g.source==='todoist'&&!token&&!demo?'Todoist не подключён':'Недостаточно ресурсов');
  return {ok,html:`<article data-growth-id="${id}" class="task hunt-row ${ok?'':'unavailable'}">
   <button type="button" class="hunt-grip" ${sortable?'':'disabled'} title="${sortable?'Перетащи или используй ↑ и ↓':'Для сортировки нужны хотя бы две задачи'}" aria-label="Переместить «${name}» стрелками вверх и вниз">${dragGripIcon}</button>
@@ -1966,7 +2105,7 @@ function choiceTaskCount(n){
  return n+' '+(form==='one'?'задача':form==='few'?'задачи':'задач');
 }
 function renderGrowth(){
- const arr=activeGrowth();
+ const arr=visibleChoices(activeGrowth());
  const order=Array.isArray(state.growthOrder)?new Map(state.growthOrder.map((id,i)=>[id,i])):null;
  if(order)arr.sort((a,b)=>(order.get(a.id)??order.size)-(order.get(b.id)??order.size));
  const rows=arr.map(g=>growthCard(g,arr.length>1));
@@ -1974,7 +2113,7 @@ function renderGrowth(){
  return `<div class="sectionhead" style="--heading:var(--growth)"><h2>Развитие</h2><span class="sub" id="growth-count">${choiceTaskCount(arr.length)}</span></div>
  ${choiceAddUI('growth')}
  <div id="growth-list">
- ${rows.length?`<div id="growth-rows">${rows.map(r=>r.html).join('')}</div>`:'<div class="empty">Пока нет задач развития.</div>'}</div><p class="notice">В список попадают только добавленные тобой задачи. Ручные задачи, проекты и разделы отмечаются выполненными в игре. Проекты и разделы не закрывают свои задачи в Todoist. Связанные отдельные задачи закрываются в Todoist, а списание подтверждается синхронизацией. Если такая задача закрыта в Todoist отдельно, игра также учтёт выполнение.</p>${yearHistory('growth')}`;}
+ ${rows.length?`<div id="growth-rows">${rows.map(r=>r.html).join('')}</div>`:'<div class="empty">Пока нет задач развития.</div>'}</div><p class="notice">В список попадают только добавленные тобой задачи. Ручные задачи, проекты и разделы отмечаются выполненными в игре. Проекты и разделы не закрывают свои задачи в Todoist. Для связанной задачи игра сразу списывает ресурсы и отправляет запрос в Todoist. Если Todoist отклонит запрос, игра вернёт их. Если такая задача закрыта в Todoist отдельно, игра также учтёт выполнение.</p>${yearHistory('growth')}`;}
 
 function clock(ms){const sec=Math.max(0,Math.floor(ms/1000));return [Math.floor(sec/3600),Math.floor(sec%3600/60),sec%60].map(v=>String(v).padStart(2,'0')).join(':');}
 function renderRest(){return `<div class="rest"><span style="color:var(--rest)">${ico('rest')}</span><h2 style="color:var(--rest)">Покой</h2><div class="clock" id="clock">${clock(state.restStart?Date.now()-state.restStart:0)}</div><p class="muted">Время принадлежит тебе.</p><p class="notice">Ресурсы не расходуются.</p></div>`;}
@@ -1988,7 +2127,7 @@ function refresh(){renderResources();renderStatus();if(mode==='time'){const list
 function switchMode(m){if(m===mode)return;if(busy&&(m==='rest'||mode==='rest')){toast('Синхронизация завершается.');return;}if(mode==='rest'&&state.restStart){if(!transact(s=>{const t=Date.now();addJournal(s,{id:uuid(),time:t,name:'Период покоя',kind:'rest',delta:[0,0,0],ms:Math.max(0,t-s.restStart)});s.restStart=null;}))return;}if(m==='rest'&&!state.restStart){if(!transact(s=>{s.restStart=Date.now();}))return;}mode=m;render();}
 async function request(path,params={}){const url=new URL(API+path);for(const [k,v] of Object.entries(params))if(v!==null&&v!==undefined)url.searchParams.set(k,String(v));const r=await fetch(url,{headers:{Authorization:'Bearer '+token,Accept:'application/json'},cache:'no-store',signal:AbortSignal.timeout(25000)});if(!r.ok){const e=new Error('Todoist HTTP '+r.status+(r.status===401?' — проверь API-токен':r.status===429?' — слишком частые запросы':''));e.status=r.status;throw e;}return await r.json();}
 async function pages(path,params={},field='results'){let cursor=null,all=[],seen=new Set();do{const r=await request(path,{...params,limit:100,cursor});const arr=r[field]??r.results??r.items;if(!Array.isArray(arr))throw Error('Неожиданный формат ответа Todoist: '+path);all.push(...arr);cursor=r.next_cursor||null;if(cursor&&seen.has(cursor))throw Error('Повтор курсора Todoist');if(cursor)seen.add(cursor);}while(cursor);return all;}
-async function sync(){if(busy||demo||!token||!storageOK)return;busy=true;err='';renderStatus();const s=copy(state);try{const until=Date.now(),from=Math.max(s.start,(s.cursor||s.start)-DAY);const [projects,active]=await Promise.all([pages('/projects'),pages('/tasks')]);for(const p of projects)s.projects[String(p.id)]={name:p.name,parent_id:p.parent_id?String(p.parent_id):null,color:typeof p.color==='string'?p.color:null};const oldCache=s.cache;const activeNorm=active.map(normalize);const mine=t=>!t.responsible_uid||!s.owner||String(t.responsible_uid)===s.owner;s.taskIndex=activeNorm.filter(mine);s.active=activeNorm.filter(t=>mine(t)&&type(t,s)!=='hunt');const activeMap=new Map(activeNorm.map(t=>[t.id,t]));let events=[],closed=[];for(let a=from;a<until;a+=30*DAY){const b=Math.min(a+30*DAY,until);const since=new Date(a).toISOString(),to=new Date(b).toISOString();const [ev,undo,co]=await Promise.all([pages('/activities',{object_type:'item',event_type:'completed',date_from:since,date_to:to}),pages('/activities',{object_type:'item',event_type:'uncompleted',date_from:since,date_to:to}),pages('/tasks/completed/by_completion_date',{since,until:to},'items')]);events.push(...ev,...undo);closed.push(...co.map(normalize));}
+async function sync(){if(busy||demo||!token||!storageOK)return;if(linkedSending.size){syncAfterLinked=true;return;}busy=true;err='';renderStatus();const s=copy(state);try{const until=Date.now(),from=Math.max(s.start,(s.cursor||s.start)-DAY);const [projects,active]=await Promise.all([pages('/projects'),pages('/tasks')]);for(const p of projects)s.projects[String(p.id)]={name:p.name,parent_id:p.parent_id?String(p.parent_id):null,color:typeof p.color==='string'?p.color:null};const oldCache=s.cache;const activeNorm=active.map(normalize);const mine=t=>!t.responsible_uid||!s.owner||String(t.responsible_uid)===s.owner;s.taskIndex=activeNorm.filter(mine);s.active=activeNorm.filter(t=>mine(t)&&type(t,s)!=='hunt');const activeMap=new Map(activeNorm.map(t=>[t.id,t]));let events=[],closed=[];for(let a=from;a<until;a+=30*DAY){const b=Math.min(a+30*DAY,until);const since=new Date(a).toISOString(),to=new Date(b).toISOString();const [ev,undo,co]=await Promise.all([pages('/activities',{object_type:'item',event_type:'completed',date_from:since,date_to:to}),pages('/activities',{object_type:'item',event_type:'uncompleted',date_from:since,date_to:to}),pages('/tasks/completed/by_completion_date',{since,until:to},'items')]);events.push(...ev,...undo);closed.push(...co.map(normalize));}
 const currentWeek=weekOf(localDay());
 if(s.weeklyWeek!==currentWeek){
  const weekStart=new Date(currentWeek+'T00:00:00').getTime();
@@ -1996,7 +2135,7 @@ if(s.weeklyWeek!==currentWeek){
  const seenClosed=new Set(closed.map(t=>`${t.id}:${t.completed_at||''}`));
  for(const t of allWeekClosed){const k=`${t.id}:${t.completed_at||''}`;if(!seenClosed.has(k)){closed.push(t);seenClosed.add(k);}}
 }
-events=events.filter(e=>['completed','uncompleted'].includes(e.event_type)&&(!s.owner||e.initiator_id==null||String(e.initiator_id)===s.owner)).sort((a,b)=>Date.parse(a.event_date)-Date.parse(b.event_date));for(const e of events){if(s.seen[keyEvent(e)])continue;const id=String(e.object_id);if(e.event_type==='uncompleted'){applyEvent(s,e,null);continue;}let t=eventTask(e,oldCache[id],activeMap.get(id),closed);if(!metaEnough(t,s)){try{t=merge(t,normalize(await request('/tasks/'+encodeURIComponent(id))),t);}catch(ex){if(ex.status!==404&&ex.status!==403)throw ex;}}if(t?.id)s.cache[id]=merge(s.cache[id],t);applyEvent(s,e,t);}for(const t of activeNorm)s.cache[t.id]=merge(s.cache[t.id],t);for(const x of s.pending){if(x.reason==='Не хватает данных Todoist'&&!metaEnough(merge(x.t,s.cache[x.id]),s)){try{s.cache[x.id]=merge(s.cache[x.id],normalize(await request('/tasks/'+encodeURIComponent(x.id))));}catch(ex){if(ex.status!==404&&ex.status!==403)throw ex;}}}resolvePending(s);await resolveXPCounts(s,activeNorm,closed,until);syncWeeklyGoals(s,activeNorm,closed,events,weekOf(localDay()));for(const [id,q] of Object.entries(s.growthRequests||{})){const matched=events.find(e=>e.event_type==='completed'&&String(e.object_id)===id&&Date.parse(e.event_date)>=q.at-2000&&s.seen[keyEvent(e)]&&!s.pending.some(x=>x.eid===keyEvent(e)));if(matched)delete s.growthRequests[id];}s.timeTrack=copy(state.timeTrack);syncMeetingSchedule(s,activeNorm,closed,events,until);s.cursor=until;s.lastSync=Date.now();s.daily=copy(state.daily);if(Array.isArray(state.growthOrder))s.growthOrder=copy(state.growthOrder);const remainingHunts=new Set(s.hunts.map(h=>h.id));s.hunts=copy(state.hunts.filter(h=>remainingHunts.has(h.id)));if(state.huntManualOrder===true)s.huntManualOrder=true;if(state.routines)s.routines=copy(state.routines);settleWeeks(s);if(!persist(s))throw Error(err);status='Обновлено: '+date(s.lastSync);if(mode==='settings'&&!$('content').contains(document.activeElement))render();}catch(e){err=e.name==='TypeError'?'Нет соединения с Todoist. Проверь интернет, VPN и доступ браузера к API. Данные сохранены без изменений.':e.message;console.error('Sync:',e.message);}finally{busy=false;refresh();}}
+events=events.filter(e=>['completed','uncompleted'].includes(e.event_type)&&(!s.owner||e.initiator_id==null||String(e.initiator_id)===s.owner)).sort((a,b)=>Date.parse(a.event_date)-Date.parse(b.event_date));for(const e of events){if(s.seen[keyEvent(e)])continue;const id=String(e.object_id);if(e.event_type==='uncompleted'){applyEvent(s,e,null);continue;}let t=eventTask(e,oldCache[id],activeMap.get(id),closed);if(!s.growthRequests[id]?.chargeId&&!s.nonrec[id]&&!metaEnough(t,s)){try{t=merge(t,normalize(await request('/tasks/'+encodeURIComponent(id))),t);}catch(ex){if(ex.status!==404&&ex.status!==403)throw ex;}}if(t?.id)s.cache[id]=merge(s.cache[id],t);applyEvent(s,e,t);}for(const t of activeNorm)s.cache[t.id]=merge(s.cache[t.id],t);for(const x of s.pending){if(x.reason==='Не хватает данных Todoist'&&!metaEnough(merge(x.t,s.cache[x.id]),s)){try{s.cache[x.id]=merge(s.cache[x.id],normalize(await request('/tasks/'+encodeURIComponent(x.id))));}catch(ex){if(ex.status!==404&&ex.status!==403)throw ex;}}}resolvePending(s);const refunds=await reconcileLinked(s,activeMap,closed);await resolveXPCounts(s,activeNorm,closed,until);syncWeeklyGoals(s,activeNorm,closed,events,weekOf(localDay()));s.timeTrack=copy(state.timeTrack);syncMeetingSchedule(s,activeNorm,closed,events,until);s.cursor=until;s.lastSync=Date.now();s.daily=copy(state.daily);if(Array.isArray(state.growthOrder))s.growthOrder=copy(state.growthOrder);const remainingHunts=new Set(s.hunts.map(h=>h.id));s.hunts=copy(state.hunts.filter(h=>remainingHunts.has(h.id)));if(state.huntManualOrder===true)s.huntManualOrder=true;if(state.routines)s.routines=copy(state.routines);settleWeeks(s);if(!persist(s))throw Error(err);if(refunds)toast('Todoist не закрыл задачу. Ресурсы возвращены.');status='Обновлено: '+date(s.lastSync);if(mode==='settings'&&!$('content').contains(document.activeElement))render();}catch(e){err=e.name==='TypeError'?'Нет соединения с Todoist. Проверь интернет, VPN и доступ браузера к API. Данные сохранены без изменений.':e.message;console.error('Sync:',e.message);}finally{busy=false;refresh();}}
 function schedule(){clearInterval(autoTimer);if(token&&!demo)autoTimer=setInterval(sync,state.cfg.interval*1000);}
 function num(id){const e=$(id);if(!e||!e.value.trim()||!Number.isSafeInteger(Number(e.value)))throw Error('Нужны целые числа.');return Number(e.value);}
 function timeNum(id){const e=$(id);if(!e||e.validity?.badInput)throw Error('Нужны целые числа.');return e.value.trim()===''?0:num(id);}
@@ -2014,7 +2153,7 @@ function saveBalance(){
   addJournal(s,{id:uuid(),time:Date.now(),name:note||'Ручная корректировка ресурсов',kind:'manual',delta,...(xpDelta?{xpDelta}:{})});
  })){render();toast('Баланс сохранён.');}
 }
-function action(a){try{if(a==='addgrowthmanual'){addGrowthManual();return;}if(a==='addhuntlink'){addGrowthLink(true);return;}if(a==='addgrowthlink'){addGrowthLink();return;}if(a.startsWith('time-')){timeAction(a);return;}if(a.startsWith('xp-')||a.startsWith('report-')){reportAction(a);return;}if(a==='sync'){sync();return;}if(a==='export'){exportData();return;}if(a==='more'){journalLimit+=60;render();return;}if(busy){toast('Синхронизация завершается.');return;}if(a==='releasegrowth'){if(!confirm('Сними ожидание только если проверил Todoist и убедился, что выполнение не произошло. Если задача уже закрыта, дождись синхронизации. Продолжить?'))return;if(transact(s=>{s.growthRequests={};})){render();toast('Ожидание снято.');}return;}if(a==='connect'){const v=$('token').value.trim()||token,owner=$('owner').value.trim();if(!v)throw Error('Вставь API-токен.');if(!/^\d+$/.test(owner))throw Error('Укажи числовой ID пользователя.');if(owner!==state.owner&&state.journal.some(j=>j.taskId))throw Error('Нельзя менять владельца после начала учёта. Используй отдельную копию игры.');if(!transact(s=>{s.owner=owner;}))return;localStorage.setItem(TOKEN,v);token=v;err='';schedule();render();sync();return;}if(a==='disconnect'){localStorage.removeItem(TOKEN);token='';err='';schedule();render();return;}if(a==='balance'){saveBalance();return;}if(a==='addhunt'){const name=$('hunt-name').value.trim(),fields=huntFields();if(!name)throw Error('Укажи название задачи охоты.');if(transact(s=>{s.hunts.push({id:uuid(),name,...fields});})){render();toast('Задача охоты добавлена.');}return;}if(a==='config'){const cfg={};for(const [k] of SETTINGS){const v=num('cfg-'+k);if(v<0||(k==='interval'&&v<30)||(['incomeKey','expenseKey'].includes(k)&&v<1))throw Error('Проверь коэффициенты и интервал.');cfg[k]=v;}if(transact(s=>{s.cfg={...s.cfg,...cfg};settleWeeks(s);})){schedule();render();toast('Параметры сохранены.');}return;}if(a==='import'){if(demo)throw Error('Выйди из демонстрации.');$('importFile').click();return;}if(a==='demo'){resetRoutineEdit();if(!demo){demoPrevious=state;demo=true;state=demoData();}else{state=demoPrevious;demoPrevious=null;demo=false;}err='';mode='battle';timeDay=null;timeEditId=null;reportSelection='current';schedule();render();return;}}catch(e){toast(e.message);}}
+function action(a){try{if(a==='addgrowthmanual'){addGrowthManual();return;}if(a==='addhuntlink'){addGrowthLink(true);return;}if(a==='addgrowthlink'){addGrowthLink();return;}if(a.startsWith('time-')){timeAction(a);return;}if(a.startsWith('xp-')||a.startsWith('report-')){reportAction(a);return;}if(a==='sync'){sync();return;}if(a==='export'){exportData();return;}if(a==='more'){journalLimit+=60;render();return;}if(busy){toast('Синхронизация завершается.');return;}if(a==='connect'){const v=$('token').value.trim()||token,owner=$('owner').value.trim();if(!v)throw Error('Вставь API-токен.');if(!/^\d+$/.test(owner))throw Error('Укажи числовой ID пользователя.');if(owner!==state.owner&&state.journal.some(j=>j.taskId))throw Error('Нельзя менять владельца после начала учёта. Используй отдельную копию игры.');if(!transact(s=>{s.owner=owner;}))return;localStorage.setItem(TOKEN,v);token=v;err='';schedule();render();sync();return;}if(a==='disconnect'){localStorage.removeItem(TOKEN);token='';err='';schedule();render();return;}if(a==='balance'){saveBalance();return;}if(a==='addhunt'){const name=$('hunt-name').value.trim(),fields=huntFields();if(!name)throw Error('Укажи название задачи охоты.');if(transact(s=>{s.hunts.push({id:uuid(),name,...fields});})){render();toast('Задача охоты добавлена.');}return;}if(a==='config'){const cfg={};for(const [k] of SETTINGS){const v=num('cfg-'+k);if(v<0||(k==='interval'&&v<30)||(['incomeKey','expenseKey'].includes(k)&&v<1))throw Error('Проверь коэффициенты и интервал.');cfg[k]=v;}if(transact(s=>{s.cfg={...s.cfg,...cfg};settleWeeks(s);})){schedule();render();toast('Параметры сохранены.');}return;}if(a==='import'){if(demo)throw Error('Выйди из демонстрации.');$('importFile').click();return;}if(a==='demo'){resetRoutineEdit();if(!demo){demoPrevious=state;demo=true;state=demoData();}else{state=demoPrevious;demoPrevious=null;demo=false;}err='';mode='battle';timeDay=null;timeEditId=null;reportSelection='current';schedule();render();return;}}catch(e){toast(e.message);}}
 document.addEventListener('toggle',e=>{const d=e.target.closest?.('details[data-daily-group]');if(d)dailyGroupOpen[d.dataset.dailyGroup]=d.open;},true);
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.routine){handleRoutine(b);return;}if(b.dataset.countdownTask){startCountdown(b.dataset.countdownTask);return;}if(b.dataset.action==='countdown-open'){openCountdown();return;}if(b.dataset.action==='countdown-pause'){countdownPauseResume();return;}if(b.dataset.action==='countdown-hide'){hideCountdown();return;}if(b.dataset.action==='countdown-save-time'){saveCountdownTime();return;}if(b.dataset.action==='countdown-delete'){deleteCountdown();return;}if(b.dataset.action==='countdown-complete'){openCountdownConfirm();return;}if(b.dataset.timeReplay){restartTimeEntry(b.dataset.timeReplay);return;}if(b.dataset.timeEdit){editTime(b.dataset.timeEdit);return;}if(b.dataset.timeDelete){deleteTime(b.dataset.timeDelete);return;}if(b.dataset.thriftWeek){answerThrift(b.dataset.thriftWeek,b.dataset.thriftAnswer==='yes');return;}if(b.dataset.rollback){deleteCompletion(b.dataset.rollback);return;}else if(b.dataset.xpResolve){resolveXPManual(b.dataset.xpResolve);return;}else if(b.dataset.xpSkip){skipXP(b.dataset.xpSkip);return;}else if(b.dataset.editgrowth){openTaskEdit(b.dataset.editgrowth,true);}else if(b.dataset.edithunt){openTaskEdit(b.dataset.edithunt);}else if(b.dataset.finishhunt){finishHunt(b.dataset.finishhunt);}else if(b.dataset.finishmanualgrowth){finishManualGrowth(b.dataset.finishmanualgrowth);}else if(b.dataset.delgrowth){removeGrowth(b.dataset.delgrowth);}else if(b.dataset.finishgrowth){finishGrowth(b.dataset.finishgrowth);}else if(b.dataset.daily)completeDaily(b.dataset.daily);else if(b.dataset.mode)switchMode(b.dataset.mode);else if(b.dataset.action)action(b.dataset.action);else if(b.dataset.delhunt){removeHunt(b.dataset.delhunt);}else if(b.dataset.skip&&confirm('Пропустить эту операцию? Она не изменит баланс.')){if(transact(s=>{const x=s.pending.find(x=>x.eid===b.dataset.skip);if(!x)return;s.pending=s.pending.filter(y=>y!==x);if(x.t?.due?.is_recurring!==true)s.nonrec[x.id]=true;addJournal(s,{id:uuid(),time:Date.now(),kind:'skip',name:'Пропущено: '+(x.t?.content||x.id),delta:[0,0,0]});})){render();}}});
 document.addEventListener('toggle',e=>{const m=e.target.dataset?.history;if(m&&e.target.isConnected)historyOpen[m]=e.target.open;},true);
