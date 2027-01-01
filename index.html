@@ -253,58 +253,65 @@ body.routine-dragging,body.routine-dragging *{user-select:none;cursor:grabbing!i
 #huntEditError{font-size:14px;overflow-wrap:anywhere}
 #huntEditForm .actions{margin:0}
 #huntEditForm button{flex:1;padding-inline:8px}
-#growth-add nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:4px;border:1px solid #39434a;border-radius:11px;background:#1a2126;margin:18px 0 19px}
-#growth-add nav button{display:flex;justify-content:center;align-items:center;background:transparent;color:#bec6cd;padding:8px 4px;line-height:1.55;border:1px solid transparent;border-radius:7px;font-size:14px;font-weight:550}
-#growth-add nav svg{margin-right:8px;width:17px;height:17px}
-#growth-add nav button[aria-pressed=true]{color:#a1e2db;border-color:#497c7c;background:#273e42}
-#growth-add input,#growth-add select{border:1px solid var(--line);border-radius:8px;background:#1b2227;display:block;padding:9px 12px;width:100%;height:44px}
-#growth-add input::placeholder{color:#87929c}
-#growth-add :focus-visible{outline:2px solid #7acac5;outline-offset:2px}
-#growth-add select{appearance:none;-webkit-appearance:none;padding-right:34px;text-overflow:ellipsis}
-#growth-add label{display:block;color:#cad0d5;font-size:14px;margin-bottom:6px}
-#growth-add label span{color:#9ba6af;font-size:13px}
-#growth-add .pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
-#growth-add .pair.single{grid-template-columns:1fr}
-#growth-add .grid{display:grid;gap:15px}
-#growth-add .note{grid-template-columns:minmax(0,1fr) 112px}
-#growth-add .select{position:relative}
-#growth-add .select svg{position:absolute;top:14px;right:13px;pointer-events:none;color:var(--muted);height:16px}
-#growth-add #growth-project{padding-left:34px}
-#growth-add #growth-dot{position:absolute;left:13px;top:16px;background:#808b94;width:12px;height:12px;border-radius:4px;pointer-events:none}
-#growth-add hr{margin:20px 0 16px;border:0;border-top:1px solid #3e474f}
-#growth-add .action{margin-top:19px}
-#growth-add .action .primary{flex:none}
-#growth-add .action p{margin:0 0 0 17px;color:var(--muted);font-size:13px;max-width:320px}
+.choice-add nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:4px;border:1px solid #39434a;border-radius:11px;background:#1a2126;margin:18px 0 19px}
+.choice-add nav button{display:flex;justify-content:center;align-items:center;background:transparent;color:#bec6cd;padding:8px 4px;line-height:1.55;border:1px solid transparent;border-radius:7px;font-size:14px;font-weight:550}
+.choice-add nav svg{margin-right:8px;width:17px;height:17px}
+.choice-add nav button[aria-pressed=true]{color:#a1e2db;border-color:#497c7c;background:#273e42}
+.choice-add input,.choice-add select{border:1px solid var(--line);border-radius:8px;background:#1b2227;display:block;padding:9px 12px;width:100%;height:44px}
+.choice-add input::placeholder{color:#87929c}
+.choice-add :focus-visible{outline:2px solid #7acac5;outline-offset:2px}
+.choice-add select{appearance:none;-webkit-appearance:none;padding-right:34px;text-overflow:ellipsis}
+.choice-add label{display:block;color:#cad0d5;font-size:14px;margin-bottom:6px}
+.choice-add label span{color:#9ba6af;font-size:13px}
+.choice-add .pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.choice-add .pair.single{grid-template-columns:1fr}
+.choice-add .grid{display:grid;gap:15px}
+.choice-add .note{grid-template-columns:minmax(0,1fr) 112px}
+.choice-add .select{position:relative}
+.choice-add .select svg{position:absolute;top:14px;right:13px;pointer-events:none;color:var(--muted);height:16px}
+.choice-add .choice-project{padding-left:34px}
+.choice-add .choice-dot{position:absolute;left:13px;top:16px;background:#808b94;width:12px;height:12px;border-radius:4px;pointer-events:none}
+.choice-add hr{margin:20px 0 16px;border:0;border-top:1px solid #3e474f}
+.choice-add .action{margin-top:19px}
+.choice-add .action .primary{flex:none}
+.choice-add .action p{margin:0 0 0 17px;color:var(--muted);font-size:13px;max-width:320px}
 
-#growth-add{padding:21px 23px 22px}
-#growth-add summary{font-size:17px;font-weight:650}
-#growth-add nav button{min-width:0}
-#growth-add nav button:hover:not(:disabled){background:#374049}
-#growth-add nav svg,#growth-add .select svg{stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
-#growth-add .select svg{width:19px}
-#growth-add .grid>*{min-width:0}
-#growth-add .action,#growth-add .price{display:flex;align-items:center}
-#growth-add .price{color:var(--muted);font-size:14px;flex-wrap:wrap;gap:8px 18px}
-#growth-add .costs{font-size:15px}
-#growth-add [hidden],#growth-add:not([data-method="todo"]) .for-todo,#growth-add:not([data-method="manual"]) .for-manual,#growth-add:not([data-method="link"]) .for-link,#growth-add[data-method="link"] .for-name{display:none!important}
-#growth-load,#growth-error,#growth-retry{margin-top:9px;font-size:14px}
-#growth-load{color:var(--muted)}
-#growth-error{color:#f4c2b0;overflow-wrap:anywhere}
-#growth-error a{color:#7acac5}
+.choice-add{padding:21px 23px 22px}
+.choice-add summary{font-size:17px;font-weight:650}
+.choice-add nav button{min-width:0}
+.choice-add nav button:hover:not(:disabled){background:#374049}
+.choice-add nav svg,.choice-add .select svg{stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.choice-add .select svg{width:19px}
+.choice-add .grid>*{min-width:0}
+.choice-add .action,.choice-add .price{display:flex;align-items:center}
+.choice-add .price{color:var(--muted);font-size:14px;flex-wrap:wrap;gap:8px 18px}
+.choice-add .costs{font-size:15px}
+.choice-add [hidden],.choice-add:not([data-method="todo"]) .for-todo,.choice-add:not([data-method="manual"]) .for-manual,.choice-add:not([data-method="link"]) .for-link,.choice-add[data-method="link"] .for-name{display:none!important}
+.choice-load,.choice-error,.choice-retry{margin-top:9px;font-size:14px}
+.choice-load{color:var(--muted)}
+.choice-error{color:#f4c2b0;overflow-wrap:anywhere}
+.choice-error a{color:#7acac5}
 @media(max-width:680px){
- #growth-add{padding:16px 13px}
- #growth-add summary{font-size:16px}
- #growth-add nav button{font-size:13px;line-height:1.25;min-height:74px;padding:6px 1px;flex-direction:column;justify-content:flex-start}
- #growth-add nav svg{margin:0 0 5px;width:18px;height:18px}
- #growth-add nav .end{display:block;white-space:nowrap}
- #growth-add .pair{grid-template-columns:1fr}
- #growth-add .note{grid-template-columns:minmax(0,1fr) 78px;gap:9px}
- #growth-add label span{display:none}
- #growth-add .action{display:block}
- #growth-add .action p{margin:9px 0 0}
- #growth-add .action button{width:100%}
+ .choice-add{padding:16px 13px}
+ .choice-add summary{font-size:16px}
+ .choice-add nav button{font-size:13px;line-height:1.25;min-height:74px;padding:6px 1px;flex-direction:column;justify-content:flex-start}
+ .choice-add nav svg{margin:0 0 5px;width:18px;height:18px}
+ .choice-add nav .end{display:block;white-space:nowrap}
+ .choice-add .pair{grid-template-columns:1fr}
+ .choice-add .note{grid-template-columns:minmax(0,1fr) 78px;gap:9px}
+ .choice-add label span{display:none}
+ .choice-add .action{display:block}
+ .choice-add .action p{margin:9px 0 0}
+ .choice-add .action button{width:100%}
 }
-@media(max-width:390px){#growth-add .note{grid-template-columns:1fr}}
+@media(max-width:390px){.choice-add .note{grid-template-columns:1fr}}
+
+.choice-add .note.hunt-fields{grid-template-columns:minmax(0,1fr) 112px 112px}
+.choice-add .hunt-fields>div{min-width:0}
+@media(max-width:680px){
+ .choice-add .note.hunt-fields{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .choice-add .hunt-fields>div:first-child{grid-column:1/-1}
+}
 </style></head><body><main class="shell"><div class="head"><div><div class="eyebrow">ЛИЧНАЯ СТРАТЕГИЯ</div><h1>Игровая система</h1></div><div class="headtools"><button type="button" class="kitbtn" id="kitBtn" aria-label="Аптечка" title="Аптечка"></button><button type="button" class="kitbtn quicktime" id="quickTimeBtn" aria-label="Запустить таймер" title="Запустить таймер"></button><button type="button" class="kitbtn" id="eveningBtn" title="Завершение дня" aria-label="Завершение дня" aria-haspopup="dialog" aria-controls="eveningReminder"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><defs>
     <linearGradient id="day-night-colors" gradientUnits="userSpaceOnUse" x1="12" y1="2.5" x2="12" y2="21.5">
       <stop offset="50%" stop-color="#F5BC54"/>
@@ -933,15 +940,15 @@ function resolveXPManual(eid){try{
  }catch(e){toast(e.message);}}
 function skipXP(eid){try{const q=state.xpPending.find(x=>x.eid===eid);if(!q)return;const i=state.xpPending.indexOf(q),note=$('xp-note-'+i)?.value.trim()||'';if(!note)throw Error('Укажи причину отказа в награде.');if(!confirm('Не начислять XP за эту операцию?'))return;if(transact(s=>{const x=s.xpPending.find(y=>y.eid===eid);if(!x)return;xpEntry(s,x,0,note,null,'xpSkip');s.xpPending=s.xpPending.filter(y=>y.eid!==eid);})){render();toast('Операция закрыта без XP.');}}catch(e){toast(e.message);}}
 function currentReportBalance(s){return {points:s.balance[0],keys:s.balance[2],xp:s.xp};}
-function reportOperation(j){return {id:String(j.id),dateTime:new Date(j.time).toISOString(),recordedAt:new Date(j.recordedAt||j.time).toISOString(),type:j.kind,taskId:j.taskId?String(j.taskId):null,completionId:j.completionId||((j.kind==='battle'||j.kind==='growth')&&j.taskId?String(j.id):null),completedAt:j.completedAt?new Date(j.completedAt).toISOString():((j.kind==='battle'||j.kind==='growth')&&j.taskId?new Date(j.time).toISOString():null),name:j.name,project:j.project||'',comment:j.note||(j.kind==='manual'||j.kind==='external'||j.kind==='xpManual'?j.name:''),delta:{points:j.delta[0],keys:j.delta[2],xp:j.xpDelta||0},special:j.special||null,subtasks:j.subtasks??null,milestone:j.milestone||0,...(j.kind==='rollback'?{reversesCompletion:j.reversesCompletion,reversesIds:j.reversesIds}: {})};}
-function pendingReport(s){return [...s.pending.map(q=>({id:'pending:resource:'+q.eid,dateTime:new Date(q.time).toISOString(),type:'pending_resources',taskId:q.id,name:q.t?.content||q.id,reason:q.reason,delta:{points:0,keys:0,xp:0}})),...s.xpPending.map(q=>({id:'pending:xp:'+q.eid,dateTime:new Date(q.time).toISOString(),type:'pending_xp',taskId:q.taskId,name:q.name,reason:q.reason,proposedXP:q.proposed??null,delta:{points:0,keys:0,xp:0}})),...Object.entries(s.growthRequests||{}).map(([id,q])=>({id:'pending:growth:'+id+':'+q.at,dateTime:new Date(q.at).toISOString(),type:'pending_growth',taskId:id,name:q.name,reason:'Ожидается подтверждение Todoist',delta:{points:0,keys:0,xp:0}}))];}
+function reportOperation(j){return {id:String(j.id),dateTime:new Date(j.time).toISOString(),recordedAt:new Date(j.recordedAt||j.time).toISOString(),type:j.kind,taskId:j.taskId?String(j.taskId):null,completionId:j.completionId||((j.kind==='battle'||j.kind==='growth'||j.kind==='hunt')&&j.taskId?String(j.id):null),completedAt:j.completedAt?new Date(j.completedAt).toISOString():((j.kind==='battle'||j.kind==='growth'||j.kind==='hunt')&&j.taskId?new Date(j.time).toISOString():null),name:j.name,project:j.project||'',comment:j.note||(j.kind==='manual'||j.kind==='external'||j.kind==='xpManual'?j.name:''),delta:{points:j.delta[0],keys:j.delta[2],xp:j.xpDelta||0},special:j.special||null,subtasks:j.subtasks??null,milestone:j.milestone||0,...(j.kind==='rollback'?{reversesCompletion:j.reversesCompletion,reversesIds:j.reversesIds}: {})};}
+function pendingReport(s){return [...s.pending.map(q=>({id:'pending:resource:'+q.eid,dateTime:new Date(q.time).toISOString(),type:'pending_resources',taskId:q.id,name:q.t?.content||q.id,reason:q.reason,delta:{points:0,keys:0,xp:0}})),...s.xpPending.map(q=>({id:'pending:xp:'+q.eid,dateTime:new Date(q.time).toISOString(),type:'pending_xp',taskId:q.taskId,name:q.name,reason:q.reason,proposedXP:q.proposed??null,delta:{points:0,keys:0,xp:0}})),...Object.entries(s.growthRequests||{}).map(([id,q])=>({id:'pending:'+(q.kind||'growth')+':'+id+':'+q.at,dateTime:new Date(q.at).toISOString(),type:q.kind==='hunt'?'pending_hunt':'pending_growth',taskId:id,name:q.name,reason:'Ожидается подтверждение Todoist',delta:{points:0,keys:0,xp:0}}))];}
 function buildReport(s,now=Date.now()){
  const last=s.reports[s.reports.length-1],base=last?{time:Date.parse(last.to),index:last.endIndex,balance:last.end}:s.reportBase;
  const operations=s.journal.slice(base.index).map(reportOperation),end=currentReportBalance(s),income={points:0,keys:0,xp:0},expense={points:0,keys:0,xp:0},specialCounts=Object.fromEntries(xpSpecials().map(a=>[a.id,0]));
  for(const o of operations){for(const k of Object.keys(income)){if(o.delta[k]>=0)income[k]+=o.delta[k];else expense[k]-=o.delta[k];}if(o.special&&o.delta.xp>0&&o.type!=='rollback')specialCounts[o.special]++;if(o.special&&o.type==='rollback'&&o.delta.xp<0)specialCounts[o.special]--;}
  return {schema:'personal-game-report',version:1,id:null,from:new Date(base.time).toISOString(),to:new Date(now).toISOString(),startIndex:base.index,endIndex:s.journal.length,start:copy(base.balance),end,income,expense,specialCounts,operations,pending:pendingReport(s),lastSync:s.lastSync?new Date(s.lastSync).toISOString():null};
 }
-function reportTasks(r){const map=new Map(),cancelled=new Set(r.operations.filter(o=>o.type==='rollback').map(o=>o.reversesCompletion));for(const o of r.operations){if(cancelled.has(o.completionId||o.id))continue;if(['hunt','growth'].includes(o.type)&&!o.taskId){map.set(o.id,{name:o.name,project:o.type==='hunt'?'Охота':'Развитие',delta:copy(o.delta),xpKnown:true,completedAt:o.dateTime});continue;}if(!o.taskId||!o.completionId||!['battle','growth','xp','xpSkip'].includes(o.type))continue;const k=o.completionId;let t=map.get(k);if(!t){t={name:o.name,project:o.project,taskId:o.taskId,delta:{points:0,keys:0,xp:0},xpKnown:false,completedAt:o.completedAt};map.set(k,t);}for(const n of Object.keys(t.delta))t.delta[n]+=o.delta[n];if(o.type==='xp'||o.type==='xpSkip')t.xpKnown=true;}for(const t of map.values()){t.late=!!t.completedAt&&Date.parse(t.completedAt)<Date.parse(r.from);if(!t.xpKnown&&!r.pending.some(q=>q.type==='pending_xp'&&q.taskId===t.taskId))t.xpKnown=true;}return [...map.values()];}
+function reportTasks(r){const map=new Map(),cancelled=new Set(r.operations.filter(o=>o.type==='rollback').map(o=>o.reversesCompletion));for(const o of r.operations){if(cancelled.has(o.completionId||o.id))continue;if(['hunt','growth'].includes(o.type)&&!o.taskId){map.set(o.id,{name:o.name,project:o.type==='hunt'?'Охота':'Развитие',delta:copy(o.delta),xpKnown:true,completedAt:o.dateTime});continue;}if(!o.taskId||!o.completionId||!['battle','growth','hunt','xp','xpSkip'].includes(o.type))continue;const k=o.completionId;let t=map.get(k);if(!t){t={name:o.name,project:o.project,taskId:o.taskId,delta:{points:0,keys:0,xp:0},xpKnown:false,completedAt:o.completedAt};map.set(k,t);}for(const n of Object.keys(t.delta))t.delta[n]+=o.delta[n];if(o.type==='xp'||o.type==='xpSkip')t.xpKnown=true;}for(const t of map.values()){t.late=!!t.completedAt&&Date.parse(t.completedAt)<Date.parse(r.from);if(!t.xpKnown&&!r.pending.some(q=>q.type==='pending_xp'&&q.taskId===t.taskId))t.xpKnown=true;}return [...map.values()];}
 let reportSelection='current';
 function selectedReport(){return reportSelection==='current'?buildReport(state):state.reports.find(r=>r.id===reportSelection)||buildReport(state);}
 function reportDate(iso){return date(Date.parse(iso));}
@@ -965,21 +972,42 @@ async function reportAction(a){try{
 
 function fresh(){return initXP({version:1,start:dayStart(),daily:dailyFor({}),economy:2,expenses:{},weekGoals:{},weekAwards:{},weeklyTasks:[],weeklyWeek:null,growthRequests:{},cursor:0,owner:'744453',cfg:{...DEFAULT},balance:[0,0,0],journal:[],seen:{},nonrec:{},lastRec:{},undo:{},pending:[],categories:{},projects:{},cache:{},active:[],taskIndex:[],hunts:[],restStart:null,lastSync:0});}
 let state,token='',storageOK=true,storedRaw=null,mode='battle',busy=false,status='',err='',toastTimer,autoTimer,journalLimit=60,demo=false,demoPrevious=null;const historyOpen={hunt:false,growth:false};
-function validate(s){if(!s||s.version!==1||!Number.isFinite(s.start)||!Array.isArray(s.balance)||s.balance.length!==3||!s.balance.every(Number.isSafeInteger)||!Array.isArray(s.journal)||!Array.isArray(s.pending)||!Array.isArray(s.active)||!['seen','nonrec','lastRec','undo','categories','projects','cache','cfg'].every(k=>s[k]&&typeof s[k]==='object'&&!Array.isArray(s[k])))throw Error('Неверный формат сохранения.');if(!Array.isArray(s.hunts))s.hunts=[];if(!Array.isArray(s.taskIndex))s.taskIndex=Array.isArray(s.active)?copy(s.active):[];if(!Array.isArray(s.weeklyTasks))s.weeklyTasks=[];if(s.weeklyWeek!==null&&s.weeklyWeek!==undefined&&!validDay(s.weeklyWeek))s.weeklyWeek=null;s.weeklyTasks=s.weeklyTasks.filter(x=>x&&x.id!=null&&typeof x.content==='string').map(x=>({id:String(x.id),content:x.content,project:String(x.project||''),done:!!x.done,completedAt:x.completedAt||null}));if(!s.growthRequests||typeof s.growthRequests!=='object'||Array.isArray(s.growthRequests))s.growthRequests={};if(s.routines!==undefined)s.routines=readRoutines(s.routines);s.daily=dailyFor(s);if(s.economy!==2){s.cfg={...s.cfg,p1:4,p2:3,p3:2,p4:1};s.economy=2;}for(const k of ['expenses','weekGoals','weekAwards'])if(!s[k]||typeof s[k]!=='object'||Array.isArray(s[k]))s[k]={};for(const [d,v] of Object.entries(s.expenses))if(!validDay(d)||!v||!Number.isSafeInteger(v.total)||!Number.isSafeInteger(v.excluded)||v.total<0||v.excluded<0||v.excluded>v.total)throw Error('Неверные данные расходов.');for(const [d,v] of Object.entries(s.weekGoals))if(!validDay(d)||weekOf(d)!==d||!v||!Number.isSafeInteger(v.total)||!Number.isSafeInteger(v.done)||v.total<0||v.done<0||v.done>v.total)throw Error('Неверные данные недельных целей.');for(const [k,v] of Object.entries(s.weekAwards))if(!v||!Number.isSafeInteger(v.face)||v.face<0||![0,v.face].includes(v.credited))throw Error('Неверная запись недельного бонуса.');if(new Date(s.start).toDateString()===new Date(dayStart()).toDateString()&&s.start>dayStart())s.start=dayStart();for(const k of Object.keys(DEFAULT)){const v=s.cfg[k]??DEFAULT[k];if(!Number.isSafeInteger(v)||v<0||(['interval','incomeKey','expenseKey'].includes(k)&&v<1))throw Error('Неверный коэффициент: '+k);s.cfg[k]=v;}if(s.cfg.interval<30)s.cfg.interval=30;if(!s.journal.every(j=>j&&Number.isFinite(j.time)&&Array.isArray(j.delta)&&j.delta.length===3&&j.delta.every(Number.isSafeInteger)))throw Error('Неверные записи журнала.');s.hunts=s.hunts.filter(h=>h&&typeof h.name==='string'&&Number.isSafeInteger(Number(h.ammo))&&Number(h.ammo)>=0&&Number.isSafeInteger(Number(h.keys||0))&&Number(h.keys||0)>=0).map(h=>({id:String(h.id||uuid()),name:h.name.trim(),ammo:Number(h.ammo),keys:Number(h.keys||0),note:String(h.note||'')}));s.restStart=null;return initXP(s);}
+function validate(s){if(!s||s.version!==1||!Number.isFinite(s.start)||!Array.isArray(s.balance)||s.balance.length!==3||!s.balance.every(Number.isSafeInteger)||!Array.isArray(s.journal)||!Array.isArray(s.pending)||!Array.isArray(s.active)||!['seen','nonrec','lastRec','undo','categories','projects','cache','cfg'].every(k=>s[k]&&typeof s[k]==='object'&&!Array.isArray(s[k])))throw Error('Неверный формат сохранения.');if(!Array.isArray(s.hunts))s.hunts=[];if(!Array.isArray(s.taskIndex))s.taskIndex=Array.isArray(s.active)?copy(s.active):[];if(!Array.isArray(s.weeklyTasks))s.weeklyTasks=[];if(s.weeklyWeek!==null&&s.weeklyWeek!==undefined&&!validDay(s.weeklyWeek))s.weeklyWeek=null;s.weeklyTasks=s.weeklyTasks.filter(x=>x&&x.id!=null&&typeof x.content==='string').map(x=>({id:String(x.id),content:x.content,project:String(x.project||''),done:!!x.done,completedAt:x.completedAt||null}));if(!s.growthRequests||typeof s.growthRequests!=='object'||Array.isArray(s.growthRequests))s.growthRequests={};if(s.routines!==undefined)s.routines=readRoutines(s.routines);s.daily=dailyFor(s);if(s.economy!==2){s.cfg={...s.cfg,p1:4,p2:3,p3:2,p4:1};s.economy=2;}for(const k of ['expenses','weekGoals','weekAwards'])if(!s[k]||typeof s[k]!=='object'||Array.isArray(s[k]))s[k]={};for(const [d,v] of Object.entries(s.expenses))if(!validDay(d)||!v||!Number.isSafeInteger(v.total)||!Number.isSafeInteger(v.excluded)||v.total<0||v.excluded<0||v.excluded>v.total)throw Error('Неверные данные расходов.');for(const [d,v] of Object.entries(s.weekGoals))if(!validDay(d)||weekOf(d)!==d||!v||!Number.isSafeInteger(v.total)||!Number.isSafeInteger(v.done)||v.total<0||v.done<0||v.done>v.total)throw Error('Неверные данные недельных целей.');for(const [k,v] of Object.entries(s.weekAwards))if(!v||!Number.isSafeInteger(v.face)||v.face<0||![0,v.face].includes(v.credited))throw Error('Неверная запись недельного бонуса.');if(new Date(s.start).toDateString()===new Date(dayStart()).toDateString()&&s.start>dayStart())s.start=dayStart();for(const k of Object.keys(DEFAULT)){const v=s.cfg[k]??DEFAULT[k];if(!Number.isSafeInteger(v)||v<0||(['interval','incomeKey','expenseKey'].includes(k)&&v<1))throw Error('Неверный коэффициент: '+k);s.cfg[k]=v;}if(s.cfg.interval<30)s.cfg.interval=30;if(!s.journal.every(j=>j&&Number.isFinite(j.time)&&Array.isArray(j.delta)&&j.delta.length===3&&j.delta.every(Number.isSafeInteger)))throw Error('Неверные записи журнала.');s.hunts=s.hunts.filter(h=>h&&typeof h.name==='string'&&Number.isSafeInteger(Number(h.ammo))&&Number(h.ammo)>=0&&Number.isSafeInteger(Number(h.keys||0))&&Number(h.keys||0)>=0).map(h=>({id:String(h.id||uuid()),name:h.name.trim(),ammo:Number(h.ammo),keys:Number(h.keys||0),note:String(h.note||''),...huntReference(h)}));s.restStart=null;return initXP(s);}
 try{storedRaw=localStorage.getItem(STORE);state=storedRaw?validate(JSON.parse(storedRaw)):fresh();token=localStorage.getItem(TOKEN)||'';}catch(e){storageOK=false;state=fresh();err='Не удалось прочитать локальное сохранение. Игровые данные не будут перезаписаны: '+e.message;}
 function persist(next=state){trimTimeEntries(next);if(demo){state=next;return true;}if(!storageOK){err='Локальное сохранение недоступно. Экспортируй резервную копию перед выходом.';return false;}try{if(localStorage.getItem(STORE)!==storedRaw)throw Error('Сохранение изменилось в другой вкладке. Закрой её и обнови страницу.');const raw=JSON.stringify(next);localStorage.setItem(STORE,raw);storedRaw=raw;state=next;return true;}catch(e){err='Не удалось сохранить данные: '+e.message;return false;}}
-if(storageOK&&(!storedRaw||JSON.parse(storedRaw).daily?.evening?.cycle!==state.daily.evening.cycle||!JSON.parse(storedRaw).xpVersion||JSON.parse(storedRaw).thriftStartWeek!==state.thriftStartWeek||!JSON.parse(storedRaw).timeTrack||!Array.isArray(JSON.parse(storedRaw).growthList)||!Number.isFinite(JSON.parse(storedRaw).growthStart)||JSON.stringify(JSON.parse(storedRaw).timeTrack.entries)!==JSON.stringify(state.timeTrack.entries)))persist();
+if(storageOK&&(!storedRaw||JSON.parse(storedRaw).daily?.evening?.cycle!==state.daily.evening.cycle||!JSON.parse(storedRaw).xpVersion||JSON.parse(storedRaw).thriftStartWeek!==state.thriftStartWeek||!JSON.parse(storedRaw).timeTrack||!Array.isArray(JSON.parse(storedRaw).growthList)||JSON.stringify(JSON.parse(storedRaw).timeTrack.entries)!==JSON.stringify(state.timeTrack.entries)))persist();
 function transact(fn){if(busy){toast('Дождись завершения синхронизации.');return false;}const next=copy(state);fn(next);if(!persist(next)){renderStatus();return false;}return true;}
 function toast(msg){$('toast').textContent=msg;$('toast').style.display='block';clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').style.display='none',3500);}
 function labels(t){return Array.isArray(t.labels)?t.labels.map(x=>String(x).replace(/\uFE0F/g,'').trim()):[];}
 function initGrowth(s){
  if(!Array.isArray(s.growthList))s.growthList=[];
- if(!Number.isFinite(s.growthStart))s.growthStart=Date.now();
  s.growthList=s.growthList.filter(g=>g&&typeof g.id==='string'&&typeof g.name==='string'&&Number.isFinite(g.addedAt)&&['manual','todoist'].includes(g.source)&&(g.source==='todoist'?typeof g.taskId==='string':Number.isSafeInteger(g.keys)&&g.keys>=0));
  return s;
 }
+function huntReference(h){
+ if(!h.link)return {};
+ const ref=growthLink(h.link);
+ if(ref.kind==='task'){
+  if(h.source!=='todoist'||h.taskId!==ref.id||!Number.isFinite(h.addedAt))throw Error('Проверь ссылку на задачу охоты в резервной копии.');
+  return {source:'todoist',taskId:ref.id,link:ref.url,addedAt:h.addedAt,...(h.localName?{localName:String(h.localName)}:{})};
+ }
+ return {source:'manual',targetKind:ref.kind,targetId:ref.id,link:ref.url,addedAt:h.addedAt};
+}
+function selectedHunt(t,s,time=Date.now()){
+ return (s.hunts||[]).find(h=>h.source==='todoist'&&h.taskId===String(t.id)&&h.addedAt<=time);
+}
+function huntTarget(h,s=state){return h.taskId?(s.taskIndex||[]).find(t=>String(t.id)===h.taskId):null;}
 function selectedGrowth(t,s,time=Date.now()){return (s.growthList||[]).find(g=>g.source==='todoist'&&g.taskId===String(t.id)&&g.addedAt<=time&&(!g.removedAt||time<g.removedAt)&&(!g.doneAt||time<=g.doneAt));}
-function type(t,s=state,time=Date.now()){const l=labels(t),h=l.includes('🎯'),req=s.growthRequests?.[String(t.id)],legacyReq=!!req&&!(s.growthList||[]).some(x=>x.taskId===String(t.id))&&time>=req.at-2000,g=!!selectedGrowth(t,s,time)||legacyReq||(time<s.growthStart&&l.includes('🚀'));return h&&g?'conflict':h?'hunt':g?'growth':'battle';}
+function type(t,s=state,time=Date.now()){
+ // Only explicit links and previously requested completions affect the task category.
+ const hunt=selectedHunt(t,s,time),growth=selectedGrowth(t,s,time);
+ if(hunt&&growth)return 'conflict';
+ if(hunt)return 'hunt';
+ if(growth)return 'growth';
+ const id=String(t.id),req=s.growthRequests?.[id];
+ const legacyReq=req&&req.kind!=='hunt'&&time>=req.at-2000&&!(s.growthList||[]).some(x=>x.taskId===id);
+ return legacyReq?'growth':'battle';
+}
 function markGrowthDone(s,t,time){const g=selectedGrowth(t,s,time);if(g&&!g.doneAt)g.doneAt=time;}
 function growthLink(value){
  let u;try{u=new URL(String(value).trim());}catch{throw Error('Вставь ссылку на задачу, раздел или проект Todoist.');}
@@ -1010,71 +1038,74 @@ function growthLocked(g,s=state){
 function manualGrowthPrice(g,s){return growthDelta(s,g.keys);}
 function finishManualGrowth(id){try{if(transact(s=>{const g=activeGrowth(s).find(x=>x.id===id&&x.source==='manual');if(!g)throw Error('Задача больше не доступна.');const delta=manualGrowthPrice(g,s);if(!availableSpend(delta,s))throw Error('Недостаточно ресурсов или ожидается синхронизация.');const now=Date.now();addJournal(s,{id:'growth-local:'+g.id,time:now,kind:'growth',name:g.name,project:'Развитие',delta,note:g.note||''});g.doneAt=now;})){render();toast('Задача развития выполнена. Ресурсы списаны.');}}catch(e){toast(e.message);}}
 function removeGrowth(id){try{if(!confirm('Убрать задачу из развития? Todoist не изменится.'))return;if(transact(s=>{const g=activeGrowth(s).find(x=>x.id===id);if(!g)return;if(g.taskId&&(s.growthRequests[g.taskId]||s.pending.some(x=>x.id===g.taskId)))throw Error('Сначала разреши ожидающую операцию.');g.removedAt=Date.now();})){render();toast('Задача убрана из развития.');}}catch(e){toast(e.message);}}
-function growthAddUI(){
+function choiceAddUI(area){
+ const hunt=area==='hunt',where=hunt?'«Охоте»':'«Развитии»';
  const direct=!!token&&!demo;
  const tab=kind=>String(kind===(direct?'todo':'manual'));
- return `<details class="task hunt-add" id="growth-add" data-method="${direct?'todo':'manual'}">
- <summary>Добавить задачу развития</summary>
+ return `<details class="task hunt-add choice-add" data-area="${area}" id="${area}-add" data-method="${direct?'todo':'manual'}">
+ <summary>${hunt?'Добавить охотничью задачу':'Добавить задачу развития'}</summary>
  <nav aria-label="Способ добавления">
-<button type="button" data-growth-method="manual" aria-pressed="${tab('manual')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m16 3 5 5M4 20l4-1L21 6l-3-3L5 16z"/></svg>Вручную</button>
-<button type="button" data-growth-method="todo" aria-pressed="${tab('todo')}"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="1" width="22" height="22" rx="5" fill="#e55b50" stroke="none"/><path d="m3 6 5 2.8 12-6M3 11l5 2.8 12-6M3 16l5 2.8 12-6" stroke="white" stroke-width="1.7"/></svg><span>Создать <span class="end">в Todoist</span></span></button>
-<button type="button" data-growth-method="link" aria-pressed="${tab('link')}"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="1" width="22" height="22" rx="5" fill="#65788d" stroke="none"/><path d="m3 6 5 2.8 12-6M3 11l5 2.8 12-6M3 16l5 2.8 12-6" stroke="white" stroke-width="1.7"/></svg><span>По ссылке <span class="end">из Todoist</span></span></button>
+<button type="button" data-${area}-method="manual" aria-pressed="${tab('manual')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m16 3 5 5M4 20l4-1L21 6l-3-3L5 16z"/></svg>Вручную</button>
+<button type="button" data-${area}-method="todo" aria-pressed="${tab('todo')}"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="1" width="22" height="22" rx="5" fill="#e55b50" stroke="none"/><path d="m3 6 5 2.8 12-6M3 11l5 2.8 12-6M3 16l5 2.8 12-6" stroke="white" stroke-width="1.7"/></svg><span>Создать <span class="end">в Todoist</span></span></button>
+<button type="button" data-${area}-method="link" aria-pressed="${tab('link')}"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="1" width="22" height="22" rx="5" fill="#65788d" stroke="none"/><path d="m3 6 5 2.8 12-6M3 11l5 2.8 12-6M3 16l5 2.8 12-6" stroke="white" stroke-width="1.7"/></svg><span>По ссылке <span class="end">из Todoist</span></span></button>
 </nav>
  <div class="grid">
-  <div class="for-name"><label for="growth-name">Название задачи</label><input id="growth-name" type="text" placeholder="Название задачи"></div>
+  <div class="for-name"><label for="${area}-name">Название задачи</label><input id="${area}-name" type="text" placeholder="Название задачи"></div>
   <div class="for-todo">
-   <div class="pair single" id="growth-place">
-    <div><label for="growth-project">Проект Todoist</label><div class="select"><select id="growth-project" disabled><option value="">Выбери проект</option></select><i id="growth-dot"></i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg></div></div>
-    <div id="growth-section-box" hidden><label for="growth-section">Раздел</label><div class="select"><select id="growth-section" disabled></select><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg></div></div>
+   <div class="pair single" id="${area}-place">
+    <div><label for="${area}-project">Проект Todoist</label><div class="select"><select id="${area}-project" class="choice-project" disabled><option value="">Выбери проект</option></select><i id="${area}-dot" class="choice-dot"></i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg></div></div>
+    <div id="${area}-section-box" hidden><label for="${area}-section">Раздел</label><div class="select"><select id="${area}-section" disabled></select><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg></div></div>
    </div>
-   <div id="growth-load" role="status" hidden></div>
-   <button id="growth-retry" type="button" hidden>Повторить загрузку</button>
-  </div>
-  <div class="pair note for-name">
-   <div><label for="growth-note">Комментарий <span>(необязательно)</span></label><input id="growth-note" type="text" placeholder="Комментарий для игры"></div>
-   <div><label for="growth-keys">Ключи</label><input id="growth-keys" type="number" step="1" min="0" value="0"></div>
+   <div id="${area}-load" class="choice-load" role="status" hidden></div>
+   <button id="${area}-retry" class="choice-retry" type="button" hidden>Повторить загрузку</button>
   </div>
   <div class="for-link grid">
-   <div><label for="growth-link">Ссылка Todoist</label><input id="growth-link" type="url" placeholder="Ссылка на проект, раздел или задачу"></div>
-   <div><label for="growth-link-keys">Ключи для проекта или раздела</label><input id="growth-link-keys" type="number" min="0" step="1" value="0"></div>
+   <div><label for="${area}-link">Ссылка Todoist</label><input id="${area}-link" type="url" placeholder="Ссылка на проект, раздел или задачу"></div>
+   ${hunt?'':`<div><label for="${area}-link-keys">Ключи для проекта или раздела</label><input id="${area}-link-keys" type="number" min="0" step="1" value="0"></div>`}
+  </div>
+  <div class="pair note ${hunt?'hunt-fields':'for-name'}">
+   <div><label for="${area}-note">Комментарий <span>(необязательно)</span></label><input id="${area}-note" type="text" placeholder="Комментарий для игры"></div>
+   ${hunt?`<div><label for="hunt-ammo">Патроны</label><input id="hunt-ammo" type="number" step="1" min="0" value="1"></div>`:''}
+   <div><label for="${area}-keys">Ключи</label><input id="${area}-keys" type="number" step="1" min="0" value="0"></div>
   </div>
  </div>
  <hr>
- <div class="for-name price">При выполнении спишется <div id="growth-cost">${costs([state.cfg.growth,GROWTH_AMMO,0],false,true)}</div></div>
- <div class="action for-manual"><button type="button" class="primary" data-action="addgrowthmanual">Добавить вручную</button><p>Задача появится только в «Развитии».</p></div>
- <div class="action for-todo"><button type="button" class="primary" id="growth-create" disabled>Создать задачу</button><p>В «Развитии» появится карточка со ссылкой «Открыть в Todoist».</p></div>
- <div class="action for-link"><button type="button" class="primary" data-action="addgrowthlink">Добавить по ссылке</button><p>Для задачи игра берёт ключи из описания в Todoist, пока ты не изменишь их в карточке.</p></div>
- <div class="for-todo" role="alert" id="growth-error" hidden></div>
+ <div class="${hunt?'':'for-name '}price">При выполнении спишется <div id="${area}-cost">${costs([state.cfg[area],hunt?1:GROWTH_AMMO,0],false,true)}</div></div>
+ <div class="action for-manual"><button type="button" class="primary" data-action="${hunt?'addhunt':'addgrowthmanual'}">Добавить вручную</button><p>Задача появится только в ${where}.</p></div>
+ <div class="action for-todo"><button type="button" class="primary" id="${area}-create" disabled>Создать задачу</button><p>В ${where} появится карточка со ссылкой «Открыть в Todoist».</p></div>
+ <div class="action for-link"><button type="button" class="primary" data-action="${hunt?'addhuntlink':'addgrowthlink'}">Добавить по ссылке</button><p>${hunt?'Укажи стоимость в игре. Проект или раздел останется открытым в Todoist.':'Для задачи игра берёт ключи из описания в Todoist, пока ты не изменишь их в карточке.'}</p></div>
+ <div class="for-todo choice-error" role="alert" id="${area}-error" hidden></div>
  </details>`;
 }
-function growthStatus(text,retry=false){
- const el=$('growth-load');
+function choiceField(part){return $(mode+'-'+part);}
+function choiceStatus(text,retry=false){
+ const el=choiceField('load');
  el.textContent=text;el.hidden=!text;
- $('growth-retry').hidden=!retry;
+ choiceField('retry').hidden=!retry;
 }
-function growthSetMethod(kind){
- const box=$('growth-add');
+function setChoiceMethod(kind){
+ const box=choiceField('add');
  if(!box||box.dataset.sending)return;
  box.dataset.method=kind;
- for(const b of box.querySelectorAll('[data-growth-method]'))b.setAttribute('aria-pressed',String(b.dataset.growthMethod===kind));
- if(kind==='todo'&&box.open&&!box.dataset.loaded)loadGrowthOptions();
+ for(const b of box.querySelectorAll('[data-growth-method],[data-hunt-method]'))b.setAttribute('aria-pressed',String((b.dataset.growthMethod||b.dataset.huntMethod)===kind));
+ if(kind==='todo'&&box.open&&!box.dataset.loaded)loadChoiceOptions();
 }
 // Load active projects on demand. A late response cannot change a different project's sections.
-async function loadGrowthOptions(sections=false){
- const box=$('growth-add'),project=$('growth-project'),section=$('growth-section');
+async function loadChoiceOptions(sections=false){
+ const box=choiceField('add'),project=choiceField('project'),section=choiceField('section');
  if(!box||box.dataset.sending)return;
  const generation=box.loadGeneration=(box.loadGeneration||0)+1;
  const current=()=>box.isConnected&&generation===box.loadGeneration;
- $('growth-create').disabled=true;
- $('growth-error').hidden=true;
+ choiceField('create').disabled=true;
+ choiceField('error').hidden=true;
  section.disabled=true;section.textContent='';
- $('growth-section-box').hidden=true;$('growth-place').classList.add('single');
+ choiceField('section-box').hidden=true;choiceField('place').classList.add('single');
  delete box.dataset.ready;
- if(!token||demo){growthStatus('Для создания задач подключи Todoist в настройках игры.');return;}
+ if(!token||demo){choiceStatus('Для создания задач подключи Todoist в настройках игры.');return;}
  try{
   if(!sections){
    box.dataset.loaded='loading';project.disabled=true;
-   growthStatus('Загружаю проекты…');
+   choiceStatus('Загружаю проекты…');
    const projects=await pages('/projects');
    if(!current())return;
    const byId=Object.create(null);
@@ -1085,13 +1116,13 @@ async function loadGrowthOptions(sections=false){
     const option=new Option(p.name,p.project);
     option.dataset.color=p.color;project.add(option);
    }
-   if(!items.length){delete box.dataset.loaded;growthStatus('В Todoist нет доступных проектов.',true);return;}
-   box.dataset.loaded='yes';project.disabled=false;growthStatus('');return;
+   if(!items.length){delete box.dataset.loaded;choiceStatus('В Todoist нет доступных проектов.',true);return;}
+   box.dataset.loaded='yes';project.disabled=false;choiceStatus('');return;
   }
   const id=project.value;
-  $('growth-dot').style.background=project.selectedOptions[0]?.dataset.color||'#808b94';
-  if(!id){growthStatus('');return;}
-  growthStatus('Загружаю разделы…');
+  choiceField('dot').style.background=project.selectedOptions[0]?.dataset.color||'#808b94';
+  if(!id){choiceStatus('');return;}
+  choiceStatus('Загружаю разделы…');
   const list=await pages('/sections',{project_id:id});
   if(!current()||project.value!==id)return;
   section.add(new Option('Без раздела',''));
@@ -1099,37 +1130,51 @@ async function loadGrowthOptions(sections=false){
    if(item.id&&item.name&&!item.is_deleted&&!item.is_archived&&(!item.project_id||String(item.project_id)===id))section.add(new Option(item.name,String(item.id)));
   }
   const empty=section.options.length===1;
-  $('growth-section-box').hidden=empty;section.disabled=empty;
-  $('growth-place').classList.toggle('single',empty);
-  box.dataset.ready=id;growthStatus('');$('growth-create').disabled=false;
+  choiceField('section-box').hidden=empty;section.disabled=empty;
+  choiceField('place').classList.toggle('single',empty);
+  box.dataset.ready=id;choiceStatus('');choiceField('create').disabled=false;
  }catch(e){
   if(!current())return;
   if(!sections)delete box.dataset.loaded;
-  growthStatus(e.status===401?'Проверь токен Todoist в настройках.':'Не удалось загрузить '+(sections?'разделы':'проекты')+' Todoist.',true);
+  choiceStatus(e.status===401?'Проверь токен Todoist в настройках.':'Не удалось загрузить '+(sections?'разделы':'проекты')+' Todoist.',true);
  }
 }
-function attachGrowthTask(t,link,extras={}){
+function attachChoiceTask(t,link,extras={},hunt=false){
+ if(state.hunts.some(h=>h.taskId===t.id))throw Error('Задача уже добавлена в «Охоту».');
+ if(activeGrowth().some(g=>g.taskId===t.id))throw Error('Задача уже добавлена в «Развитие».');
+ if(state.growthRequests[t.id]||state.pending.some(x=>x.id===t.id))throw Error('Дождись подтверждения выполнения.');
  const next=copy(state);
- next.growthList.push({id:uuid(),taskId:t.id,source:'todoist',link,name:t.content,addedAt:Date.now(),keys:keys(t),...extras});
+ const item={id:uuid(),taskId:t.id,source:'todoist',link,name:t.content,addedAt:Date.now(),...extras};
+ if(hunt){
+  next.hunts.push(item);
+  next.taskIndex=(next.taskIndex||[]).filter(x=>x.id!==t.id);next.taskIndex.push(t);
+ }else next.growthList.push({keys:keys(t),...item});
  next.cache[t.id]=merge(next.cache[t.id],t);
- next.active=next.active.filter(x=>x.id!==t.id);next.active.push(t);
+ next.active=next.active.filter(x=>x.id!==t.id);if(!hunt)next.active.push(t);
  if(!persist(next))throw Error(err);
 }
-async function createGrowthTodoist(){
- const box=$('growth-add');
+function huntFields(){
+ const ammo=$('hunt-ammo').valueAsNumber,keys=$('hunt-keys').valueAsNumber;
+ if(![ammo,keys].every(n=>Number.isSafeInteger(n)&&n>=0))throw Error('Патроны и ключи задаются целыми неотрицательными числами.');
+ return {ammo,keys,note:$('hunt-note').value.trim()};
+}
+async function createChoiceTodoist(){
+ const hunt=mode==='hunt';
+ const box=choiceField('add');
  if(!box||box.dataset.method!=='todo'||box.dataset.sending)return;
- const error=$('growth-error'),btn=$('growth-create'),project=$('growth-project'),section=$('growth-section');
+ const error=choiceField('error'),btn=choiceField('create'),project=choiceField('project'),section=choiceField('section');
  const fail=msg=>{error.textContent=msg;error.hidden=false;};
  if(busy)return fail('Дождись завершения синхронизации.');
  if(!token||demo)return fail('Для создания задачи подключи Todoist в настройках.');
  try{
   if(!storageOK||localStorage.getItem(STORE)!==storedRaw)return fail('Сначала обнови игру. Локальное сохранение недоступно или изменилось.');
  }catch{return fail('Локальное сохранение недоступно. Задача не отправлена.');}
- const name=$('growth-name').value.trim(),note=$('growth-note').value.trim(),k=$('growth-keys').valueAsNumber;
- if(!name){$('growth-name').focus();return fail('Укажи название задачи.');}
- if(/(^|\s)@🎯(?:\uFE0F)?(\s|$)/u.test(name))return fail('Убери метку охоты из названия задачи развития.');
- if(!Number.isSafeInteger(k)||k<0){$('growth-keys').focus();return fail('Укажи целое число ключей от нуля.');}
+ const name=choiceField('name').value.trim(),note=choiceField('note').value.trim(),k=choiceField('keys').valueAsNumber;
+ if(!name){choiceField('name').focus();return fail('Укажи название задачи.');}
+ if(!Number.isSafeInteger(k)||k<0){choiceField('keys').focus();return fail('Укажи целое число ключей от нуля.');}
  if(!project.value||box.dataset.ready!==project.value)return fail('Выбери проект и дождись загрузки разделов.');
+ let fields;
+ try{fields=hunt?huntFields():{note,keys:k,localKeys:k};}catch(e){return fail(e.message);}
  const data={content:name,project_id:project.value};
  if(!section.disabled&&section.value)data.section_id=section.value;
  const controls=Array.from(box.querySelectorAll('button:enabled,input:enabled,select:enabled'));
@@ -1147,15 +1192,14 @@ async function createGrowthTodoist(){
   if(!t?.id||!/^[a-zA-Z0-9]{5,64}$/.test(t.id))throw Error();
   link='https://app.todoist.com/app/task/'+encodeURIComponent(t.id);
   if(!t.content)t.content=name;
-  if(labels(t).includes('🎯'))throw Error('Сначала убери метку охоты в Todoist.');
-  attachGrowthTask(t,link,{note,keys:k,localKeys:k});
+  attachChoiceTask(t,link,fields,hunt);
   if(box.isConnected)render();
-  toast('Задача создана в Todoist и добавлена в «Развитие».');
+  toast(hunt?'Задача создана в Todoist и добавлена в «Охоту».':'Задача создана в Todoist и добавлена в «Развитие».');
  }catch(e){
   const msg=confirmed?'Задача создана в Todoist, но не добавлена в игру. '+(link&&e.message?e.message+' ':'')+'Добавь её по ссылке, не создавая заново.':'Нет подтверждения от Todoist. Перед повтором проверь, появилась ли задача в проекте.';
   if(box.isConnected){
    fail(msg);
-   if(link){$('growth-link').value=link;const a=document.createElement('a');a.textContent='Открыть в Todoist';a.href=link;a.target='_blank';a.rel='noopener noreferrer';error.append(' ',a);}
+   if(link){choiceField('link').value=link;const a=document.createElement('a');a.textContent='Открыть в Todoist';a.href=link;a.target='_blank';a.rel='noopener noreferrer';error.append(' ',a);}
   }else toast(msg);
  }finally{
   busy=false;delete box.dataset.sending;
@@ -1166,35 +1210,36 @@ async function createGrowthTodoist(){
  }
 }
 document.addEventListener('toggle',e=>{
- if(e.target.id==='growth-add'&&e.target.open&&e.target.isConnected)growthSetMethod(e.target.dataset.method);
+ if(e.target.matches?.('details.choice-add')&&e.target.open&&e.target.isConnected)setChoiceMethod(e.target.dataset.method);
 },true);
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');
  if(!b||b.disabled)return;
- if(b.dataset.growthMethod)growthSetMethod(b.dataset.growthMethod);
- if(b.id==='growth-retry')loadGrowthOptions(!!$('growth-project').value);
- if(b.id==='growth-create')createGrowthTodoist();
+ const method=b.dataset.growthMethod||b.dataset.huntMethod;
+ if(method)setChoiceMethod(method);
+ if(b.id===mode+'-retry'&&b.closest('.choice-add'))loadChoiceOptions(!!choiceField('project').value);
+ if(b.id===mode+'-create'&&b.closest('.choice-add'))createChoiceTodoist();
 });
-document.addEventListener('change',e=>{if(e.target.id==='growth-project')loadGrowthOptions(true);});
+document.addEventListener('change',e=>{if(e.target.id===mode+'-project'&&e.target.closest('.choice-add'))loadChoiceOptions(true);});
 document.addEventListener('input',e=>{
- if(e.target.id==='growth-keys'){
-  const n=e.target.valueAsNumber;
-  $('growth-cost').innerHTML=costs([state.cfg.growth,GROWTH_AMMO,Number.isSafeInteger(n)&&n>=0?n:0],false,true);
+ if(['growth-keys','hunt-keys','hunt-ammo'].includes(e.target.id)&&e.target.closest('.choice-add')){
+  const val=el=>Number.isSafeInteger(el.valueAsNumber)&&el.valueAsNumber>=0?el.valueAsNumber:0;
+  choiceField('cost').innerHTML=costs([state.cfg[mode],mode==='hunt'?val($('hunt-ammo')):GROWTH_AMMO,val(choiceField('keys'))],false,true);
  }
 });
 
-async function addGrowthLink(){if(busy)return toast('Дождись завершения синхронизации.');if(!token||demo||!storageOK)return toast('Подключи Todoist в настройках.');let ref;try{ref=growthLink($('growth-link').value);}catch(e){return toast(e.message);}busy=true;renderStatus();try{
+async function addGrowthLink(hunt=false){if(busy)return toast('Дождись завершения синхронизации.');if(!token||demo||!storageOK)return toast('Подключи Todoist в настройках.');let ref,fields;try{ref=growthLink($(hunt?'hunt-link':'growth-link').value);if(hunt)fields=huntFields();}catch(e){return toast(e.message);}busy=true;renderStatus();try{
  const id=ref.id;
  if(ref.kind!=='task'){
-  const k=Number($('growth-link-keys').value);if(!Number.isSafeInteger(k)||k<0)throw Error('Ключи задаются целым неотрицательным числом.');
-  if(activeGrowth().some(g=>g.targetKind===ref.kind&&g.targetId===id))throw Error('Этот проект или раздел уже добавлен в развитие.');
+  const k=hunt?fields.keys:Number($('growth-link-keys').value);if(!Number.isSafeInteger(k)||k<0)throw Error('Ключи задаются целым неотрицательным числом.');
+  if((hunt?state.hunts:activeGrowth()).some(g=>g.targetKind===ref.kind&&g.targetId===id))throw Error('Этот проект или раздел уже добавлен.');
   const raw=await request('/'+(ref.kind==='project'?'projects':'sections')+'/'+encodeURIComponent(id));
   if(!raw?.id||!raw.name||raw.is_deleted||raw.is_archived)throw Error('Проект или раздел недоступен.');
   let name=String(raw.name);if(ref.kind==='section'&&raw.project_id){const project=state.projects[String(raw.project_id)]||await request('/projects/'+encodeURIComponent(raw.project_id));if(project?.name)name=project.name+' / '+name;}
-  const next=copy(state);next.growthList.push({id:uuid(),source:'manual',targetKind:ref.kind,targetId:id,link:ref.url,name,keys:k,note:'',addedAt:Date.now()});
-  if(!persist(next))throw Error(err);render();toast('Проект или раздел добавлен в развитие.');return;
+  const next=copy(state);(hunt?next.hunts:next.growthList).push({id:uuid(),source:'manual',targetKind:ref.kind,targetId:id,link:ref.url,name,keys:k,note:'',addedAt:Date.now(),...fields});
+  if(!persist(next))throw Error(err);render();toast(hunt?'Ссылка добавлена в «Охоту».':'Проект или раздел добавлен в развитие.');return;
  }
- const raw=await request('/tasks/'+encodeURIComponent(id)),t=normalize(raw);if(!t?.id||!t.content||raw.checked||raw.is_completed||raw.is_deleted)throw Error('Задача уже закрыта или недоступна.');if(t.responsible_uid&&String(t.responsible_uid)!==state.owner)throw Error('Задача назначена другому пользователю.');if(labels(t).includes('🎯'))throw Error('Сначала убери метку охоты в Todoist.');if(t.due?.is_recurring!==true&&state.nonrec[t.id])throw Error('Эта задача уже была учтена в игре.');if(activeGrowth().some(g=>g.taskId===t.id))throw Error('Задача уже добавлена в развитие.');if(!Number.isSafeInteger(keys(t)))throw Error('Проверь количество ключей в описании задачи.');attachGrowthTask(t,ref.url);render();toast('Задача Todoist добавлена в развитие.');}catch(e){toast(e.message);}finally{busy=false;refresh();}}
+ const raw=await request('/tasks/'+encodeURIComponent(id)),t=normalize(raw);if(!t?.id||!t.content||raw.checked||raw.is_completed||raw.is_deleted)throw Error('Задача уже закрыта или недоступна.');if(t.responsible_uid&&String(t.responsible_uid)!==state.owner)throw Error('Задача назначена другому пользователю.');if(t.due?.is_recurring!==true&&state.nonrec[t.id])throw Error('Эта задача уже была учтена в игре.');if(!hunt&&!Number.isSafeInteger(keys(t)))throw Error('Проверь количество ключей в описании задачи.');attachChoiceTask(t,ref.url,fields,hunt);render();toast(hunt?'Задача Todoist добавлена в «Охоту».':'Задача Todoist добавлена в развитие.');}catch(e){toast(e.message);}finally{busy=false;refresh();}}
 function addGrowthManual(){try{const name=$('growth-name').value.trim(),k=Number($('growth-keys').value),note=$('growth-note').value.trim();if(!name)throw Error('Укажи название задачи.');if(!Number.isSafeInteger(k)||k<0)throw Error('Ключи задаются целым неотрицательным числом.');if(transact(s=>s.growthList.push({id:uuid(),source:'manual',name,keys:k,note,addedAt:Date.now()}))){render();toast('Задача развития добавлена.');}}catch(e){toast(e.message);}}
 function projectChain(t,s){let id=String(t.project_id??''),arr=[],seen=new Set();while(id&&!seen.has(id)){seen.add(id);const p=s.projects[id];if(!p)break;arr.push(p.name);id=String(p.parent_id||'');}return arr;}
 function projectName(t,s){return projectChain(t,s).join(' / ')||'Проект не определён';}
@@ -1202,7 +1247,7 @@ function projectMarkup(value){return String(value??'').split(/\s*\/\s*/).map(par
 function duration(t){const d=t.duration;if(d==null)return null;if(typeof d==='number')return d>0?d:null;if(typeof d==='object'&&Number(d.amount)>0)return Number(d.amount)*(d.unit==='day'?1440:1);return null;}
 function category(t,s){const d=duration(t);return d!==null?(d<=60?0:d<=120?1:d<=180?2:3):(Object.prototype.hasOwnProperty.call(s.categories,String(t.id))?s.categories[String(t.id)]:null);}
 function keys(t){const matches=[...String(t.description||'').matchAll(/(?:^|[^\d])([0-9]+)\s*🔑/gu)];return matches.reduce((n,m)=>n+Number(m[1]),0);}
-function pricing(t,s,time=Date.now()){const c=s.cfg,m=type(t,s,time),g=m==='growth'?selectedGrowth(t,s,time):null,k=m==='growth'?growthKeys(g,t):keys(t);if(!Number.isSafeInteger(k))return {m,error:'Проверь количество ключей'};if(m==='conflict')return {m,error:'Конфликт меток 🎯 и 🚀'};if(m==='hunt')return {m,delta:[0,0,0]};if(m==='growth')return {m,delta:growthDelta(s,k),entry:{name:growthName(g,t),note:g?.note||''}};const p=projectChain(t,s).map(x=>String(x).trim().toLowerCase());const priority=5-Number(t.priority),eligible=p.some(x=>ELIGIBLE.has(x)),base=eligible?(c['p'+priority]??0):0,isMilestone=labels(t).some(x=>x.toLowerCase()==='веха');const milestone=isMilestone?(p.includes('esbi')?c.milestoneESBI:p.includes('sl')?c.milestoneSL:0):0;return {m,delta:[base+milestone,p.includes('esbi')&&priority>=1&&priority<=3?c.esbiAmmo:0,k],base,milestone,priority};}
+function pricing(t,s,time=Date.now()){const c=s.cfg,m=type(t,s,time),g=m==='growth'?selectedGrowth(t,s,time):null,h=m==='hunt'?selectedHunt(t,s,time):null,k=h?h.keys:m==='growth'?growthKeys(g,t):keys(t);if(!Number.isSafeInteger(k))return {m,error:'Проверь количество ключей'};if(m==='conflict')return {m,error:'Задача связана сразу с «Охотой» и «Развитием»'};if(m==='hunt')return {m,delta:huntDelta(h,s),entry:{name:growthName(h,t),note:h.note||'',localHuntId:h.id}};if(m==='growth')return {m,delta:growthDelta(s,k),entry:{name:growthName(g,t),note:g?.note||''}};const p=projectChain(t,s).map(x=>String(x).trim().toLowerCase());const priority=5-Number(t.priority),eligible=p.some(x=>ELIGIBLE.has(x)),base=eligible?(c['p'+priority]??0):0,isMilestone=labels(t).some(x=>x.toLowerCase()==='веха');const milestone=isMilestone?(p.includes('esbi')?c.milestoneESBI:p.includes('sl')?c.milestoneSL:0):0;return {m,delta:[base+milestone,p.includes('esbi')&&priority>=1&&priority<=3?c.esbiAmmo:0,k],base,milestone,priority};}
 function completionGroup(j){return ['battle','growth','hunt','xp','xpSkip'].includes(j.kind)?String(j.completionId||j.id):null;}
 function completionCancelled(s,id){return s.journal.some(j=>j.kind==='rollback'&&j.reversesCompletion===String(id));}
 function canRollback(j,s=state){const id=completionGroup(j);return !!id&&!completionCancelled(s,id);}
@@ -1279,11 +1324,10 @@ function eventTask(e,old,active,closed){const x=e.extra_data||{},id=String(e.obj
 function applyEvent(s,e,t){const eid=keyEvent(e),id=String(e.object_id),time=Date.parse(e.event_date);if(s.seen[eid]||completionCancelled(s,eid)||!Number.isFinite(time)||time<s.start)return;if(e.event_type==='uncompleted'){if(s.lastRec[id]&&s.lastRec[id]<=time)s.undo[id]=time;s.seen[eid]=true;return;}if(e.event_type!=='completed')return;if(s.nonrec[id]){s.seen[eid]=true;return;}
 const recurring=t?.due?.is_recurring===true;if(recurring&&s.undo[id]&&s.lastRec[id]&&s.undo[id]>=s.lastRec[id]&&time>=s.undo[id]){delete s.undo[id];s.seen[eid]=true;return;}
 if(!metaEnough(t,s)){s.pending.push({eid,id,time,t,e,reason:'Не хватает данных Todoist'});s.seen[eid]=true;return;}
-if(type(t,s,time)==='hunt'){xpCompletion(s,t,eid,time);s.seen[eid]=true;if(recurring)s.lastRec[id]=time;else s.nonrec[id]=true;return;}
 const p=pricing(t,s,time);if(p.error){s.pending.push({eid,id,time,t,e,reason:p.error});s.seen[eid]=true;if(!recurring)s.nonrec[id]=true;else s.lastRec[id]=time;return;}
-const shortage=p.delta.some((v,i)=>v<0&&s.balance[i]+v<0);addJournal(s,{id:eid,taskId:id,time,name:t.content,...p.entry,project:projectName(t,s),kind:p.m,delta:p.delta,medal:false,base:p.base,milestone:p.milestone,priority:5-Number(t.priority),category:p.cat,shortage,recurring});xpCompletion(s,t,eid,time);if(p.m==='growth')markGrowthDone(s,t,time);s.seen[eid]=true;if(recurring)s.lastRec[id]=time;else s.nonrec[id]=true;}
-function resolvePending(s){const remaining=[];for(const x of s.pending.sort((a,b)=>a.time-b.time)){if(completionCancelled(s,x.eid))continue;let t=x.t; // only use more recent data if historical snapshot was incomplete or labels conflict was corrected
-if(x.reason==='Не хватает данных Todoist'||type(t||{},s,x.time)==='conflict')t=merge(t,s.cache[x.id],s.active.find(a=>a.id===x.id));if(!metaEnough(t,s)){remaining.push({...x,t,reason:'Не хватает данных Todoist'});continue;}if(type(t,s,x.time)==='hunt'){xpCompletion(s,t,x.eid,x.time);if(t.due?.is_recurring===true)s.lastRec[x.id]=Math.max(s.lastRec[x.id]||0,x.time);else s.nonrec[x.id]=true;continue;}const p=pricing(t,s,x.time);if(p.error){remaining.push({...x,t,reason:p.error});continue;}const recurring=t.due?.is_recurring===true;if(!recurring&&s.journal.some(j=>j.taskId===x.id)){continue;}const shortage=p.delta.some((v,i)=>v<0&&s.balance[i]+v<0);addJournal(s,{id:x.eid,taskId:x.id,time:x.time,name:t.content,...p.entry,project:projectName(t,s),kind:p.m,delta:p.delta,medal:false,base:p.base,milestone:p.milestone,priority:5-Number(t.priority),category:p.cat,shortage,recurring});xpCompletion(s,t,x.eid,x.time);if(p.m==='growth')markGrowthDone(s,t,x.time);if(recurring)s.lastRec[x.id]=Math.max(s.lastRec[x.id]||0,x.time);else s.nonrec[x.id]=true;}s.pending=remaining;}
+const shortage=p.delta.some((v,i)=>v<0&&s.balance[i]+v<0);addJournal(s,{id:eid,taskId:id,time,name:t.content,...p.entry,project:projectName(t,s),kind:p.m,delta:p.delta,medal:false,base:p.base,milestone:p.milestone,priority:5-Number(t.priority),category:p.cat,shortage,recurring});xpCompletion(s,t,eid,time);if(p.m==='growth')markGrowthDone(s,t,time);if(p.m==='hunt')s.hunts=s.hunts.filter(h=>h.id!==p.entry.localHuntId);s.seen[eid]=true;if(recurring)s.lastRec[id]=time;else s.nonrec[id]=true;}
+function resolvePending(s){const remaining=[];for(const x of s.pending.sort((a,b)=>a.time-b.time)){if(completionCancelled(s,x.eid))continue;let t=x.t;
+if(x.reason==='Не хватает данных Todoist')t=merge(t,s.cache[x.id],s.active.find(a=>a.id===x.id));if(!metaEnough(t,s)){remaining.push({...x,t,reason:'Не хватает данных Todoist'});continue;}const p=pricing(t,s,x.time);if(p.error){remaining.push({...x,t,reason:p.error});continue;}const recurring=t.due?.is_recurring===true;if(!recurring&&s.journal.some(j=>j.taskId===x.id)){continue;}const shortage=p.delta.some((v,i)=>v<0&&s.balance[i]+v<0);addJournal(s,{id:x.eid,taskId:x.id,time:x.time,name:t.content,...p.entry,project:projectName(t,s),kind:p.m,delta:p.delta,medal:false,base:p.base,milestone:p.milestone,priority:5-Number(t.priority),category:p.cat,shortage,recurring});xpCompletion(s,t,x.eid,x.time);if(p.m==='growth')markGrowthDone(s,t,x.time);if(p.m==='hunt')s.hunts=s.hunts.filter(h=>h.id!==p.entry.localHuntId);if(recurring)s.lastRec[x.id]=Math.max(s.lastRec[x.id]||0,x.time);else s.nonrec[x.id]=true;}s.pending=remaining;}
 function costs(arr,signed=false,showZero=false){return `<div class="costs">${arr.map((v,i)=>v!==0||showZero?`<span class="cost" style="color:${COLORS[i]}" title="${NAMES[i]}">${ico(SYMBOLS[i])}${signed&&v>0?'+':''}${E(v)}</span>`:'').join('')}</div>`;}
 function renderResources(){ $('resources').innerHTML=NAMES.map((n,i)=>`<div class="resource" style="color:${COLORS[i]}">${ico(SYMBOLS[i])}<div class="amount ${state.balance[i]<0?'bad':''}">${E(state.balance[i])}</div><div class="muted">${n}</div></div>`).join('')+`<div class="resource" style="color:var(--xp)">${ico('xp')}<div class="amount">${E(state.xp.toLocaleString('ru-RU'))}</div><div class="muted">XP · Опыт</div></div>`;}
 function renderTabs(){updateQuickTime(); $('headIcon').classList.toggle('active',mode==='battle');$('headIcon').setAttribute('aria-pressed',String(mode==='battle')); $('tabs').innerHTML=MODES.map(([id,n,c])=>`<button data-mode="${id}" class="tab ${mode===id?'active':''}" style="--accent:${c}" aria-pressed="${mode===id}"><span style="color:${c}">${ico(id)}</span>${n}</button>`).join('');$('journalBtn').innerHTML=ico('journal')+' Журнал';$('reportBtn').innerHTML=ico('report')+' Отчёт';$('reportBtn').classList.toggle('active',mode==='report');$('settingsBtn').innerHTML=ico('settings')+' Настройки';$('journalBtn').classList.toggle('active',mode==='journal');$('settingsBtn').classList.toggle('active',mode==='settings');}
@@ -1726,13 +1770,13 @@ function yearHistory(m){const cutoff=new Date();cutoff.setMonth(cutoff.getMonth(
 function openTaskEdit(id,growth=false){
  const item=growth?activeGrowth().find(g=>g.id===id):state.hunts.find(h=>h.id===id);
  if(!item)return toast('Эта задача уже выполнена или удалена.');
- if(growth&&growthLocked(item))return toast('Сначала дождись подтверждения выполнения.');
- const linked=growth&&item.source==='todoist',t=linked?growthTarget(item):null;
+ if(growthLocked(item))return toast('Сначала дождись подтверждения выполнения.');
+ const linked=item.source==='todoist',t=linked?(growth?growthTarget(item):huntTarget(item)):null;
  const form=$('huntEditForm'),dialog=$('huntEditDialog');
  form.dataset.id=id;form.dataset.kind=growth?'growth':'hunt';
  dialog.classList.toggle('growth-edit',growth);
  $('huntEditTitle').textContent=growth?'Изменить задачу развития':'Изменить задачу охоты';
- $('huntEditName').value=growth?growthName(item,t):item.name;
+ $('huntEditName').value=growthName(item,t);
  $('huntEditNote').value=item.note||'';
  $('huntEditAmmo').readOnly=growth;
  $('huntEditAmmo').value=growth?GROWTH_AMMO:item.ammo;
@@ -1741,8 +1785,8 @@ function openTaskEdit(id,growth=false){
  form.dataset.initialKeys=$('huntEditKeys').value;
  $('huntEditPoints').textContent=state.cfg[form.dataset.kind];
  const hint=$('growthEditHint');
- hint.hidden=!growth;
- hint.textContent='За выполнение списывается 1 патрон.'+(item.link||linked?' Изменения сохраняются только в игре. Ссылка на Todoist останется прежней.':'');
+ hint.hidden=!growth&&!item.link;
+ hint.textContent=(growth?'За выполнение списывается 1 патрон.':'')+(item.link||linked?' Изменения сохраняются только в игре. Ссылка на Todoist останется прежней.':'');
  $('huntEditError').hidden=true;
  dialog.showModal();
 }
@@ -1768,16 +1812,18 @@ $('huntEditForm').addEventListener('submit',e=>{
  if(growth&&busy)return fail('Идёт синхронизация. Дождись её завершения и нажми «Сохранить».');
  const next=copy(state),item=(growth?activeGrowth(next):next.hunts).find(x=>x.id===id);
  if(!item)return fail('Эта задача уже выполнена или удалена.');
- if(growth&&growthLocked(item,next))return fail('Сначала дождись подтверждения выполнения.');
+ if(!growth&&item.taskId&&busy)return fail('Дождись завершения синхронизации.');
+ if(growthLocked(item,next))return fail('Сначала дождись подтверждения выполнения.');
  item.note=note;
- if(growth&&item.source==='todoist'){
+ if(item.source==='todoist'){
   // Keep following Todoist for any field the user has not overridden.
-  const t=growthTarget(item,next);
+  const t=growth?growthTarget(item,next):huntTarget(item,next);
   if(name!==initialName){
    if(name===(t?.content||item.name))delete item.localName;
    else item.localName=name;
   }
-  if(keys.valueAsNumber!==Number(initialKeys)){
+  if(!growth){item.ammo=ammo.valueAsNumber;item.keys=keys.valueAsNumber;}
+  else if(keys.valueAsNumber!==Number(initialKeys)){
    if(keys.valueAsNumber===(t?growthKeys(null,t):item.keys))delete item.localKeys;
    else item.localKeys=keys.valueAsNumber;
   }
@@ -1791,14 +1837,32 @@ $('huntEditForm').addEventListener('submit',e=>{
  if(button)button.focus({preventScroll:true});
  toast('Изменения сохранены.');
 });
-function finishHunt(id){try{if(transact(s=>{const h=s.hunts.find(x=>x.id===id);if(!h)throw Error('Эта задача уже выполнена или удалена.');const delta=huntDelta(h,s);if(!availableSpend(delta,s))throw Error('Недостаточно ресурсов или ожидается синхронизация.');addJournal(s,{id:uuid(),time:Date.now(),kind:'hunt',name:h.name,note:h.note,delta,localHuntId:h.id});s.hunts=s.hunts.filter(x=>x.id!==id);})){refresh();toast('Охота завершена. Ресурсы списаны.');}}catch(e){toast(e.message);}}
-async function finishGrowth(id){if(busy)return toast('Синхронизация завершается.');const t=state.active.find(x=>x.id===id);if(!t||type(t,state)!=='growth')return toast('Задача больше не доступна.');const p=pricing(t,state);if(p.error||!availableSpend(p.delta))return toast('Недостаточно ресурсов или ожидается синхронизация.');if(demo){if(transact(s=>{addJournal(s,{id:uuid(),time:Date.now(),kind:'growth',...p.entry,project:projectName(t,s),delta:p.delta});markGrowthDone(s,t,Date.now());s.active=s.active.filter(x=>x.id!==id);})){refresh();toast('Задача выполнена в демонстрации.');}return;}if(!token||!storageOK)return toast('Подключи Todoist в настройках.');if(!confirm('Отметить задачу «'+t.content+'» выполненной в Todoist?'))return;busy=true;renderStatus();let requested=false;try{const raw=await request('/tasks/'+encodeURIComponent(id));const current=normalize(raw);if(raw.checked||raw.is_completed||raw.is_deleted||type(current,state)!=='growth')throw Error('Задача изменилась в Todoist. Обнови список.');if(current.responsible_uid&&String(current.responsible_uid)!==state.owner)throw Error('Задача назначена другому пользователю.');if(JSON.stringify(current.due??null)!==JSON.stringify(t.due??null))throw Error('Дата задачи изменилась. Обнови список перед выполнением.');const price=pricing(current,state);if(price.error||!availableSpend(price.delta)||JSON.stringify(price.delta)!==JSON.stringify(p.delta))throw Error('Стоимость или доступность изменилась. Обнови список.');const next=copy(state);next.growthRequests[id]={at:Date.now(),name:p.entry.name};if(!persist(next))throw Error(err);requested=true;const r=await fetch(API+'/tasks/'+encodeURIComponent(id)+'/close',{method:'POST',headers:{Authorization:'Bearer '+token,Accept:'application/json'},cache:'no-store',signal:AbortSignal.timeout(25000)});if(!r.ok){const e=new Error('Todoist HTTP '+r.status);e.status=r.status;throw e;}toast('Выполнено в Todoist. Ожидаю подтверждения для списания.');}catch(e){if(requested&&[400,401,403,429].includes(e.status)){const next=copy(state);delete next.growthRequests[id];persist(next);}toast(requested?'Запрос завершился с ошибкой. Проверь Todoist и обнови игру перед повтором.':e.message);}finally{busy=false;refresh();if(token)sync();}}
-function renderChoices(m){if(m==='hunt'){const arr=state.hunts||[];const sorted=arr.map(h=>{const delta=huntDelta(h),missing=delta.map((v,i)=>Math.max(0,-v-state.balance[i]));return {h,delta,missing,ok:availableSpend(delta)};});
+function removeHunt(id){
+ const h=state.hunts.find(x=>x.id===id);
+ if(!h)return;
+ if(growthLocked(h))return toast('Сначала дождись подтверждения выполнения.');
+ if(!confirm(h.link?'Убрать задачу из охоты? Todoist не изменится.':'Удалить эту охотничью задачу?'))return;
+ if(transact(s=>{s.hunts=s.hunts.filter(x=>x.id!==id);})){render();toast('Задача охоты удалена.');}
+}
+function finishHunt(id){
+ const selected=state.hunts.find(h=>h.id===id);
+ if(selected?.source==='todoist')return finishLinkedTask(selected.taskId,'hunt');
+ try{if(transact(s=>{const h=s.hunts.find(x=>x.id===id);if(!h)throw Error('Эта задача уже выполнена или удалена.');const delta=huntDelta(h,s);if(!availableSpend(delta,s))throw Error('Недостаточно ресурсов или ожидается синхронизация.');addJournal(s,{id:uuid(),time:Date.now(),kind:'hunt',name:h.name,note:h.note,delta,localHuntId:h.id});s.hunts=s.hunts.filter(x=>x.id!==id);})){refresh();toast('Охота завершена. Ресурсы списаны.');}}catch(e){toast(e.message);}}
+function finishGrowth(id){return finishLinkedTask(id,'growth');}
+async function finishLinkedTask(id,kind){
+ if(busy)return toast('Синхронизация завершается.');
+ const hunt=kind==='hunt',item=hunt?selectedHunt({id},state):selectedGrowth({id},state);
+ const t=item&&(hunt?huntTarget(item):growthTarget(item));
+ if(!t||type(t,state)!==kind)return toast('Задача больше не доступна.');const p=pricing(t,state);if(p.error||!availableSpend(p.delta))return toast('Недостаточно ресурсов или ожидается синхронизация.');if(demo){if(hunt)return toast('Подключи Todoist в настройках.');if(transact(s=>{addJournal(s,{id:uuid(),time:Date.now(),kind:'growth',...p.entry,project:projectName(t,s),delta:p.delta});markGrowthDone(s,t,Date.now());s.active=s.active.filter(x=>x.id!==id);})){refresh();toast('Задача выполнена в демонстрации.');}return;}if(!token||!storageOK)return toast('Подключи Todoist в настройках.');if(!confirm('Отметить задачу «'+t.content+'» выполненной в Todoist?'))return;busy=true;renderStatus();let requested=false;try{const raw=await request('/tasks/'+encodeURIComponent(id));const current=normalize(raw);if(raw.checked||raw.is_completed||raw.is_deleted||current?.id!==id||type(current,state)!==kind)throw Error('Задача изменилась в Todoist. Обнови список.');if(current.responsible_uid&&String(current.responsible_uid)!==state.owner)throw Error('Задача назначена другому пользователю.');if(JSON.stringify(current.due??null)!==JSON.stringify(t.due??null))throw Error('Дата задачи изменилась. Обнови список перед выполнением.');const price=pricing(current,state);if(price.error||!availableSpend(price.delta)||JSON.stringify(price.delta)!==JSON.stringify(p.delta))throw Error('Стоимость или доступность изменилась. Обнови список.');const next=copy(state);next.growthRequests[id]={at:Date.now(),name:p.entry.name,kind};if(!persist(next))throw Error(err);requested=true;const r=await fetch(API+'/tasks/'+encodeURIComponent(id)+'/close',{method:'POST',headers:{Authorization:'Bearer '+token,Accept:'application/json'},cache:'no-store',signal:AbortSignal.timeout(25000)});if(!r.ok){const e=new Error('Todoist HTTP '+r.status);e.status=r.status;throw e;}toast('Выполнено в Todoist. Ожидаю подтверждения для списания.');}catch(e){if(requested&&[400,401,403,429].includes(e.status)){const next=copy(state);delete next.growthRequests[id];persist(next);}toast(requested?'Запрос завершился с ошибкой. Проверь Todoist и обнови игру перед повтором.':e.message);}finally{busy=false;refresh();if(token)sync();}}
+function renderChoices(m){if(m==='hunt'){const arr=state.hunts||[];const sorted=arr.map(h=>{const delta=huntDelta(h),missing=delta.map((v,i)=>Math.max(0,-v-state.balance[i]));const t=huntTarget(h),name=growthName(h,t),link=h.link?growthLinkMarkup(h):'';
+ const sub=[h.note?.trim()?E(h.note):'',link].filter(Boolean).join(' · ');
+ const reason=h.taskId?(!token||demo?'Todoist не подключён':!t||type(t,state)!=='hunt'?'Задача недоступна в Todoist':''):'';
+ return {h,name,sub,reason,delta,missing,ok:!reason&&availableSpend(delta)};});
  // Preserve the familiar availability sort until the first manual reorder.
  if(state.huntManualOrder!==true)sorted.sort((a,b)=>Number(b.ok)-Number(a.ok));
- return `<div id="hunt-list"><div class="sectionhead" style="--heading:var(--hunt);margin-bottom:2px"><h2>Охота</h2><span class="sub">${arr.length} задач</span></div><p class="statusline" id="hunt-rate">1 час на реализацию = 1 патрон, но не более 5 патронов за задачу.</p>`+(sorted.length?'<div id="hunt-rows">'+sorted.map(({h,delta,missing,ok})=>`<article data-hunt-id="${E(h.id)}" class="task hunt-row ${ok?'':'unavailable'}">
- ${arr.length>1?`<button type="button" class="hunt-grip" title="Перетащи или используй ↑ и ↓" aria-label="Переместить «${E(h.name)}» стрелками вверх и вниз">${dragGripIcon}</button>`:''}
- <div class="hunt-body"><div class="hunt-title"><div class="taskname">${E(h.name)}</div><button type="button" class="hunt-edit" data-edithunt="${E(h.id)}" title="Изменить задачу" aria-label="Изменить задачу «${E(h.name)}»">${ico('timeEdit')}</button></div>${h.note?.trim()?`<div class="sub">${E(h.note)}</div>`:''}<div class="taskrow">${costs(delta.map(v=>-v))}<span class="${ok?'good':'muted'} small">${ok?'Доступно':E((state.pending.length||Object.keys(state.growthRequests).length)?'Ожидается синхронизация':state.balance.some(v=>v<0)?'Баланс требует пополнения':'Не хватает: '+missing.map((v,i)=>v?NAMES[i]+' '+v:'').filter(Boolean).join(', '))}</span></div><div class="actions"><button class="primary" data-finishhunt="${E(h.id)}" ${ok?'':'disabled'}>Выполнить</button><button data-delhunt="${E(h.id)}">Удалить</button></div></div></article>`).join('')+'</div>':'<div class="empty">Пока нет охотничьих задач.</div>')+`</div><details class="task hunt-add" id="hunt-add"><summary>Добавить охотничью задачу</summary><div class="hunt-fields"><div class="formrow"><label for="hunt-name">Название</label><input id="hunt-name" type="text" style="width:min(100%,320px)" placeholder="Например, вечер с хорошим вином"></div><div class="formrow"><label for="hunt-ammo">Патроны</label><input id="hunt-ammo" type="number" min="0" step="1" value="1"></div><div class="formrow"><label for="hunt-keys">Ключи</label><input id="hunt-keys" type="number" min="0" step="1" value="0"></div><div class="formrow"><label for="hunt-note">Комментарий (необязательно)</label><input id="hunt-note" type="text" style="width:min(100%,320px)" placeholder="Например, кофе и прогулка"></div><div class="actions"><button data-action="addhunt" class="primary">Добавить задачу охоты</button></div><p class="notice">Стоимость в очках фиксирована: ${state.cfg.hunt}. Патроны и ключи указываешь ты сам.</p></div></details><p class="notice">При выполнении охоты ресурсы списываются, а задача переносится в историю.</p>${yearHistory('hunt')}`;}return renderGrowth();}
+ return `<div id="hunt-list"><div class="sectionhead" style="--heading:var(--hunt);margin-bottom:2px"><h2>Охота</h2><span class="sub">${arr.length} задач</span></div><p class="statusline" id="hunt-rate">1 час на реализацию = 1 патрон, но не более 5 патронов за задачу.</p>`+(sorted.length?'<div id="hunt-rows">'+sorted.map(({h,name,sub,reason,delta,missing,ok})=>`<article data-hunt-id="${E(h.id)}" class="task hunt-row ${ok?'':'unavailable'}">
+ ${arr.length>1?`<button type="button" class="hunt-grip" title="Перетащи или используй ↑ и ↓" aria-label="Переместить «${E(name)}» стрелками вверх и вниз">${dragGripIcon}</button>`:''}
+ <div class="hunt-body"><div class="hunt-title"><div class="taskname">${E(name)}</div><button type="button" class="hunt-edit" data-edithunt="${E(h.id)}" ${growthLocked(h)?'disabled':''} title="Изменить задачу" aria-label="Изменить задачу «${E(name)}»">${ico('timeEdit')}</button></div>${sub?`<div class="sub">${sub}</div>`:''}<div class="taskrow">${costs(delta.map(v=>-v))}<span class="${ok?'good':'muted'} small">${ok?'Доступно':reason||E((state.pending.length||Object.keys(state.growthRequests).length)?'Ожидается синхронизация':state.balance.some(v=>v<0)?'Баланс требует пополнения':'Не хватает: '+missing.map((v,i)=>v?NAMES[i]+' '+v:'').filter(Boolean).join(', '))}</span></div><div class="actions"><button class="primary" data-finishhunt="${E(h.id)}" ${ok?'':'disabled'}>Выполнить</button><button data-delhunt="${E(h.id)}" ${growthLocked(h)?'disabled':''}>Удалить</button></div></div></article>`).join('')+'</div>':'<div class="empty">Пока нет охотничьих задач.</div>')+`</div>${choiceAddUI('hunt')}<p class="notice">Связанная задача закрывается в Todoist. После синхронизации игра списывает очки, патроны и ключи по цене из карточки. Вручную добавленные задачи, проекты и разделы отмечаются выполненными только в игре.</p>${yearHistory('hunt')}`;}return renderGrowth();}
 function growthCard(g,sortable){
  const t=g.source==='todoist'?growthTarget(g):null;
  const p=g.source==='manual'?{delta:manualGrowthPrice(g,state)}:t?pricing(t,state):{error:'Задача недоступна в Todoist'};
@@ -1828,7 +1892,7 @@ function renderGrowth(){
  const rows=arr.map(g=>growthCard(g,arr.length>1));
  if(!order)rows.sort((a,b)=>Number(b.ok)-Number(a.ok));
  return `<div id="growth-list"><div class="sectionhead" style="--heading:var(--growth)"><h2>Развитие</h2><span class="sub">${growthCount(arr.length)}</span></div>
- ${rows.length?`<div id="growth-rows">${rows.map(r=>r.html).join('')}</div>`:'<div class="empty">Пока нет задач развития.</div>'}</div>${growthAddUI()}<p class="notice">В список попадают только добавленные тобой задачи. Ручные задачи, проекты и разделы отмечаются выполненными в игре. Проекты и разделы не закрывают свои задачи в Todoist. Связанные отдельные задачи закрываются в Todoist, а списание подтверждается синхронизацией. Если такая задача закрыта в Todoist отдельно, игра также учтёт выполнение.</p>${yearHistory('growth')}`;}
+ ${rows.length?`<div id="growth-rows">${rows.map(r=>r.html).join('')}</div>`:'<div class="empty">Пока нет задач развития.</div>'}</div>${choiceAddUI('growth')}<p class="notice">В список попадают только добавленные тобой задачи. Ручные задачи, проекты и разделы отмечаются выполненными в игре. Проекты и разделы не закрывают свои задачи в Todoist. Связанные отдельные задачи закрываются в Todoist, а списание подтверждается синхронизацией. Если такая задача закрыта в Todoist отдельно, игра также учтёт выполнение.</p>${yearHistory('growth')}`;}
 
 function clock(ms){const sec=Math.max(0,Math.floor(ms/1000));return [Math.floor(sec/3600),Math.floor(sec%3600/60),sec%60].map(v=>String(v).padStart(2,'0')).join(':');}
 function renderRest(){return `<div class="rest"><span style="color:var(--rest)">${ico('rest')}</span><h2 style="color:var(--rest)">Покой</h2><div class="clock" id="clock">${clock(state.restStart?Date.now()-state.restStart:0)}</div><p class="muted">Время принадлежит тебе.</p><p class="notice">Ресурсы не расходуются.</p></div>`;}
@@ -1850,12 +1914,12 @@ if(s.weeklyWeek!==currentWeek){
  const seenClosed=new Set(closed.map(t=>`${t.id}:${t.completed_at||''}`));
  for(const t of allWeekClosed){const k=`${t.id}:${t.completed_at||''}`;if(!seenClosed.has(k)){closed.push(t);seenClosed.add(k);}}
 }
-events=events.filter(e=>['completed','uncompleted'].includes(e.event_type)&&(!s.owner||e.initiator_id==null||String(e.initiator_id)===s.owner)).sort((a,b)=>Date.parse(a.event_date)-Date.parse(b.event_date));for(const e of events){if(s.seen[keyEvent(e)])continue;const id=String(e.object_id);if(e.event_type==='uncompleted'){applyEvent(s,e,null);continue;}let t=eventTask(e,oldCache[id],activeMap.get(id),closed);if(!metaEnough(t,s)){try{t=merge(t,normalize(await request('/tasks/'+encodeURIComponent(id))),t);}catch(ex){if(ex.status!==404&&ex.status!==403)throw ex;}}if(t?.id)s.cache[id]=merge(s.cache[id],t);applyEvent(s,e,t);}for(const t of activeNorm)s.cache[t.id]=merge(s.cache[t.id],t);for(const x of s.pending){if((x.reason==='Не хватает данных Todoist'&&!metaEnough(merge(x.t,s.cache[x.id]),s))||x.reason==='Конфликт меток 🎯 и 🚀'){try{s.cache[x.id]=merge(s.cache[x.id],normalize(await request('/tasks/'+encodeURIComponent(x.id))));}catch(ex){if(ex.status!==404&&ex.status!==403)throw ex;}}}resolvePending(s);await resolveXPCounts(s,activeNorm,closed,until);syncWeeklyGoals(s,activeNorm,closed,events,weekOf(localDay()));for(const [id,q] of Object.entries(s.growthRequests||{})){const matched=events.find(e=>e.event_type==='completed'&&String(e.object_id)===id&&Date.parse(e.event_date)>=q.at-2000&&s.seen[keyEvent(e)]&&!s.pending.some(x=>x.eid===keyEvent(e)));if(matched)delete s.growthRequests[id];}s.timeTrack=copy(state.timeTrack);syncMeetingSchedule(s,activeNorm,closed,events,until);s.cursor=until;s.lastSync=Date.now();s.daily=copy(state.daily);if(Array.isArray(state.growthOrder))s.growthOrder=copy(state.growthOrder);s.hunts=copy(state.hunts);if(state.huntManualOrder===true)s.huntManualOrder=true;if(state.routines)s.routines=copy(state.routines);settleWeeks(s);if(!persist(s))throw Error(err);status='Обновлено: '+date(s.lastSync);if(mode==='settings'&&!$('content').contains(document.activeElement))render();}catch(e){err=e.name==='TypeError'?'Нет соединения с Todoist. Проверь интернет, VPN и доступ браузера к API. Данные сохранены без изменений.':e.message;console.error('Sync:',e.message);}finally{busy=false;refresh();}}
+events=events.filter(e=>['completed','uncompleted'].includes(e.event_type)&&(!s.owner||e.initiator_id==null||String(e.initiator_id)===s.owner)).sort((a,b)=>Date.parse(a.event_date)-Date.parse(b.event_date));for(const e of events){if(s.seen[keyEvent(e)])continue;const id=String(e.object_id);if(e.event_type==='uncompleted'){applyEvent(s,e,null);continue;}let t=eventTask(e,oldCache[id],activeMap.get(id),closed);if(!metaEnough(t,s)){try{t=merge(t,normalize(await request('/tasks/'+encodeURIComponent(id))),t);}catch(ex){if(ex.status!==404&&ex.status!==403)throw ex;}}if(t?.id)s.cache[id]=merge(s.cache[id],t);applyEvent(s,e,t);}for(const t of activeNorm)s.cache[t.id]=merge(s.cache[t.id],t);for(const x of s.pending){if(x.reason==='Не хватает данных Todoist'&&!metaEnough(merge(x.t,s.cache[x.id]),s)){try{s.cache[x.id]=merge(s.cache[x.id],normalize(await request('/tasks/'+encodeURIComponent(x.id))));}catch(ex){if(ex.status!==404&&ex.status!==403)throw ex;}}}resolvePending(s);await resolveXPCounts(s,activeNorm,closed,until);syncWeeklyGoals(s,activeNorm,closed,events,weekOf(localDay()));for(const [id,q] of Object.entries(s.growthRequests||{})){const matched=events.find(e=>e.event_type==='completed'&&String(e.object_id)===id&&Date.parse(e.event_date)>=q.at-2000&&s.seen[keyEvent(e)]&&!s.pending.some(x=>x.eid===keyEvent(e)));if(matched)delete s.growthRequests[id];}s.timeTrack=copy(state.timeTrack);syncMeetingSchedule(s,activeNorm,closed,events,until);s.cursor=until;s.lastSync=Date.now();s.daily=copy(state.daily);if(Array.isArray(state.growthOrder))s.growthOrder=copy(state.growthOrder);const remainingHunts=new Set(s.hunts.map(h=>h.id));s.hunts=copy(state.hunts.filter(h=>remainingHunts.has(h.id)));if(state.huntManualOrder===true)s.huntManualOrder=true;if(state.routines)s.routines=copy(state.routines);settleWeeks(s);if(!persist(s))throw Error(err);status='Обновлено: '+date(s.lastSync);if(mode==='settings'&&!$('content').contains(document.activeElement))render();}catch(e){err=e.name==='TypeError'?'Нет соединения с Todoist. Проверь интернет, VPN и доступ браузера к API. Данные сохранены без изменений.':e.message;console.error('Sync:',e.message);}finally{busy=false;refresh();}}
 function schedule(){clearInterval(autoTimer);if(token&&!demo)autoTimer=setInterval(sync,state.cfg.interval*1000);}
 function num(id){const e=$(id);if(!e||!e.value.trim()||!Number.isSafeInteger(Number(e.value)))throw Error('Нужны целые числа.');return Number(e.value);}
 function timeNum(id){const e=$(id);if(!e||e.validity?.badInput)throw Error('Нужны целые числа.');return e.value.trim()===''?0:num(id);}
 function exportData(){if(demo){toast('Резервная копия доступна в настоящей игре.');return;}const payload={schema:'personal-game-backup',version:1,exportedAt:new Date().toISOString(),state:copy(state)};const url=URL.createObjectURL(new Blob([JSON.stringify(payload,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='game-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);}
-function demoData(){const s=fresh(),n=Date.now();s.projects={sl:{name:'SL',color:'blue'},esbi:{name:'ESBI',color:'green'},self:{name:'amat curam',color:'teal'},psy:{name:'Психология',color:'grape'}};const task=(id,content,project_id,labels=[],priority=1,description='',d=null)=>({id,content,project_id,labels,priority,description,duration:d===null?null:{amount:d,unit:'minute'},due:null});const completed=[task('a','Переделать статистику по корпоративным университетам','sl',['Веха'],3),task('b','Выслать коммерческое предложение','esbi',[],3),task('c','Проверить состояние баннера','esbi',[],2),task('d','Получить регулярный платёж','esbi',[],1,'2🔑')];completed.forEach((t,i)=>{const p=pricing(t,s);addJournal(s,{id:'demo'+i,time:n-(i*18+2)*HOUR,kind:'battle',name:t.content,project:projectName(t,s),delta:p.delta,medal:false,base:p.base,milestone:p.milestone,priority:5-t.priority});});s.hunts=[{id:'h1',name:'Прогуляться и выпить кофе',ammo:1,keys:0,note:'короткая вылазка'},{id:'h2',name:'Поработать над Фортунатой',ammo:2,keys:0,note:'творческая охота'},{id:'h3',name:'День в парке развлечений',ammo:5,keys:3,note:'трофейная дичь'},{id:'h4',name:'Выбрать новое вино',ammo:1,keys:1,note:''}];s.active=[task('g1','Изучить новую концепцию в психологии','psy',['🚀']),task('g2','Приобрести новый курс','psy',['🚀'],1,'5🔑')];s.growthList=[{id:'demo-growth-manual',source:'manual',name:'Изучить новую концепцию',keys:0,addedAt:n-1},{id:'demo-growth-linked',source:'todoist',name:'Приобрести новый курс',taskId:'g2',addedAt:n-1}];s.weeklyWeek=weekOf(localDay());s.weeklyTasks=[{id:'w1',content:'Подготовить предложение',project:'ESBI',done:false,completedAt:null},{id:'w2',content:'Согласовать план недели',project:'SL',done:true,completedAt:new Date(n-2*HOUR).toISOString()}];s.weekGoals[s.weeklyWeek]={total:2,done:1};s.reportBase={time:Date.now(),index:s.journal.length,balance:currentReportBalance(s)};return s;}
+function demoData(){const s=fresh(),n=Date.now();s.projects={sl:{name:'SL',color:'blue'},esbi:{name:'ESBI',color:'green'},self:{name:'amat curam',color:'teal'},psy:{name:'Психология',color:'grape'}};const task=(id,content,project_id,labels=[],priority=1,description='',d=null)=>({id,content,project_id,labels,priority,description,duration:d===null?null:{amount:d,unit:'minute'},due:null});const completed=[task('a','Переделать статистику по корпоративным университетам','sl',['Веха'],3),task('b','Выслать коммерческое предложение','esbi',[],3),task('c','Проверить состояние баннера','esbi',[],2),task('d','Получить регулярный платёж','esbi',[],1,'2🔑')];completed.forEach((t,i)=>{const p=pricing(t,s);addJournal(s,{id:'demo'+i,time:n-(i*18+2)*HOUR,kind:'battle',name:t.content,project:projectName(t,s),delta:p.delta,medal:false,base:p.base,milestone:p.milestone,priority:5-t.priority});});s.hunts=[{id:'h1',name:'Прогуляться и выпить кофе',ammo:1,keys:0,note:'короткая вылазка'},{id:'h2',name:'Поработать над Фортунатой',ammo:2,keys:0,note:'творческая охота'},{id:'h3',name:'День в парке развлечений',ammo:5,keys:3,note:'трофейная дичь'},{id:'h4',name:'Выбрать новое вино',ammo:1,keys:1,note:''}];s.active=[task('g1','Изучить новую концепцию в психологии','psy',[]),task('g2','Приобрести новый курс','psy',[],1,'5🔑')];s.growthList=[{id:'demo-growth-manual',source:'manual',name:'Изучить новую концепцию',keys:0,addedAt:n-1},{id:'demo-growth-linked',source:'todoist',name:'Приобрести новый курс',taskId:'g2',addedAt:n-1}];s.weeklyWeek=weekOf(localDay());s.weeklyTasks=[{id:'w1',content:'Подготовить предложение',project:'ESBI',done:false,completedAt:null},{id:'w2',content:'Согласовать план недели',project:'SL',done:true,completedAt:new Date(n-2*HOUR).toISOString()}];s.weekGoals[s.weeklyWeek]={total:2,done:1};s.reportBase={time:Date.now(),index:s.journal.length,balance:currentReportBalance(s)};return s;}
 function saveBalance(){
  const values=NAMES.map((_,i)=>num('bal'+i)),xp=num('bal-xp'),note=$('reason').value.trim();
  if(xp<0)throw Error('Опыт не может быть отрицательным.');
@@ -1868,9 +1932,9 @@ function saveBalance(){
   addJournal(s,{id:uuid(),time:Date.now(),name:note||'Ручная корректировка ресурсов',kind:'manual',delta,...(xpDelta?{xpDelta}:{})});
  })){render();toast('Баланс сохранён.');}
 }
-function action(a){try{if(a==='addgrowthmanual'){addGrowthManual();return;}if(a==='addgrowthlink'){addGrowthLink();return;}if(a.startsWith('time-')){timeAction(a);return;}if(a.startsWith('xp-')||a.startsWith('report-')){reportAction(a);return;}if(a==='sync'){sync();return;}if(a==='export'){exportData();return;}if(a==='more'){journalLimit+=60;render();return;}if(busy){toast('Синхронизация завершается.');return;}if(a==='releasegrowth'){if(!confirm('Сними ожидание только если проверил Todoist и убедился, что выполнение не произошло. Если задача уже закрыта, дождись синхронизации. Продолжить?'))return;if(transact(s=>{s.growthRequests={};})){render();toast('Ожидание снято.');}return;}if(a==='connect'){const v=$('token').value.trim()||token,owner=$('owner').value.trim();if(!v)throw Error('Вставь API-токен.');if(!/^\d+$/.test(owner))throw Error('Укажи числовой ID пользователя.');if(owner!==state.owner&&state.journal.some(j=>j.taskId))throw Error('Нельзя менять владельца после начала учёта. Используй отдельную копию игры.');if(!transact(s=>{s.owner=owner;}))return;localStorage.setItem(TOKEN,v);token=v;err='';schedule();render();sync();return;}if(a==='disconnect'){localStorage.removeItem(TOKEN);token='';err='';schedule();render();return;}if(a==='balance'){saveBalance();return;}if(a==='addhunt'){const name=$('hunt-name').value.trim(),ammo=Number($('hunt-ammo').value),keys=Number($('hunt-keys').value),note=$('hunt-note').value.trim();if(!name)throw Error('Укажи название задачи охоты.');if(!Number.isSafeInteger(ammo)||ammo<0||!Number.isSafeInteger(keys)||keys<0)throw Error('Патроны и ключи задаются целыми неотрицательными числами.');if(transact(s=>{s.hunts.push({id:uuid(),name,ammo,keys,note});})){render();toast('Задача охоты добавлена.');}return;}if(a==='config'){const cfg={};for(const [k] of SETTINGS){const v=num('cfg-'+k);if(v<0||(k==='interval'&&v<30)||(['incomeKey','expenseKey'].includes(k)&&v<1))throw Error('Проверь коэффициенты и интервал.');cfg[k]=v;}if(transact(s=>{s.cfg={...s.cfg,...cfg};settleWeeks(s);})){schedule();render();toast('Параметры сохранены.');}return;}if(a==='import'){if(demo)throw Error('Выйди из демонстрации.');$('importFile').click();return;}if(a==='demo'){resetRoutineEdit();if(!demo){demoPrevious=state;demo=true;state=demoData();}else{state=demoPrevious;demoPrevious=null;demo=false;}err='';mode='battle';timeDay=null;timeEditId=null;reportSelection='current';schedule();render();return;}}catch(e){toast(e.message);}}
+function action(a){try{if(a==='addgrowthmanual'){addGrowthManual();return;}if(a==='addhuntlink'){addGrowthLink(true);return;}if(a==='addgrowthlink'){addGrowthLink();return;}if(a.startsWith('time-')){timeAction(a);return;}if(a.startsWith('xp-')||a.startsWith('report-')){reportAction(a);return;}if(a==='sync'){sync();return;}if(a==='export'){exportData();return;}if(a==='more'){journalLimit+=60;render();return;}if(busy){toast('Синхронизация завершается.');return;}if(a==='releasegrowth'){if(!confirm('Сними ожидание только если проверил Todoist и убедился, что выполнение не произошло. Если задача уже закрыта, дождись синхронизации. Продолжить?'))return;if(transact(s=>{s.growthRequests={};})){render();toast('Ожидание снято.');}return;}if(a==='connect'){const v=$('token').value.trim()||token,owner=$('owner').value.trim();if(!v)throw Error('Вставь API-токен.');if(!/^\d+$/.test(owner))throw Error('Укажи числовой ID пользователя.');if(owner!==state.owner&&state.journal.some(j=>j.taskId))throw Error('Нельзя менять владельца после начала учёта. Используй отдельную копию игры.');if(!transact(s=>{s.owner=owner;}))return;localStorage.setItem(TOKEN,v);token=v;err='';schedule();render();sync();return;}if(a==='disconnect'){localStorage.removeItem(TOKEN);token='';err='';schedule();render();return;}if(a==='balance'){saveBalance();return;}if(a==='addhunt'){const name=$('hunt-name').value.trim(),fields=huntFields();if(!name)throw Error('Укажи название задачи охоты.');if(transact(s=>{s.hunts.push({id:uuid(),name,...fields});})){render();toast('Задача охоты добавлена.');}return;}if(a==='config'){const cfg={};for(const [k] of SETTINGS){const v=num('cfg-'+k);if(v<0||(k==='interval'&&v<30)||(['incomeKey','expenseKey'].includes(k)&&v<1))throw Error('Проверь коэффициенты и интервал.');cfg[k]=v;}if(transact(s=>{s.cfg={...s.cfg,...cfg};settleWeeks(s);})){schedule();render();toast('Параметры сохранены.');}return;}if(a==='import'){if(demo)throw Error('Выйди из демонстрации.');$('importFile').click();return;}if(a==='demo'){resetRoutineEdit();if(!demo){demoPrevious=state;demo=true;state=demoData();}else{state=demoPrevious;demoPrevious=null;demo=false;}err='';mode='battle';timeDay=null;timeEditId=null;reportSelection='current';schedule();render();return;}}catch(e){toast(e.message);}}
 document.addEventListener('toggle',e=>{const d=e.target.closest?.('details[data-daily-group]');if(d)dailyGroupOpen[d.dataset.dailyGroup]=d.open;},true);
-document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.routine){handleRoutine(b);return;}if(b.dataset.countdownTask){startCountdown(b.dataset.countdownTask);return;}if(b.dataset.action==='countdown-open'){openCountdown();return;}if(b.dataset.action==='countdown-pause'){countdownPauseResume();return;}if(b.dataset.action==='countdown-hide'){hideCountdown();return;}if(b.dataset.action==='countdown-save-time'){saveCountdownTime();return;}if(b.dataset.action==='countdown-delete'){deleteCountdown();return;}if(b.dataset.action==='countdown-complete'){openCountdownConfirm();return;}if(b.dataset.timeReplay){restartTimeEntry(b.dataset.timeReplay);return;}if(b.dataset.timeEdit){editTime(b.dataset.timeEdit);return;}if(b.dataset.timeDelete){deleteTime(b.dataset.timeDelete);return;}if(b.dataset.thriftWeek){answerThrift(b.dataset.thriftWeek,b.dataset.thriftAnswer==='yes');return;}if(b.dataset.rollback){deleteCompletion(b.dataset.rollback);return;}else if(b.dataset.xpResolve){resolveXPManual(b.dataset.xpResolve);return;}else if(b.dataset.xpSkip){skipXP(b.dataset.xpSkip);return;}else if(b.dataset.editgrowth){openTaskEdit(b.dataset.editgrowth,true);}else if(b.dataset.edithunt){openTaskEdit(b.dataset.edithunt);}else if(b.dataset.finishhunt){finishHunt(b.dataset.finishhunt);}else if(b.dataset.finishmanualgrowth){finishManualGrowth(b.dataset.finishmanualgrowth);}else if(b.dataset.delgrowth){removeGrowth(b.dataset.delgrowth);}else if(b.dataset.finishgrowth){finishGrowth(b.dataset.finishgrowth);}else if(b.dataset.daily)completeDaily(b.dataset.daily);else if(b.dataset.mode)switchMode(b.dataset.mode);else if(b.dataset.action)action(b.dataset.action);else if(b.dataset.delhunt&&confirm('Удалить эту охотничью задачу?')){if(transact(s=>{s.hunts=s.hunts.filter(h=>h.id!==b.dataset.delhunt);})){render();toast('Задача охоты удалена.');}}else if(b.dataset.skip&&confirm('Пропустить эту операцию? Она не изменит баланс.')){if(transact(s=>{const x=s.pending.find(x=>x.eid===b.dataset.skip);if(!x)return;s.pending=s.pending.filter(y=>y!==x);if(x.t?.due?.is_recurring!==true)s.nonrec[x.id]=true;addJournal(s,{id:uuid(),time:Date.now(),kind:'skip',name:'Пропущено: '+(x.t?.content||x.id),delta:[0,0,0]});})){render();}}});
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.routine){handleRoutine(b);return;}if(b.dataset.countdownTask){startCountdown(b.dataset.countdownTask);return;}if(b.dataset.action==='countdown-open'){openCountdown();return;}if(b.dataset.action==='countdown-pause'){countdownPauseResume();return;}if(b.dataset.action==='countdown-hide'){hideCountdown();return;}if(b.dataset.action==='countdown-save-time'){saveCountdownTime();return;}if(b.dataset.action==='countdown-delete'){deleteCountdown();return;}if(b.dataset.action==='countdown-complete'){openCountdownConfirm();return;}if(b.dataset.timeReplay){restartTimeEntry(b.dataset.timeReplay);return;}if(b.dataset.timeEdit){editTime(b.dataset.timeEdit);return;}if(b.dataset.timeDelete){deleteTime(b.dataset.timeDelete);return;}if(b.dataset.thriftWeek){answerThrift(b.dataset.thriftWeek,b.dataset.thriftAnswer==='yes');return;}if(b.dataset.rollback){deleteCompletion(b.dataset.rollback);return;}else if(b.dataset.xpResolve){resolveXPManual(b.dataset.xpResolve);return;}else if(b.dataset.xpSkip){skipXP(b.dataset.xpSkip);return;}else if(b.dataset.editgrowth){openTaskEdit(b.dataset.editgrowth,true);}else if(b.dataset.edithunt){openTaskEdit(b.dataset.edithunt);}else if(b.dataset.finishhunt){finishHunt(b.dataset.finishhunt);}else if(b.dataset.finishmanualgrowth){finishManualGrowth(b.dataset.finishmanualgrowth);}else if(b.dataset.delgrowth){removeGrowth(b.dataset.delgrowth);}else if(b.dataset.finishgrowth){finishGrowth(b.dataset.finishgrowth);}else if(b.dataset.daily)completeDaily(b.dataset.daily);else if(b.dataset.mode)switchMode(b.dataset.mode);else if(b.dataset.action)action(b.dataset.action);else if(b.dataset.delhunt){removeHunt(b.dataset.delhunt);}else if(b.dataset.skip&&confirm('Пропустить эту операцию? Она не изменит баланс.')){if(transact(s=>{const x=s.pending.find(x=>x.eid===b.dataset.skip);if(!x)return;s.pending=s.pending.filter(y=>y!==x);if(x.t?.due?.is_recurring!==true)s.nonrec[x.id]=true;addJournal(s,{id:uuid(),time:Date.now(),kind:'skip',name:'Пропущено: '+(x.t?.content||x.id),delta:[0,0,0]});})){render();}}});
 document.addEventListener('toggle',e=>{const m=e.target.dataset?.history;if(m&&e.target.isConnected)historyOpen[m]=e.target.open;},true);
 document.addEventListener('input',e=>{
  const field=e.target;
